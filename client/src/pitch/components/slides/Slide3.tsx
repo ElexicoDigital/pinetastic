@@ -1,14 +1,15 @@
-import { ArrowRight, Spool, FlaskConical, Leaf } from 'lucide-react';
-import collection from '@/pitch/assets/Product/needle-collection.jpg';
-import fibre from '@/pitch/assets/Field/fiber.jpg';
+import { ArrowRight } from 'lucide-react';
 import thread from '@/pitch/assets/Field/yarn.jpg';
-import bag from '@/pitch/assets/Field/map.jpg';
+import fabric from '@/pitch/assets/Field/folder.jpg';
+import fiber from '@/pitch/assets/Field/fiber.jpg';
+import lignin from '@/pitch/assets/Product/lignin-sample.png';
+import cellulose from '@/pitch/assets/Product/cellulose-sample.png';
 
 const steps = [
-  [collection, 'Collect fallen needles', 'A collector gathering pine needles on a hillside'],
-  [fibre, 'Extract fibers', 'Loose fibre separated from pine needles'],
-  [thread, 'Spin fibers into yarn', 'A spool of undyed yarn'],
-  [bag, 'Brand each order', 'A Pinetastic bag made from woven fabric'],
+  ['/pine/forest.jpg', 'Collect Pine Needles', 'A local collector gathering fallen pine needles in the forest'],
+  [fiber, 'Extract Fiber', 'Freshly separated pine fiber'],
+  [thread, 'Spin Fiber Into Thread', 'A spool of undyed thread'],
+  [fabric, 'Weave Fabric', 'Close-up of woven fabric with a patterned border'],
 ];
 
 export default function Slide3() {
@@ -16,9 +17,9 @@ export default function Slide3() {
     <section className="pine-solution">
       <style>{styles}</style>
       <header>
-        <div>The Solution</div>
-        <h2>From Fallen Pine Needles to <span>Bioorganic Fibers</span></h2>
-        <p>Our patented process extracts bioorganic fibers from fallen needles. We spin the fibers into yarn and weave fabric for bulk orders.</p>
+        <div>Proposed Solution</div>
+        <h2>From Fallen Pine Needles To <span>Natural Fibers</span></h2>
+        <p>We extract fibers from fallen pine needles, blend them with cotton and spin the blend into thread for weaving.</p>
       </header>
       <ol>
         {steps.map(([src, title, alt], index) => (
@@ -29,22 +30,22 @@ export default function Slide3() {
           </li>
         ))}
       </ol>
-      <h3>Three materials produced &amp; validated</h3>
+      <h3>Material Outputs</h3>
       <div className="ps-outputs">
         <div>
-          <Spool size={48} />
+          <div className="ps-fiber"><img src="/pine/soft.jpg" alt="Close-up of soft natural pine fibers" /></div>
           <div>
-            <h4>Bioorganic fibers</h4>
-            <p>Thread for clothing, bags and conference kits</p>
+            <h4>Natural Fibers</h4>
+            <p>Textile Applications</p>
           </div>
         </div>
         <div>
-          <FlaskConical size={48} />
-          <div><h4>Lignin</h4><p>For pharmaceutical compounds</p></div>
+          <img src={lignin} alt="Lignin powder" />
+          <div><h4>Lignin</h4><p>Potential Use in Pharmaceuticals</p></div>
         </div>
         <div>
-          <Leaf size={48} />
-          <div><h4>Cellulose</h4><p>For biofuels such as ethanol</p></div>
+          <img src={cellulose} alt="Cellulose fibers" />
+          <div><h4>Cellulose</h4><p>Potential Use in Biofuels</p></div>
         </div>
       </div>
     </section>
@@ -65,10 +66,10 @@ const styles = `
 .pine-solution p { margin:0; color:#55463b }
 .pine-solution ol {
   display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:24px; margin:28px 0 37px; padding:0; list-style:none;
+  gap:24px; margin:30px 0 42px; padding:0; list-style:none;
 }
 .pine-solution li { position:relative }
-.pine-solution .ps-photo { overflow:hidden; border-radius:9px; height:192px }
+.pine-solution .ps-photo { overflow:hidden; border-radius:5px; height:192px }
 .pine-solution .ps-photo img { width:100%; height:100%; object-fit:cover }
 .pine-solution li > svg {
   position:absolute; top:79px; right:-29px; z-index:1; padding:7px;
@@ -76,22 +77,25 @@ const styles = `
 }
 .ps-step { display:flex; align-items:center; gap:11px; margin-top:13px; font:600 18px/26px Inter,Arial,sans-serif }
 .ps-step span { font:500 16px/24px Inter,Arial,sans-serif; color:#97512b }
-.pine-solution h3 { display:flex; gap:18px; align-items:center; margin:0 0 20px }
-.pine-solution h3::after { content:''; height:1px; background:#ccb89d; flex:1 }
-.ps-outputs { display:grid; grid-template-columns:1.25fr 1fr 1fr }
-.ps-outputs > div { display:flex; gap:16px; align-items:center; min-height:136px; padding-right:16px }
-.ps-outputs > div + div { border-left:1px solid #d7c9b5; padding-left:20px }
-.ps-outputs > div:last-child { padding-right:0 }
+.pine-solution h3 { display:flex; align-items:center; gap:18px; margin:0 }
+.pine-solution h3::after { content:''; flex:1; height:1px; background:#d5c6ae }
+.ps-outputs { display:grid; grid-template-columns:1fr 1.14fr 1fr; margin-top:21px }
+.ps-outputs > div { display:flex; gap:16px; align-items:center }
+.ps-outputs > div + div { padding-left:18px }
 .ps-photo img[src*="yarn"] {object-position:center 60%}
-.ps-outputs svg {color:#864420;flex:none}
+.pine-solution li:first-child img { object-position:50% 37% }
+.pine-solution li:last-child .ps-photo { position:relative }
+.pine-solution li:last-child .ps-photo img { position:absolute; width:166%; max-width:none; height:auto; left:-18%; top:0; transform:translateY(-37%) }
+.ps-outputs .ps-fiber { width:100px; height:100px; flex:none; overflow:hidden; border-radius:10px }
+.ps-outputs .ps-fiber img { object-fit:cover; object-position:50% 42%; transform:scale(1.55); padding:0; filter:none }
 .ps-outputs img {
-  width:116px; height:116px; flex:none; object-fit:contain; padding:5px;
+  width:100px; height:100px; flex:none; object-fit:contain; padding:5px;
   background:radial-gradient(circle,#dfc7a7 0%,transparent 71%);
   filter:drop-shadow(0 5px 4px #502e161f);
 }
-.ps-outputs h4 { display:flex; gap:10px; align-items:center; margin:0 0 9px; font:600 28px/34px 'Source Serif 4',Georgia,serif }
+.ps-outputs h4 { display:flex; gap:10px; align-items:center; margin:0 0 4px; font:600 23px/28px 'Source Serif 4',Georgia,serif }
 .ps-outputs h4 span { padding:5px 8px; border-radius:4px; color:#fffaf1; background:#864420; font:600 11px/16px Inter,Arial,sans-serif; letter-spacing:.05em; text-transform:uppercase }
-.ps-outputs p { font:400 17px/1.5 Inter,Arial,sans-serif }
+.ps-outputs p { font:400 16px/1.4 Inter,Arial,sans-serif }
 @media screen and (prefers-reduced-motion:no-preference) {
   .pd-frame .pine-solution li { animation:ps-arrive .7s cubic-bezier(.22,.72,.23,1) backwards }
   .pd-frame .pine-solution li:nth-child(2) { animation-delay:.12s }

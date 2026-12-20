@@ -2,7 +2,7 @@
   position:absolute; inset:0; padding:42px 48px; background:#fcf8ef; color:#392418;
   font:400 20px/1.5 Inter,Arial,sans-serif; print-color-adjust:exact; text-align:left;
 }
-.seed-page header,.seed-page .seed-sub,.seed-ledger aside div {
+.seed-page header,.seed-page .seed-sub {
   font:600 15px/22px Inter,Arial,sans-serif; letter-spacing:.14em; color:#81502b; text-transform:uppercase;
 }
 .seed-page h2 { font:600 44px/1.22 Inter,Arial,sans-serif; margin:10px 0 25px; letter-spacing:-.025em }
@@ -17,7 +17,7 @@
 .seed-split { display:grid; grid-template-columns:48% 1fr; align-items:center; gap:52px; margin-top:34px }
 .seed-split img { height:460px }
 .seed-counts { display:flex; gap:60px; margin-top:26px; padding-top:18px; border-top:1px solid #cfbaa0; font-size:18px }
-.seed-counts strong,.seed-ledger strong,.seed-ask strong { display:block; color:#954421; font:500 58px/1.15 'Source Serif 4',Georgia,serif; letter-spacing:-.035em }
+.seed-counts strong,.seed-ask strong { display:block; color:#954421; font:500 58px/1.15 'Source Serif 4',Georgia,serif; letter-spacing:-.035em }
 .seed-products { display:grid; grid-template-columns:repeat(3,1fr); gap:22px 28px }
 .seed-products img { height:161px; object-position:center 52% }
 .seed-products figcaption { font-size:16px; color:#65503e; margin-top:8px }
@@ -38,32 +38,56 @@
 .seed-matrix th:first-child { width:22% }
 .seed-matrix td:nth-child(2) { width:33% }
 .seed-matrix tbody tr { height:80px }
-.seed-ledger { display:grid; margin-top:32px; grid-template-columns:1fr 334px; gap:40px }
-.seed-ledger :is(td,th) { padding:12px 14px; text-align:right }
-.seed-ledger th:first-child { text-align:left }
-.seed-ledger aside { border-left:1px solid #ccb89a; padding-left:30px; display:flex; flex-direction:column; justify-content:center }
-.seed-ledger aside strong { font:500 38px/1.15 Inter,Arial,sans-serif; letter-spacing:-.035em; margin:20px 0 6px }
-.seed-ledger aside p { font-size:17px; line-height:1.4 }
-.seed-ledger aside div { font-size:14px; letter-spacing:.1em }
-.seed-ledger .seed-margin { border-top:1px solid #dac9af; margin-top:26px; padding-top:22px }
-.seed-ledger .seed-margin + strong { margin-top:10px }
+.seed-page.rev-page { background:#fffefa; color:#162839; font-variant-numeric:tabular-nums }
+.rev-page header,.rev-page h2 em { color:#07815a }
+.rev-page h2 { color:#162839; margin-bottom:16px }
+.rev-switch { position:absolute; right:48px; top:64px; display:flex; align-items:center; padding:4px; background:white; border:1px solid #d5e1dc; border-radius:12px }
+.rev-switch small { position:absolute; right:100%; margin-right:18px; white-space:nowrap; font:500 14px Inter, sans-serif; color:#4d6170 }
+.rev-switch button { background:transparent; color:#425564; font:600 16px Inter, sans-serif; padding:10px 18px; border-radius:8px; cursor:pointer }
+.rev-switch button[aria-pressed=true] { background:#20374b; color:white }
+.rev-kpis,.rev-panels { display:grid; gap:20px }
+.rev-kpis {
+  grid-template-columns: 1.2fr 1fr .85fr; gap:0; align-items:center;
+  height:122px; border-block:1px solid #d9d5ca; color:#536273; font-size:17px;
+}
+.rev-kpis > div { padding-left:44px; border-left:1px solid #dedcd4 }
+.rev-kpis > div:first-child { padding-left:0; border:0 }
+.rev-kpis b { display:block; font:550 45px/1.1 Inter,Arial,sans-serif; margin-top:7px; letter-spacing:-.045em; color:#162839 }
+.rev-kpis > div:nth-child(2) b { color:#087755 }
+.rev-panels { margin-top:26px; grid-template-columns: .96fr 1.04fr; gap:0 }
+.rev-panels section { padding:0 36px 0 0; height:343px }
+.rev-panels section + section { border-left:1px solid #dedcd4; padding:0 0 0 36px }
+.rev-panels h3 { display:flex; justify-content:space-between; font:600 26px/32px "Source Serif 4",Georgia,serif; letter-spacing:-.02em; margin:0 0 14px }
+.rev-panels h3 b { font:550 25px/32px Inter,Arial,sans-serif; color:#213e60 }
+.rev-progress strong { color:#087553 }
+.rev-panels table { font-size:17px; color:#152536 }
+.rev-panels thead { background:#f0f3f5; color:#42586c; font-size:15px }
+.rev-panels :is(th,td) { padding:10px 12px; text-align:right; border:1px solid #e1e9ee; white-space:nowrap }
+.rev-panels th:first-child { text-align:left; font-weight:500 }
+.rev-panels tbody tr:nth-child(3) { background:#eef8f2; color:#076346; font-weight:650 }
+.rev-panels tbody tr:last-child { color:#24578c }
+.rev-progress { display:flex; justify-content:space-between; margin:20px 0 9px; color:#516477; font-size:16px }
+.rev-track { height:8px; background:#e5eeeb; border-radius:6px }
+.rev-track div { height:100%; background:#119469; border-radius:6px }
+.rev-chart { display:grid; grid-template-columns:176px 1fr; gap:20px; align-items:center }
+.rev-key { display:flex; align-items:center; gap:10px; font-size:16px; line-height:34px; white-space:nowrap }
+.rev-key i { width:10px; height:10px; border-radius:3px }
+.rev-key b { margin-left:auto; font-weight:600 }
+.rev-split { display:grid; grid-template-columns: .9fr 1.1fr; padding-top:10px; border-top:1px solid #dce7e3; margin-top:10px; font-size:15px; color:#4b6071 }
+.rev-split b { display:block; font-size:20px; color:#152536 }
+.rev-panels p { font-size:14px; line-height:19px; margin-top:8px; color:#506272 }
+.rev-page footer { border-color:#d3e1dd; font-size:14px; color:#506272 }
+.rev-page footer a { color:#24578c }
 .seed-list > div + div { border-top:1px solid #d4bda3; padding-top:22px; margin-top:22px }
 .seed-list p { font-size:19px }
 .seed-list h3 { font-size:27px }
 .seed-ask { display:grid; grid-template-columns:42% 1fr; gap:46px; align-items:center; margin-top:26px }
+.seed-page .seed-ask img { height:295px; object-position:center 48% }
 .seed-ask strong { font-size:88px; margin:8px 0 18px }
 .seed-ask p { font-size:22px; text-wrap:pretty }
 .seed-page .seed-sub { margin:28px 0 16px; border-bottom:1px solid #ceb89d; padding-bottom:12px }
 .seed-ask .seed-sub { margin:0; border:0; padding:0 }
-.seed-grants { border-left:1px solid #ceb89d; padding-left:36px }
-.seed-grants h3 { font-size:28px; margin:0 }
-.seed-grants p { display:flex; justify-content:space-between; align-items:center; font-size:17px; margin:4px 0 12px }
-.seed-grants b { color:#954421; font-size:24px }
-.seed-grants dl,.seed-grants dd { margin:0 }
-.seed-grants dl > div { display:flex; justify-content:space-between; gap:10px; align-items:center; border-top:1px solid #ddcdb8; padding:10px 0 }
-.seed-grants dt,.seed-grants dd { font:600 17px/1.4 Inter,Arial,sans-serif }
-.seed-grants dd { white-space:nowrap; font-variant-numeric:tabular-nums }
-.seed-grants small { display:block; font:400 15px/1.5 Inter,Arial,sans-serif; color:#68523f }
+
 .seed-uses { display:grid; grid-template-columns:repeat(3,1fr); gap:36px }
 .seed-uses p { padding-left:16px; border-left:3px solid #a96634 }
 @media screen and (prefers-reduced-motion:no-preference) {

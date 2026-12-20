@@ -1,6 +1,6 @@
 import pitchMark from '@/assets/Generated/pinetastic-mark.png';
 import { DeckEditor, useDeckEdits } from '@/pitch/components/DeckEditor';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { LogOut, Settings, ChevronLeft, ChevronRight, LayoutGrid, Maximize2, Download, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { getPitchSlides, lockInvestor } from '@/pitch/lib/gate.functions';
 import Problem from '@/pitch/components/slides/Slide2';
@@ -12,7 +12,7 @@ const photos = Object.values(import.meta.glob<string>([
   '../assets/Field/*.{jpg,png,svg}',
   '../assets/Product/*.{jpg,png}',
   '!../assets/Product/*-green.jpg',
-  '../assets/Team/{Dr.Kritika.jpg,Krishna.jpg,Sapna.png}',
+  '../assets/Team/{Kritika.png,Krishna.jpg,Sapna.png}',
 ], { eager: true, import: 'default', query: '?url' }));
 
 const slideKey = 'pinetastic:deck:slide';
@@ -20,12 +20,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
 type DeckSlide = NonNullable<Awaited<ReturnType<typeof getPitchSlides>>>[number];
 
-function Slide({ slide }: { slide: DeckSlide }) {
+function Slide({ slide, onClick }: { slide: DeckSlide; onClick?: React.MouseEventHandler<HTMLElement> }) {
   const style = { position: 'relative', width: 1280, height: 720, overflow: 'hidden', background: '#fff' } as const;
   // The rotating photo grid needs a live React component. Other slides are
   // static markup from the authenticated server renderer.
   if (slide.html === null) return <article style={style}><Problem /></article>;
-  return <article key={slide.num} style={style} dangerouslySetInnerHTML={{ __html: slide.html }} />;
+  return <article onClick={onClick} key={slide.num} style={style} dangerouslySetInnerHTML={{ __html: slide.html }} />;
 }
 
 function Scaled({ children, zoom = 1, pad: gap = 28 }: { children: React.ReactNode; zoom?: number; pad?: number }) {
@@ -60,8 +60,54 @@ function Thumb({ children }: { children: React.ReactNode }) {
   return <div className="pd-thumb-frame" ref={ref}><div className="pd-inner" style={{ transform: `scale(${w / 1280 || 0.2})` }}>{children}</div></div>;
 }
 
+type Currency = 'USD' | 'INR';
+const fallbackFx = { rate: 92.668193, date: Date.UTC(2026, 11, 20) };
+
+function useFinancialSlides(input: DeckSlide[]) {
+  const [currency, setCurrency] = useState<Currency>('USD');
+  const [fx, setFx] = useState(fallbackFx);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('https://open.er-api.com/v6/latest/USD', { signal: controller.signal, referrerPolicy: 'no-referrer' })
+      .then(response => response.json())
+      .then(data => {
+        const rate = data.rates?.INR;
+        const date = Date.parse(data.time_last_update_utc);
+        if (Number.isFinite(rate) && rate > 0 && date >= fallbackFx.date) setFx({rate, date});
+      })
+      .catch(() => { /* Keep the dated reference rate visible when offline. */ });
+    return () => controller.abort();
+  }, []);
+  const slides = useMemo(() => input.map(slide => {
+    if (!slide.html?.includes('data-rupees') || typeof document === 'undefined') return slide;
+    const template = document.createElement('template');
+    template.innerHTML = slide.html;
+    const root = template.content;
+    const usd = currency === 'USD';
+    const money = new Intl.NumberFormat(usd ? 'en-US' : 'en-IN', {
+      style: 'currency', currency, minimumFractionDigits: 0, maximumFractionDigits: usd ? 0 : 2,
+    });
+    root.querySelectorAll<HTMLElement>('[data-rupees]').forEach(node => {
+      node.textContent = money.format(Number(node.dataset['rupees']) / (usd ? fx.rate : 1));
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-currency]').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset['currency'] === currency));
+    });
+    const label = root.querySelector('[data-fx-label]');
+    const day = new Date(fx.date).toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+    if (label) label.textContent = usd ? '$1 = \u20b9' + fx.rate.toFixed(4) + '  /  ' + day : 'Indian rupees';
+    return { ...slide, html: template.innerHTML };
+  }), [input, currency, fx]);
+  return {slides, setCurrency};
+}
+
 export function PitchDeck({ slides: originals }: { slides: DeckSlide[] }) {
-  const { slides, session, save, reset } = useDeckEdits(originals);
+  const { slides: edited, session, save, reset } = useDeckEdits(originals);
+  const { slides, setCurrency } = useFinancialSlides(edited);
+  function selectCurrency(e: React.MouseEvent) {
+    const value = (e.target as Element).closest<HTMLElement>('[data-currency]')?.dataset['currency'];
+    if (value === 'USD' || value === 'INR') setCurrency(value);
+  }
   const [editing,setEditing] = useState(false);
   const leave = useRef<HTMLDialogElement>(null);
   const exit = async () => {
@@ -190,7 +236,7 @@ export function PitchDeck({ slides: originals }: { slides: DeckSlide[] }) {
         </div>
 
         <div className="pd-stage" {...swipe}>
-          <Scaled zoom={zoom / 100}><Slide slide={slide} /></Scaled>
+          <Scaled zoom={zoom / 100}><Slide slide={slide} onClick={selectCurrency} /></Scaled>
         </div>
 
         <footer className="pd-bottombar">
@@ -218,7 +264,7 @@ export function PitchDeck({ slides: originals }: { slides: DeckSlide[] }) {
       {full && (
         <div className="pd-fs" {...swipe}>
           <header><span>{pad(i + 1)} / {pad(total)} — {slide.label}</span><button className="pd-close solid" onClick={() => setFull(false)}><X size={14} /> Exit</button></header>
-          <div className="pd-fs-body"><Scaled pad={16}><Slide slide={slide} /></Scaled></div>
+          <div className="pd-fs-body"><Scaled pad={16}><Slide slide={slide} onClick={selectCurrency} /></Scaled></div>
           <footer>
             <button className="pd-arrow" aria-label="Previous slide" disabled={i === 0} onClick={() => go(i - 1)}><ChevronLeft size={16} /></button>
             <span className="pd-count">{i + 1} / {total}</span>

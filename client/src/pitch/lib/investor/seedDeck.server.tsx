@@ -24,10 +24,10 @@ import nitLogo from '@/pitch/assets/Product/13-Bau4yMpi.jpg';
 import himLogo from '@/pitch/assets/Product/14-CtLMqYbw.jpg';
 import hpuLogo from '@/pitch/assets/Product/15-ClzF92Fv.jpg';
 
-function Page({ section, title, accent, children, source }: {
-  section: string; title: string; accent: string; children: ReactNode; source?: ReactNode;
+function Page({ section, title, accent, children, source, className }: {
+  section: string; title: string; accent: string; children: ReactNode; source?: ReactNode; className?: string;
 }) {
-  return <section className="seed-page">
+  return <section className={className ? `seed-page ${className}` : "seed-page"}>
     <header>{section}</header>
     <h2>{title} <em>{accent}</em></h2>
     {children}
@@ -163,51 +163,80 @@ function Competition() {
   </Page>;
 }
 
-// Eco Thrive Innovations LLP, signed P&Ls (p. 1) and schedules 12-17.
-// Store rupees as integer paise so totals reconcile to the statements.
-const annualResults = [
-  { period: 'FY 2024-25', sales: 0, grant: 0, materials: 0, direct: 0, admin: 15_994 },
-  { period: 'FY 2025-26', sales: 49_390_357, grant: 50_000_000, materials: 30_614_240, direct: 47_827_000, admin: 17_443_249 },
-].map(year => {
-  const income = year.sales + year.grant;
-  const costs = year.materials + year.direct + year.admin;
-  return { ...year, income, costs, net: income - costs, beforeGrant: year.sales - costs };
-});
-
-const metrics = [
-  ['Bag sales', 'sales'], ['Grant income recognised', 'grant'], ['Total income', 'income'],
-  ['Materials consumed', 'materials'], ['Direct expenses', 'direct'],
-  ['Administrative expenses', 'admin'], ['Total expenses', 'costs'],
-  ['Profit / (loss) after tax', 'net'],
+const grants = [
+  ['HIMCOSTE', 450000],
+  ['Himachal Pradesh University', 300000],
+  ['C-CAMP, Bengaluru', 700000],
+  ['CSK HPKV, Palampur', 500000],
+  ['NIT Hamirpur', 400000],
 ] as const;
 
-const money = new Intl.NumberFormat('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2});
-function rupees(paise: number) {
-  const value = money.format(Math.abs(paise) / 100);
-  return paise < 0 ? '(' + value + ')' : value;
+function amount(inr: number) {
+  return <span data-rupees={inr}>{inr}</span>;
 }
 
 function Financials() {
-  const current = annualResults[1]!;
-  return <Page section="Sales & Profitability" title="Profit" accent="& Loss"
-    source="Source · Eco Thrive Innovations LLP · Statements of Profit and Loss for the years ended 31 March 2025 and 31 March 2026">
-    <div className="seed-ledger">
-      <table>
-        <thead><tr><th>Amount in INR</th>{annualResults.map(x=><th key={x.period}>{x.period}</th>)}</tr></thead>
-        <tbody>{metrics.map(([label,key])=><tr key={key} className={['net','income','costs'].includes(key)?'seed-highlight':''}>
-          <th>{label}</th>{annualResults.map(x=><td key={x.period}>{rupees(x[key])}</td>)}
-        </tr>)}</tbody>
-      </table>
-      <aside>
-        <div>FY 2025-26</div>
-        <strong>&#8377;{rupees(Math.abs(current.beforeGrant))}</strong>
-        <p>Loss excluding grant income</p>
-        <strong>&#8377;{rupees(current.net)}</strong>
-        <p>Profit after tax including the &#8377;5 lakh grant</p>
-        <div className="seed-margin">Average margin per product</div>
-        <strong>&asymp;65%</strong>
-        <p>Management estimate. The team reinvests proceeds in inventory. The P&amp;L shows reported expenses.</p>
-      </aside>
+  const total = grants.reduce((sum, [, value]) => sum + value, 0);
+  const scaling = 500000;
+  const previous = 493903.57;
+  const ytd = 1600000;
+  const target = 2200000;
+  const growth = (value: number) => '+' + ((value / previous - 1) * 100).toFixed(1) + '%';
+  const rows = [
+    ['FY 2024-25', 0, 'Baseline'],
+    ['FY 2025-26', previous, 'First sales'],
+    ['FY 2026-27 YTD', ytd, growth(ytd)],
+    ['FY 2026-27 target', target, growth(target)],
+  ] as const;
+  const palette = ['#213e60', '#85aac3', '#13795b', '#79b69d', '#b76a59'];
+  const point = (value: number) => {
+    const angle = 2 * Math.PI * value / total;
+    return [100 + 98 * Math.sin(angle), 100 - 98 * Math.cos(angle)].join(' ');
+  };
+  return <Page className="rev-page" section="Financials" title="Revenue" accent="& Growth"
+    source={<>Source &middot; Eco Thrive Innovations LLP &middot; Audited FY 2024-25 and FY 2025-26 sales. Estimates and grants: management. FX: <a href="https://www.exchangerate-api.com/" target="_blank" rel="noreferrer">ExchangeRate-API</a>.</>}>
+    <div className="rev-switch" role="group" aria-label="Display currency">
+      <small data-fx-label="" />
+      <button type="button" data-currency="USD">$ USD</button>
+      <button type="button" data-currency="INR">&#8377; INR</button>
+    </div>
+    <div className="rev-kpis">
+      <div><span>Estimated Revenue &middot; FY 2026-27 YTD</span><b>{amount(ytd)}</b></div>
+      <div><span>Growth vs. Full FY 2025-26</span><b>{growth(ytd)}</b></div>
+      <div><span>Est. Product Margin</span><b>&asymp;65%</b></div>
+    </div>
+    <div className="rev-panels">
+      <section>
+        <h3>Sales Revenue</h3>
+        <table>
+          <thead><tr><th>Fiscal Year</th><th>Revenue</th><th>Growth</th></tr></thead>
+          <tbody>{rows.map(([fy,value,change])=>
+            <tr key={fy}>
+              <th>{fy}</th><td>{amount(value)}</td><td>{change}</td>
+            </tr>)}</tbody>
+        </table>
+        <div className="rev-progress"><strong>{(100*ytd/target).toFixed(1)}% of target</strong><span>FY 2026-27</span></div>
+        <div className="rev-track"><div style={{width: (100*ytd/target)+'%'}} /></div>
+      </section>
+      <section>
+        <h3>Government Grants <b>{amount(total)}</b></h3>
+        <div className="rev-chart">
+          <svg width="176" height="176" viewBox="0 0 200 200" role="img" aria-label="Government grants by institution">
+            {grants.map(([name,value],i) => {
+              const start = grants.slice(0,i).reduce((sum, [,v]) => sum + v, 0);
+              return <path key={name} d={`M100 100 L${point(start)} A98 98 0 ${value > total/2 ? 1 : 0} 1 ${point(start+value)} Z`} fill={palette[i]} stroke="white" strokeWidth="2.5"/>;
+            })}
+          </svg>
+          <div>{grants.map(([name,value],i)=>
+            <div className="rev-key" key={name}><i style={{backgroundColor:palette[i]}}/>{i===1?'HPU':name}<b>{amount(value)}</b></div>
+          )}</div>
+        </div>
+        <div className="rev-split">
+          <div>Company &middot; Scaling<b>{amount(scaling)}</b></div>
+          <div>Founders &middot; R&amp;D and patents<b>{amount(total-scaling)}</b></div>
+        </div>
+        <p>R&amp;D grants went to founders' personal accounts. Incubator records and certificates are available.</p>
+      </section>
     </div>
   </Page>;
 }
@@ -225,15 +254,7 @@ function Business() {
   </Page>;
 }
 
-const grants = [
-  { scheme: 'HP CM Startup', institution: 'HIMCOSTE', lakh: 4.5 },
-  { scheme: 'HP CM Startup', institution: 'Himachal Pradesh University', lakh: 3 },
-  { scheme: 'DST NIDHI PRAYAS', institution: 'C-CAMP, Bengaluru', lakh: 7 },
-  { scheme: 'PM RKVY-RAFTAAR (Pre-Seed)', institution: 'CSK Himachal Pradesh Krishi Vishvavidyalaya, Palampur', lakh: 5 },
-];
-
 function Ask() {
-  const received = grants.reduce((sum, grant) => sum + grant.lakh, 0);
   return <Page section="The Ask" title="Seed Round" accent="for Bioorganic Fibers">
     <div className="seed-ask">
       <div>
@@ -241,18 +262,7 @@ function Ask() {
         <strong>US$250K</strong>
         <p>We are raising seed capital to scale production of bioorganic fibers and fulfil larger institutional orders.</p>
       </div>
-      <section className="seed-grants">
-        <h3>Government grants received</h3>
-        <p>Non-dilutive funding <b>&#8377;{received} lakh</b></p>
-        <dl>
-          {grants.map(grant => (
-            <div key={grant.institution}>
-              <dt>{grant.scheme}<small>{grant.institution}</small></dt>
-              <dd>&#8377;{grant.lakh} lakh</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+      <img src={dispatch} alt="Pinetastic orders packed for dispatch" />
     </div>
     <h3 className="seed-sub">Proposed use of funds</h3>
     <div className="seed-uses">
@@ -274,7 +284,7 @@ export function pitchSlides() {
     ['Field Highlights', <Highlights />],
     ['Media Coverage', <MediaCoverage />],
     ['Competition', <Competition />],
-    ['Sales & P&L', <Financials />],
+    ['Revenue & Growth', <Financials />],
     ['Business Model', <Business />],
     ['The Team', <Team />],
     ['The Ask', <Ask />],

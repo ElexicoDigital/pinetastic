@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import kritika from '@/pitch/assets/Team/Dr.Kritika.jpg';
+import kritika from '@/pitch/assets/Team/Kritika.png';
 import krishna from '@/pitch/assets/Team/Krishna.jpg';
 import sapna from '@/pitch/assets/Team/Sapna.png';
 
@@ -36,7 +36,7 @@ export default function Team() {
           <p className="tm-kicker">The Team</p>
           <h1 className="tm-title">The Founders</h1>
         </div>
-        <p className="tm-note">Research, production and sales</p>
+        <p className="tm-note">Research, Production and Sales</p>
       </header>
 
       <div className="tm-row">
@@ -84,8 +84,7 @@ const css = `
 
 .tm-row { position: absolute; left: 72px; top: 148px; width: 1136px; display: flex; gap: 28px; }
 .tm-card { position: relative; width: 360px; height: 492px; overflow: hidden; border-radius: 4px; background: #321f12; box-shadow: 0 30px 60px -18px rgba(45,26,13,.38); clip-path: inset(100% 0 0 0); animation: tm-reveal 1.5s cubic-bezier(.76,0,.18,1) var(--d) forwards; }
-.tm-card img { position: absolute; max-width: none; height: auto; display: block; filter: grayscale(1) contrast(1.06) brightness(1.02); transform: scale(1.14); animation: tm-zoom 2.8s var(--ease) var(--d) forwards; transition: filter .8s ease; }
-.tm-card:hover img { filter: grayscale(0) contrast(1.02); }
+.tm-card img { position: absolute; max-width: none; height: auto; display: block; transform: scale(1.14); animation: tm-zoom 2.8s var(--ease) var(--d) forwards;  }
 .tm-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(69,40,18,.10) 0%, rgba(69,40,18,.04) 40%, rgba(45,26,13,.88) 56%, #321f12 78%); }
 .tm-sheen { position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(220,234,255,.20), rgba(255,255,255,0)); transform: skewX(-14deg); animation: tm-sheen 1.6s ease-in-out calc(var(--d) + 1.5s) forwards; }
 .tm-frame { position: absolute; inset: 14px; border: 1px solid rgba(214,229,255,.34); opacity: 0; animation: tm-fade 1.4s ease-out calc(var(--d) + 1s) forwards; }

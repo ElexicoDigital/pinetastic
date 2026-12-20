@@ -1,24 +1,17 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEffect, useState, type CSSProperties } from 'react'
-import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Flame, HeartHandshake, Landmark, Mail, MapPin, Phone, Menu, Recycle, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Flame, HeartHandshake, Landmark, Mail, MapPin, Phone, Menu, Recycle, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import * as Dialog from '@radix-ui/react-dialog'
 import { Brand } from '@/components/brand'
 import { useForwardSlider } from '@/hooks/use-forward-slider'
 import { metadata } from '@/lib/metadata'
-import mark from '@/assets/Generated/pinetastic-mark.png'
 import forest from '@/assets/Generated/ai-hero-forest.jpg'
-import needles from '@/assets/Generated/ai-needles.jpg'
-import collect from '@/assets/Generated/ai-collect.jpg'
-import processImg from '@/assets/Generated/ai-process.jpg'
-import craft from '@/assets/Generated/ai-craft.jpg'
-import bag from '@/assets/Generated/col-bag.jpg'
-import stationery from '@/assets/Generated/col-stationery.jpg'
-import planters from '@/assets/Generated/col-planters.jpg'
-import tote from '@/assets/Generated/col-tote.jpg'
-import pens from '@/assets/Generated/col-pens.jpg'
-import giftkit from '@/assets/Generated/col-giftkit.jpg'
-import waistcoat from '@/assets/Generated/col-waistcoat.jpg'
+import catalystPhoto from '@/pitch/assets/Field/catalyst-presentation.jpg'
+import festivalPhoto from '@/pitch/assets/Field/festival.jpg'
+import universityPhoto from '@/pitch/assets/Field/hpu.jpg'
+import stallPhoto from '@/pitch/assets/Field/stall.jpg'
+import mark from '@/assets/Generated/pinetastic-mark.png'
 import kritikaAsset from '@/assets/Team/Kritika.jpg'
 import krishnaAsset from '@/assets/Team/Krishna.jpg'
 import awardAsset from '@/assets/Events/event-award2.jpg'
@@ -35,7 +28,7 @@ import cskAsset from '@/assets/B2G/16.jpg'
 import csirAsset from '@/assets/B2G/17.jpg'
 
 export const Route = createFileRoute('/')({
-  head: () => metadata('Pinetastic — Sustainable products from Himalayan pine needles', 'Pinetastic turns fallen Himalayan pine needles into eco-friendly corporate bags, stationery and planters.'),
+  head: () => metadata('Pinetastic — Sustainable products from Himalayan pine needles', 'Pinetastic turns fallen Himalayan pine needles into eco-friendly corporate bags, waistcoats and planters.'),
   component: Index,
 })
 
@@ -56,22 +49,22 @@ const impact = [
   { title: 'Himachali heritage', text: 'Traditional Patti weaving, revived for a new generation of gifting.' },
 ]
 const steps = [
-  { title: 'Collect', image: collect, alt: 'Hands gathering fallen pine needles into a woven basket', text: 'Fallen chir pine needles are gathered from the forest floor by women from local villages.' },
-  { title: 'Transform', image: processImg, alt: 'Pine needles processed into soft natural fibre', text: 'The needles are cleaned and processed into natural fibre and moulded biomass.' },
-  { title: 'Craft', image: craft, alt: 'Artisan hands stitching a natural woven bag', text: 'Local artisans finish every piece by hand and with machines, adding authentic Himachali detail.' },
+  { title: 'Collect', image: '/pine/forest.jpg', alt: 'Gathering fallen needles in a pine forest', text: 'Local collectors gather dry needles from the forest floor.' },
+  { title: 'Separate', image: '/pine/raw.jpg', alt: 'Coarse pine fibre', text: 'We break down the needles to separate the fibres.' },
+  { title: 'Refine', image: '/pine/wet.jpg', alt: 'A handful of washed pine fibre', text: 'We wash and soften the fibres before blending them with cotton or wool.' },
 ]
 const products = [
-  { name: 'Conference & Corporate Bags', image: bag, text: 'Pine-cotton bags with a Himachali Patti border, padded laptop space and a branded strap.' },
-  { name: 'Sustainable Stationery', image: stationery, text: 'Folder sets, notebooks and conference kits in warm, natural, plastic-free finishes.' },
-  { name: 'Pine Biomass Planters', image: planters, text: 'Biodegradable planters moulded from pine-needle biomass — décor that returns to the earth.' },
-]
-const more = [
-  { name: 'Corporate Gift Tote', image: tote, text: 'A reusable tote for events and gifting.' },
-  { name: 'Plantable Seed Pens', image: pens, text: 'Paper pens that grow into plants.' },
-  { name: 'Him-GI Gift Kit', image: giftkit, text: 'Signature Himachali products in one bag.' },
-  { name: 'Himachali Nehru Waistcoat', image: waistcoat, text: 'Pine fibre and wool, with Patti detail.' },
+  { name: 'Conference & Corporate Bags', image: '/pine/743.png', text: 'From padded conference bags to lightweight gift bags.' },
+  { name: 'Pine Biomass Planters', image: '/pine/787.png', text: 'Plant pots moulded from pine-needle biomass.' },
+  { name: 'Himachali Nehru Waistcoat', image: '/pine/869.png', text: 'Pine fibre blended with pashmina wool and finished with Patti detailing.' },
 ]
 const clients = [
+  { name: 'Himachal Pradesh National Law University (HPNLU)', image: '/pine/hpnlu.png' },
+  { name: 'HIMUDA', image: '/pine/himuda.png' },
+  { name: 'Department of Industries, Himachal Pradesh', image: '/pine/hp.png' },
+  { name: 'IIM Sirmaur', image: '/pine/iim.png' },
+  { name: 'Himachal Pradesh Institute of Public Administration (HIPA), Shimla', image: '/pine/hp.png' },
+  { name: 'Japan International Cooperation Agency (JICA)', image: '/pine/jica.png' },
   { name: 'IIT Mandi Catalyst', image: iitAsset },
   { name: 'Utthishtati Foundation, ITBI, NIT Hamirpur', image: nitAsset },
   { name: 'CSK HPKV Palampur', image: cskAsset },
@@ -80,12 +73,16 @@ const clients = [
   { name: 'Himachal Pradesh Council for Science, Technology & Environment (HIMCOSTE)', image: himcosteAsset },
 ]
 const stories = [
+  { image: '/pine/nit-certificate.jpg', position: 'center', tag: 'NIT Hamirpur', title: 'From research to startup', text: 'A certificate presentation at the faculty development programme on research translation and startup initialization.' },
+  { image: catalystPhoto, position: 'center', tag: 'Institutional orders', title: 'IIT Mandi Catalyst', text: 'IIT Mandi Catalyst ordered pine-fibre totes with its own branding. Prof. Dipankar Deb, Director of Incubation, is pictured with the branded design.' },
+  { image: festivalPhoto, position: 'center 60%', tag: 'Shimla', title: 'HIM MSME Fest 2026', text: 'Chief Minister Sukhvinder Singh Sukhu visited our stall to see how fallen pine needles become everyday products.' },
+  { image: universityPhoto, position: 'center 35%', tag: 'Partnership', title: 'Himachal Pradesh University', text: 'Our agreement with HPU supports research into new uses for Himalayan pine biomass.' },
   { image: awardAsset, position: 'center', tag: 'Award · 2024', title: 'Second place at Build for the Himalayas', text: 'Recognised at the Himalayan Startup Trek, hosted by IIT Mandi, for sustainable materials and livelihoods.' },
   { image: recognitionAsset, position: 'center 30%', tag: 'Recognition', title: 'Honoured by the HP State Pollution Control Board', text: 'Third prize for turning forest waste into useful, eco-friendly products.' },
   { image: exhibitionAsset, position: 'center 25%', tag: 'Exhibition', title: 'Leaders visit the Pinetastic stall', text: 'Dignitaries explored pine-needle products at a state exhibition.' },
   { image: communityAsset, position: 'center 30%', tag: 'Community', title: 'At the Shimla Mashobra Marathon', text: 'Pine-needle bags joined runners and visitors in May 2025.' },
   { image: msmeAsset, position: 'center 22%', tag: 'Enterprise', title: 'Meeting makers and markets', text: 'The collection was presented to partners at an MSME exhibition.' },
-  { image: productsAsset, position: 'center 40%', tag: 'Showcase', title: 'The collection on display', text: 'Bags, stationery and planters shown together for buyers and visitors.' },
+  { image: '/pine/dharamshala.jpg', position: 'center', tag: 'Exhibition', title: 'Pinetastic in Dharamshala', text: 'Visitors explored our pine-fibre bags at the Dharamshala exhibition.' },
 ]
 
 function TrustedCarousel() {
@@ -98,7 +95,7 @@ function TrustedCarousel() {
           <div key={i} className={`client-slide ${i === index + 2 ? 'is-main' : Math.abs(i - index - 2) === 1 ? 'is-neighbour' : 'is-distant'}`} aria-hidden={Math.abs(i - index - 2) > 1}><div className="logo-card">
             <strong>{c.name}</strong>
             <div className="seal"><img src={c.image} alt={c.name} width={500} height={500} /></div>
-            <small>Conference Kits &amp; Bags</small>
+
           </div></div>
         ))}
        </div>
@@ -221,7 +218,7 @@ function Index() {
 
     <main>
       <section className="hero">
-        <img className="hero-bg" src={forest} alt="Himalayan pine forest at sunrise, floor covered with fallen pine needles" width={1920} height={1088} fetchPriority="high" />
+        <img className="hero-bg" src={forest} alt="Sunlight through Himalayan pine trees" width={1920} height={1088} fetchPriority="high" />
         <div className="wrap hero-in">
           <img className="hero-mark" src={mark} alt="" width={600} height={452} />
           <p className="kicker center">Eco-friendly · Himalayan pine</p>
@@ -230,7 +227,7 @@ function Index() {
           <h1>Sustainable products, crafted from Himalayan pine needles.</h1>
           <div className="hero-actions">
             <Button variant="luxury" className="on-image" asChild><a href="#collections">Explore Collections <ArrowRight /></a></Button>
-            <Button variant="editorial" className="on-image" asChild><Link to="/catalog">View Catalogue</Link></Button>
+            <Button variant="editorial" className="on-image" asChild><a href="#about">Read Our Story</a></Button>
           </div>
         </div>
         <div className="hero-facts"><div className="wrap">
@@ -246,14 +243,14 @@ function Index() {
 
       <section className="section" id="about"><div className="wrap about-grid">
         <figure className="figure wipe">
-          <div className="frame ratio-45"><img src={needles} alt="Fallen pine needles beside spun pine fibre" width={1200} height={1504} loading="eager" decoding="async" /></div>
-          <figcaption className="caption"><b>Fig. 01</b>Fallen chir pine needles and the natural fibre spun from them.</figcaption>
+          <div className="frame ratio-45"><img src="/pine/soft.jpg" alt="Cleaned pine fibre held in a gloved hand" width={1200} height={1504} loading="eager" decoding="async" /></div>
+          <figcaption className="caption"><b>Fig. 01</b>Cleaned pine fibre before spinning.</figcaption>
         </figure>
         <div className="about-copy reveal">
           <p className="kicker">Our story</p>
           <h2 className="h2">Nature, given a new purpose.</h2>
-          <p className="lead" style={{ marginTop: 24 }}>Every year, Himalayan forests are carpeted with dry pine needles that feed forest fires. Pinetastic sees a material where others see waste.</p>
-          <p className="lead">We turn those needles into sustainable products — and create steady income for the rural women who collect and craft them.</p>
+          <p className="lead" style={{ marginTop: 24 }}>We turn fallen Himalayan pine needles into fibre for bags and waistcoats. We also mould pine biomass into planters.</p>
+          <p className="lead">Collecting dry needles gives local families an income and removes fuel for forest fires.</p>
           <div className="mission">
             <span className="label">Our mission</span>
             <p>To turn Himalayan pine biomass into eco-friendly products, creating livelihoods for rural artisans while conserving the forests they call home.</p>
@@ -281,9 +278,20 @@ function Index() {
         </div>
       </div></section>
 
+      <div className="wrap field-pair">
+        <figure>
+          <img src="/pine/marathon.jpg" alt="Shimla Mashobra Marathon runners with Eco Thrive bags" loading="lazy" />
+          <figcaption>Shimla Mashobra Marathon, 2025</figcaption>
+        </figure>
+        <figure>
+          <img src={productsAsset} alt="Pinetastic products arranged on the exhibition table" loading="lazy" />
+          <figcaption>The Collection on Display</figcaption>
+        </figure>
+      </div>
+
       <section className="section" id="process"><div className="wrap">
         <div className="section-head reveal">
-          <div><p className="kicker">The process</p><h2 className="h2">From forest floor<br />to finished piece.</h2></div>
+          <div><p className="kicker">The process</p><h2 className="h2">From forest floor<br />to fibre.</h2></div>
           <p className="lead">Three careful steps, carried out entirely in the hills of Himachal Pradesh.</p>
         </div>
         <div className="process-grid">
@@ -301,7 +309,7 @@ function Index() {
       <section className="section paper" id="collections"><div className="wrap">
         <div className="section-head reveal">
           <div><p className="kicker">Collections</p><h2 className="h2">Thoughtfully made.</h2></div>
-          <Button variant="editorial" asChild><Link to="/catalog">Full catalogue <ArrowUpRight /></Link></Button>
+          <Button variant="editorial" asChild><Link to="/catalog">View Catalogue <ArrowUpRight /></Link></Button>
         </div>
         <div className="products">
           {products.map((p, i) => (
@@ -314,28 +322,28 @@ function Index() {
             </Link>
           ))}
         </div>
-        <div className="more-head reveal"><h3>More from the catalogue</h3></div>
-        <div className="more-grid">
-          {more.map((p, i) => (
-            <Link key={p.name} to="/catalog" className="mini figure wipe" style={delay(i)}>
-              <div className="frame ratio-11"><img src={p.image} alt={p.name} width={1200} height={1200} loading="eager" decoding="async" /></div>
-              <h4>{p.name}</h4>
-              <p>{p.text}</p>
-            </Link>
-          ))}
-        </div>
-        <div className="made-for reveal">
-          <div><span className="label">Designed for</span><strong>Conferences</strong><span>Professional and purposeful.</span></div>
-          <div><span className="label">Ideal for</span><strong>Corporate gifting</strong><span>Impressions that last.</span></div>
-          <div><span className="label">Perfect for</span><strong>Branded events</strong><span>Eco-conscious by choice.</span></div>
-        </div>
-      </div></section>
+        </div></section>
+
+      <div className="wrap field-pair inventory-pair">
+        <figure>
+          <img src="/pine/inventory.jpg" alt="Stacks of green bags with cotton handles in storage" loading="lazy" />
+          <figcaption>Bulk Inventory</figcaption>
+        </figure>
+        <figure>
+          <img src="/pine/cartons.jpg" alt="Eco Thrive cartons stacked for dispatch" loading="lazy" />
+          <figcaption>Ready for Dispatch</figcaption>
+        </figure>
+      </div>
 
       <section className="section sand trusted" aria-labelledby="trusted-title"><div className="wrap">
         <div className="center-head reveal">
           <p className="kicker center">B2G Clients</p>
           <h2 className="h2" id="trusted-title">Trusted by government institutions.</h2>
-          <p className="lead">Government institutes and departments across Himachal Pradesh that share our purpose.</p>
+        </div>
+        <div className="institution-photos">
+          <figure><img src={universityPhoto} alt="Himachal Pradesh University agreement" loading="lazy" /><figcaption>Himachal Pradesh University</figcaption></figure>
+          <figure><img src={catalystPhoto} alt="IIT Mandi Catalyst with a custom tote" loading="lazy" /><figcaption>IIT Mandi Catalyst</figcaption></figure>
+          <figure><img src="/pine/nit-certificate.jpg" alt="Certificate presentation at NIT Hamirpur" loading="lazy" /><figcaption>NIT Hamirpur</figcaption></figure>
         </div>
         <TrustedCarousel />
       </div></section>
@@ -363,8 +371,7 @@ function Index() {
       <section className="section contact" id="contact"><div className="wrap">
         <div className="contact-card">
           <figure className="contact-still">
-            <img src={bag} alt="Pine-fibre conference bag with Himachali Patti detailing" width={1200} height={1500} loading="eager" decoding="async" />
-            <figcaption><span>Pinetastic</span>Rooted in nature. Made for your next occasion.</figcaption>
+            <img src={stallPhoto} alt="Visitors exploring Pinetastic products at our exhibition stall" width={1200} height={1500} loading="eager" decoding="async" />
           </figure>
           <div className="contact-body">
             <p className="kicker">Contact</p>
@@ -376,7 +383,6 @@ function Index() {
               <div><dt><MapPin />Visit our studio</dt><dd><address>H. No. 133/7, Moti Bazar, Mandi, Himachal Pradesh 175001, India</address></dd></div>
             </dl>
             <div className="contact-actions">
-              <Button variant="editorial" asChild><Link to="/catalog">View Catalogue <BookOpen /></Link></Button>
             </div>
           </div>
         </div>
