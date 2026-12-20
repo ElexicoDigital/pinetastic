@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "./styles/investor-room.css";
 @import './styles/seed-deck.css';
+@import './styles/pitch-controls.css';
 @source "./";
 @custom-variant dark (&:is(.dark *));
 @theme inline {

@@ -1,6 +1,8 @@
+import pitchMark from '@/assets/Generated/pinetastic-mark.png';
+import { DeckEditor, useDeckEdits } from '@/pitch/components/DeckEditor';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, LayoutGrid, Maximize2, Download, X, ZoomIn, ZoomOut } from 'lucide-react';
-import { getPitchSlides } from '@/pitch/lib/gate.functions';
+import { LogOut, Settings, ChevronLeft, ChevronRight, LayoutGrid, Maximize2, Download, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { getPitchSlides, lockInvestor } from '@/pitch/lib/gate.functions';
 import Problem from '@/pitch/components/slides/Slide2';
 import { DeckExport } from '@/pitch/components/DeckExport';
 import { MOBILE_ROTATE, useMobilePortrait } from '@/pitch/lib/landscape';
@@ -13,6 +15,7 @@ const photos = Object.values(import.meta.glob<string>([
   '../assets/Team/{Dr.Kritika.jpg,Krishna.jpg,Sapna.png}',
 ], { eager: true, import: 'default', query: '?url' }));
 
+const slideKey = 'pinetastic:deck:slide';
 const pad = (n: number) => String(n).padStart(2, '0');
 
 type DeckSlide = NonNullable<Awaited<ReturnType<typeof getPitchSlides>>>[number];
@@ -57,26 +60,40 @@ function Thumb({ children }: { children: React.ReactNode }) {
   return <div className="pd-thumb-frame" ref={ref}><div className="pd-inner" style={{ transform: `scale(${w / 1280 || 0.2})` }}>{children}</div></div>;
 }
 
-export function PitchDeck({ slides }: { slides: DeckSlide[] }) {
+export function PitchDeck({ slides: originals }: { slides: DeckSlide[] }) {
+  const { slides, session, save, reset } = useDeckEdits(originals);
+  const [editing,setEditing] = useState(false);
+  const leave = useRef<HTMLDialogElement>(null);
+  const exit = async () => {
+    await lockInvestor();
+    reset();
+    window.removeEventListener('pagehide', rememberSlide);
+    try { sessionStorage.removeItem(slideKey); } catch { /* Storage disabled. */ }
+    window.location.replace('/');
+  };
   const total = slides.length;
   const [i, setI] = useState(0);
   // Preserve position on a browser refresh without changing new visits or shared links.
   useLayoutEffect(() => {
     const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
-    if (navigation?.type !== 'reload') return;
-    const index = window.history.state?.pineSlideIndex;
-    if (Number.isInteger(index) && index >= 0 && index < total) setI(index);
+    try {
+      const stored = sessionStorage.getItem(slideKey);
+      sessionStorage.removeItem(slideKey);
+      if (navigation?.type !== 'reload' || stored === null) return;
+      const index = Number(stored);
+      if (Number.isInteger(index) && index >= 0 && index < total) setI(index);
+    } catch { /* Storage disabled. */ }
   }, [total]);
 
-  useEffect(() => {
-    const remember = () => {
-      window.history.replaceState({ ...window.history.state, pineSlideIndex: i }, '');
-    };
-    window.addEventListener('pagehide', remember);
-    return () => window.removeEventListener('pagehide', remember);
+  const rememberSlide = useCallback(() => {
+    try { sessionStorage.setItem(slideKey, String(i)); } catch { /* Storage disabled. */ }
   }, [i]);
+  useEffect(() => {
+    window.addEventListener('pagehide', rememberSlide);
+    return () => window.removeEventListener('pagehide', rememberSlide);
+  }, [rememberSlide]);
 
-  const [zoom, setZoom] = useState(100);
+  const [zoom, setZoom] = useState(90);
   const [exportOpen, setExportOpen] = useState(false);
   const exportSource = useRef<HTMLDivElement>(null);
 
@@ -88,14 +105,15 @@ export function PitchDeck({ slides }: { slides: DeckSlide[] }) {
   const go = useCallback((n: number) => setI(Math.max(0, Math.min(total - 1, n))), [total]);
 
   useEffect(() => {
-    if (exportOpen) return;
+    if (exportOpen || editing) return;
     const h = (e: KeyboardEvent) => {
+      if (leave.current?.open) return;
       if (e.key === 'Escape') { setFull(false); setGrid(false); }
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); go(i + 1); }
       if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); go(i - 1); }
     };
     window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h);
-  }, [i, go, exportOpen]);
+  }, [i, go, exportOpen, editing]);
   useEffect(() => { strip.current?.querySelector<HTMLElement>('.active')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); }, [i]);
 
   const swipe = {
@@ -125,8 +143,33 @@ export function PitchDeck({ slides }: { slides: DeckSlide[] }) {
 
   return (
     <div className="pd-root">
+        <header className="pd-topbar">
+          <a href="/" className="ir-brand">
+            <img src={pitchMark} alt="" width={32} height={32}/>
+            <span><strong>PINETASTIC</strong><small>INVESTOR SPACE</small></span>
+          </a>
+          <div className="pd-topbar-left">
+            <span className="pd-index">{pad(i + 1)} / {pad(total)}</span>
+            <span className="pd-sep" />
+            <span className="pd-title">{slide.label}</span>
+          </div>
+          <div className="pd-notch"><strong>Pinetastic Pitch Deck</strong><span>Elevator Pitch</span><span className="pd-round">Seed Round</span></div>
+          <div className="pd-topbar-right">
+            <div className="pd-zoom">
+              <button className="pd-icon" aria-label="Zoom out" disabled={zoom <= 50} onClick={() => setZoom(z => z - 10)}><ZoomOut size={13} /></button>
+              <span>{zoom}%</span>
+              <button className="pd-icon" aria-label="Zoom in" disabled={zoom >= 100} onClick={() => setZoom(z => z + 10)}><ZoomIn size={13} /></button>
+            </div>
+            <button className="pd-icon pd-grid-btn" title="Grid view" aria-label="All slides" onClick={() => setGrid(true)}><LayoutGrid size={14} /></button>
+            <button className="pd-icon pd-edit" title="Edit slides" aria-label="Edit slides" onClick={()=>setEditing(true)}><Settings size={14} strokeWidth={1.7}/></button>
+            <button className="pd-icon" title="Export slides" aria-label="Export slides" aria-haspopup="dialog" onClick={() => setExportOpen(true)}><Download size={14} /></button>
+            <button className="pd-primary" onClick={() => setFull(true)}><Maximize2 size={13} /><span>Present</span></button>
+            <button className="ir-btn ir-exit" onClick={()=>leave.current?.showModal()} aria-label="Exit"><LogOut size={15}/><span>Exit</span></button>
+          </div>
+        </header>
+
       <aside className="pd-sidebar">
-        <header><span>Pitch Deck</span></header>
+        <header><span>Elevator Pitch Deck</span></header>
         <nav>
           {slides.map((s, n) => (
             <button key={s.num} className={`pd-nav-item${n === i ? ' active' : ''}${n < i ? ' done' : ''}`} onClick={() => go(n)}>
@@ -142,24 +185,6 @@ export function PitchDeck({ slides }: { slides: DeckSlide[] }) {
       </aside>
 
       <section className="pd-main">
-        <header className="pd-topbar">
-          <div className="pd-topbar-left">
-            <span className="pd-index">{pad(i + 1)} / {pad(total)}</span>
-            <span className="pd-sep" />
-            <span className="pd-title">{slide.label}</span>
-          </div>
-          <div className="pd-topbar-right">
-            <div className="pd-zoom">
-              <button className="pd-icon" aria-label="Zoom out" disabled={zoom <= 50} onClick={() => setZoom(z => z - 10)}><ZoomOut size={13} /></button>
-              <span>{zoom}%</span>
-              <button className="pd-icon" aria-label="Zoom in" disabled={zoom >= 100} onClick={() => setZoom(z => z + 10)}><ZoomIn size={13} /></button>
-            </div>
-            <button className="pd-icon pd-grid-btn" aria-label="All slides" onClick={() => setGrid(true)}><LayoutGrid size={14} /></button>
-            <button className="pd-icon" title="Export slides" aria-label="Export slides" aria-haspopup="dialog" onClick={() => setExportOpen(true)}><Download size={14} /></button>
-            <button className="pd-primary" onClick={() => setFull(true)}><Maximize2 size={13} /><span>Present</span></button>
-          </div>
-        </header>
-
         <div className="pd-strip" ref={strip}>
           {slides.map((s, n) => <button key={s.num} className={n === i ? 'active' : ''} onClick={() => go(n)}><b>{pad(n + 1)}</b>{s.label}</button>)}
         </div>
@@ -202,6 +227,18 @@ export function PitchDeck({ slides }: { slides: DeckSlide[] }) {
         </div>
       )}
 
+      <dialog ref={leave} className="pe pd-confirm" aria-labelledby="exit-title">
+        <div className="pe-gate">
+          <div className="pe-mark"><LogOut size={22}/></div>
+          <h2 id="exit-title">Exit Presentation?</h2>
+          <p>Do you want to leave the presentation?{session?' Your local edits will be cleared.':''}</p>
+          <div className="pd-choices">
+            <button autoFocus onClick={()=>leave.current?.close()}>No, stay</button>
+            <button className="pe-save" onClick={exit}>Yes, exit</button>
+          </div>
+        </div>
+      </dialog>
+      {editing && <DeckEditor slides={originals} initial={i} session={session} save={save} reset={reset} go={go} close={()=>setEditing(false)}/>}
       {exportOpen && <DeckExport slides={slides} source={exportSource} close={() => setExportOpen(false)} />}
       <div ref={exportSource} className="pd-print-all" aria-hidden="true">
         {slides.map((s, n) => <div className="pd-print-page" data-page={s.num} key={s.num}><Slide slide={s} /></div>)}
