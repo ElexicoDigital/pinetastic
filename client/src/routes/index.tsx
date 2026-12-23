@@ -32,7 +32,7 @@ export const Route = createFileRoute('/')({
   component: Index,
 })
 
-const EMAILS = ['kritika@ecothriveinnovations.com', 'kritika@pinetastic.in']
+const EMAILS = ['business@pinetastic.in']
 const COMPANY = 'Eco Thrive Innovation Private Limited'
 const PHONES = [['+917876522560', '+91 78765 22560'], ['+918580786086', '+91 85807 86086']] as const
 const left = [['About', 'about'], ['Process', 'process'], ['Collections', 'collections']] as const
@@ -63,7 +63,7 @@ const clients = [
   { name: 'HIMUDA', image: '/pine/himuda.png' },
   { name: 'Department of Industries, Himachal Pradesh', image: '/pine/hp.png' },
   { name: 'IIM Sirmaur', image: '/pine/iim.png' },
-  { name: 'Himachal Pradesh Institute of Public Administration (HIPA), Shimla', image: '/pine/hp.png' },
+  { name: 'Dr. Manmohan Singh Himachal Pradesh Institute of Public Administration (HIPA), Shimla', image: '/pine/hipa.png' },
   { name: 'Japan International Cooperation Agency (JICA)', image: '/pine/jica.png' },
   { name: 'IIT Mandi Catalyst', image: iitAsset },
   { name: 'Utthishtati Foundation, ITBI, NIT Hamirpur', image: nitAsset },
@@ -93,7 +93,7 @@ function TrustedCarousel() {
        <div className={`client-track ${animate ? '' : 'instant'}`} style={{ '--i': index + 2 } as CSSProperties} onTransitionEnd={e => { if (e.target === e.currentTarget) onEnd() }}>
         {[...clients.slice(-2), ...clients, ...clients.slice(0, 3)].map((c, i) => (
           <div key={i} className={`client-slide ${i === index + 2 ? 'is-main' : Math.abs(i - index - 2) === 1 ? 'is-neighbour' : 'is-distant'}`} aria-hidden={Math.abs(i - index - 2) > 1}><div className="logo-card">
-            <strong>{c.name}</strong>
+            <strong className={c.name.length > 60 ? 'long-institute' : undefined}>{c.name}</strong>
             <div className="seal"><img src={c.image} alt={c.name} width={500} height={500} /></div>
 
           </div></div>

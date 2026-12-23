@@ -25,7 +25,7 @@ function Product({ item }: { item: Item }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const { code, category, name, image, price, detail } = item
   const cost = price ? <>&#8377;{price} <small>+ printing</small></> : 'Price on request'
-  const enquiry = `mailto:kritika@pinetastic.in?subject=${encodeURIComponent(code + ' ' + name)}`
+  const enquiry = `mailto:business@pinetastic.in?subject=${encodeURIComponent(code + ' ' + name)}`
   return <article>
     <button className="pine-photo" aria-label={`View ${name}`} onClick={() => dialog.current?.showModal()}>
       <img src={`/pine/${image}.png`} alt={name} />

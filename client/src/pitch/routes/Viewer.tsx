@@ -61,18 +61,18 @@ function Thumb({ children }: { children: React.ReactNode }) {
 }
 
 type Currency = 'USD' | 'INR';
-const fallbackFx = { rate: 92.668193, date: Date.UTC(2026, 11, 20) };
+const fallbackFx = { rate: 92.31, date: Date.UTC(2026, 11, 18) };
 
 function useFinancialSlides(input: DeckSlide[]) {
   const [currency, setCurrency] = useState<Currency>('USD');
   const [fx, setFx] = useState(fallbackFx);
   useEffect(() => {
     const controller = new AbortController();
-    fetch('https://open.er-api.com/v6/latest/USD', { signal: controller.signal, referrerPolicy: 'no-referrer' })
+    fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=INR', { signal: controller.signal, referrerPolicy: 'no-referrer' })
       .then(response => response.json())
       .then(data => {
         const rate = data.rates?.INR;
-        const date = Date.parse(data.time_last_update_utc);
+        const date = Date.parse(data.date);
         if (Number.isFinite(rate) && rate > 0 && date >= fallbackFx.date) setFx({rate, date});
       })
       .catch(() => { /* Keep the dated reference rate visible when offline. */ });
@@ -88,7 +88,15 @@ function useFinancialSlides(input: DeckSlide[]) {
       style: 'currency', currency, minimumFractionDigits: 0, maximumFractionDigits: usd ? 0 : 2,
     });
     root.querySelectorAll<HTMLElement>('[data-rupees]').forEach(node => {
-      node.textContent = money.format(Number(node.dataset['rupees']) / (usd ? fx.rate : 1));
+      const value = Number(node.dataset['rupees']) / (usd ? fx.rate : 1);
+      if (!node.hasAttribute('data-market')) {
+        node.textContent = money.format(value);
+      } else if (!usd) {
+        node.textContent = money.format(value / 1e7) + ' Cr';
+      } else {
+        const millions = value >= 1e6;
+        node.textContent = '$' + (value / (millions ? 1e6 : 1e3)).toFixed(millions ? 2 : 0) + (millions ? 'M' : 'K');
+      }
     });
     root.querySelectorAll<HTMLButtonElement>('[data-currency]').forEach(button => {
       button.setAttribute('aria-pressed', String(button.dataset['currency'] === currency));

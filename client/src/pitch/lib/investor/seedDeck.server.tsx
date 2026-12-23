@@ -5,7 +5,6 @@ import Solution from '@/pitch/components/slides/Slide3';
 import Team from '@/pitch/components/slides/Slide8';
 import Closing from '@/pitch/components/slides/Slide11';
 import MediaCoverage from './MediaCoverage.server.tsx';
-import bag from '@/pitch/assets/Field/bag.jpg';
 import batch from '@/pitch/assets/Field/batch.jpg';
 import dispatch from '@/pitch/assets/Field/dispatch.jpg';
 import map from '@/pitch/assets/Field/map.jpg';
@@ -39,21 +38,42 @@ function Link({ href, children }: { href: string; children: ReactNode }) {
   return <a href={href} target="_blank" rel="noopener noreferrer">{children} &#8599;</a>;
 }
 
+function CurrencySwitch() {
+  return <div className="rev-switch" role="group" aria-label="Display currency">
+      <small data-fx-label="" />
+      <button type="button" data-currency="USD">$ USD</button>
+      <button type="button" data-currency="INR">&#8377; INR</button>
+    </div>;
+}
+
 function Market() {
-  return <Page section="Market Size" title="Conference Kits Are Our" accent="First Market"
-    source={<Link href="https://icpb.in/news/icca-ranking-analytics-2025">India Convention Promotion Bureau &middot; ICCA 2025 rankings</Link>}>
-    <div className="seed-split">
-      <img src={bag} style={{objectPosition:"50% 56%"}} alt="Conference bag with Himachali trim" />
-      <div>
-        <h3>One buyer, many delegates</h3>
-        <p>Universities and event organisers order bags and stationery for an entire conference at once.</p>
-        <div className="seed-counts">
-          <div><strong>158</strong>India</div>
-          <div><strong>12,400+</strong>Worldwide</div>
-        </div>
-        <p className="seed-small">International and regional association meetings tracked by ICCA in 2025.</p>
-        <p>We can offer the same buyers branded totes and gift kits for their next event.</p>
-      </div>
+  const segments = [
+    ['TAM', 'Conference kits across India', 100000],
+    ['SAM', 'Institutional buyers in North India', 10000],
+    ['SOM', 'Annual orders we aim to secure', 200],
+  ] as const;
+  const orderValue = 50000;
+  return <Page className="market-page" section="Market Size" title="How Big Is the" accent="Market Opportunity?">
+    <CurrencySwitch />
+    <div className="market-layout">
+      <section>
+        <h3>Institutional Conference Kits</h3>
+        <p>Market model &middot; Assumed order value {amount(orderValue)}</p>
+        <dl>
+          {segments.map(([label,description,orders]) =>
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{description}<small>{orders.toLocaleString('en-US')} orders / year</small></dd>
+              <dd><span data-market="" data-rupees={orders * orderValue} /></dd>
+            </div>
+          )}
+        </dl>
+      </section>
+      <figure>
+        <img src="/pine/india-hp.svg" alt="India with Himachal Pradesh highlighted" />
+        <a className="map-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">&copy; OpenStreetMap contributors</a>
+        <figcaption><b>100% of current orders</b> come from Himachal Pradesh.<br />Our next step is expansion across North India.</figcaption>
+      </figure>
     </div>
   </Page>;
 }
@@ -76,51 +96,49 @@ function Products() {
   </Page>;
 }
 
-const institutions = [
-  'Himachal Pradesh University (HPU)',
-  'Himachal Pradesh National Law University (HPNLU)',
-  'IIT Mandi Catalyst',
-  'HIMUDA',
-  'Department of Industries, Himachal Pradesh',
-  'Uttishthati Foundation, NIT Hamirpur',
-  'HIMCOSTE',
-  'IIM Sirmaur',
-  'HIPA, Shimla',
-  'JICA',
+type Customer = { name: string; logo?: string; mark?: string };
+const institutions: Customer[] = [
+  { name: 'Himachal Pradesh University', logo: hpuLogo },
+  { name: 'IIT Mandi Catalyst', logo: iitLogo },
+  { name: 'Himachal Pradesh National Law University', logo: '/pine/hpnlu.png' },
+  { name: 'Uttishthati Foundation, NIT Hamirpur', logo: nitLogo },
+  { name: 'HIMUDA', logo: '/pine/himuda.png' },
+  { name: 'Himachal Pradesh Council for Science, Technology & Environment (HIMCOSTE)', logo: himLogo },
+  { name: 'Department of Industries, Himachal Pradesh', logo: '/pine/hp.png', mark: 'Government of Himachal Pradesh' },
+  { name: 'IIM Sirmaur', logo: '/pine/iim.png' },
+  { name: 'Dr. Manmohan Singh Himachal Pradesh Institute of Public Administration (HIPA), Shimla', logo: '/pine/hipa.png', mark: 'Government of Himachal Pradesh' },
+  { name: 'Japan International Cooperation Agency (JICA)', logo: '/pine/jica.png' },
 ];
 
-const companies = [
-  'Biozenta Lifescience Pvt. Ltd.',
-  'Modulus Cosmetics Pvt. Ltd.',
-  'Salsan Steels Pvt. Ltd.',
-  'Sukhjit Agro Industries',
-  'Mankind Pharma, Unit III',
-  'Vardhman Ispat Udyog',
-  'Sun Pharma',
-  'MAHLE ANAND Filter Systems Pvt. Ltd.',
-  'Gabriel India Limited',
+const companies: Customer[] = [
+  { name: 'Biozenta Lifescience Pvt. Ltd.', logo: biozenta },
+  { name: 'Mankind Pharma, Unit III', logo: mankind },
+  { name: 'Sun Pharma', logo: '/pine/sun.svg' },
+  { name: 'Modulus Cosmetics Pvt. Ltd.', logo: '/pine/modulus.webp' },
+  { name: 'Salsan Steels Pvt. Ltd.', logo: '/pine/prabal.png', mark: 'Prabal, a Salsan Steels brand' },
+  { name: 'Sukhjit Agro Industries', logo: '/pine/sukhjit.png', mark: 'The Sukhjit Starch & Chemicals Ltd.' },
+  { name: 'MAHLE ANAND Filter Systems Pvt. Ltd.', logo: '/pine/mahle.png', mark: 'MAHLE' },
+  { name: 'Gabriel India Limited', logo: '/pine/Gabriel.png' },
+  { name: 'Vardhman Ispat Udyog' },
 ];
 
-const logos = new Map([
-  [institutions[0],hpuLogo], [institutions[2],iitLogo], [institutions[5],nitLogo], [institutions[6],himLogo],
-  [companies[0],biozenta], [companies[4],mankind],
-]);
-
-function ClientList({title, names}: {title: string; names: string[]}) {
+function ClientList({title, code, clients}: {title: string; code: string; clients: Customer[]}) {
   return <section>
-    <h3>{title}<span>{names.length}</span></h3>
+    <h3><small>{code}</small>{title}<span>{clients.length}</span></h3>
     <ul>
-      {names.filter(name=>logos.has(name)).map(name=><li className="client-logo" key={name}><img src={logos.get(name)} alt={name} /><span>{name}</span></li>)}
-      {names.filter(name=>!logos.has(name)).map(name=><li key={name}>{name}</li>)}
+      {clients.map(({name,logo,mark}) => <li key={name} className={name.length > 60 ? "long-institute" : undefined}>
+        {logo ? <><img src={logo} alt={mark ?? ''} /><span>{name}</span></> :
+          <strong className="client-letterhead">{name}</strong>}
+      </li>)}
     </ul>
   </section>;
 }
 
 function Customers() {
-  return <Page section="Our Customers" title={institutions.length + companies.length + ' Clients in'} accent="Himachal Pradesh">
+  return <Page className="customer-page" section="Our Customers" title={institutions.length + companies.length + ' Clients in'} accent="Himachal Pradesh">
     <div className="seed-customers">
-      <ClientList title="B2G &middot; Public institutions" names={institutions} />
-      <ClientList title="B2B &middot; Companies" names={companies} />
+      <ClientList code="B2G" title="Public Institutions" clients={institutions} />
+      <ClientList code="B2B" title="Companies" clients={companies} />
     </div>
   </Page>;
 }
@@ -194,12 +212,8 @@ function Financials() {
     return [100 + 98 * Math.sin(angle), 100 - 98 * Math.cos(angle)].join(' ');
   };
   return <Page className="rev-page" section="Financials" title="Revenue" accent="& Growth"
-    source={<>Source &middot; Eco Thrive Innovations LLP &middot; Audited FY 2024-25 and FY 2025-26 sales. Estimates and grants: management. FX: <a href="https://www.exchangerate-api.com/" target="_blank" rel="noreferrer">ExchangeRate-API</a>.</>}>
-    <div className="rev-switch" role="group" aria-label="Display currency">
-      <small data-fx-label="" />
-      <button type="button" data-currency="USD">$ USD</button>
-      <button type="button" data-currency="INR">&#8377; INR</button>
-    </div>
+    source={<>Source &middot; Eco Thrive Innovations LLP &middot; Audited FY 2024-25 and FY 2025-26 sales. Estimates and grants: management.</>}>
+    <CurrencySwitch />
     <div className="rev-kpis">
       <div><span>Estimated Revenue &middot; FY 2026-27 YTD</span><b>{amount(ytd)}</b></div>
       <div><span>Growth vs. Full FY 2025-26</span><b>{growth(ytd)}</b></div>

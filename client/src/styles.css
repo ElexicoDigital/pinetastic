@@ -956,3 +956,6 @@ a:hover .frame img, .figure:hover .frame img { transform: scale(1.04); }
 .inventory-pair.field-pair figure img { aspect-ratio: 16 / 9; height: auto; }
 .inventory-pair.field-pair figure:last-child img { object-position: 35% center; }
 @media (max-width: 760px) { .field-pair.inventory-pair { grid-template-columns: 1fr; } }
+
+.client-slide .logo-card strong.long-institute { font-size:clamp(15px,1.22vw,19px); line-height:1.3; text-wrap:balance; }
+@media(max-width:640px) { .client-slide .logo-card strong.long-institute { font-size:14px; } }

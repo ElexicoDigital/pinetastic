@@ -18,8 +18,8 @@ const fields: Record<number, Field[]> = {
     ['.ps-outputs p', 'Application', 52],
   ],
   4: [
-    ['.seed-split h3', 'Market focus', 40],
-    ['.seed-split p:not(.seed-small)', 'Buyer description', 110],
+    ['.market-layout h3', 'Market focus', 40],
+    ['.market-layout figcaption', 'Geographic focus', 95],
   ],
   5: [['.seed-products figcaption b', 'Product', 30]],
   11: [['.seed-list p', 'Business model', 145]],
