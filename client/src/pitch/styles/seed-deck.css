@@ -2228,3 +2228,11 @@
   font-size: 14px;
   color: #506272;
 }
+
+.seed-page.pine-solution {
+  background: linear-gradient(125deg, #fff 15%, #f0faf5);
+  color: #103c33;
+}
+.pine-solution header, .pine-solution h2 em { color: #087554; }
+.pine-solution > p { color: #41635a; }
+.pine-solution .nf-stages figcaption { color: #103c33; }

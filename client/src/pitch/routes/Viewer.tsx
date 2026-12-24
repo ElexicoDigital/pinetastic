@@ -9,6 +9,7 @@ import { MOBILE_ROTATE, useMobilePortrait } from '@/pitch/lib/landscape';
 
 // Include the photos used by the server-rendered pages in Vite's client build.
 const photos = Object.values(import.meta.glob<string>([
+  '../assets/Background/{dry-needles.jpg,pine-surface-fire.jpg,needle-slope.jpg,pine-forest.jpg}',
   '../assets/Field/*.{jpg,png,svg}',
   '../assets/Product/*.{jpg,png}',
   '!../assets/Product/*-green.jpg',
