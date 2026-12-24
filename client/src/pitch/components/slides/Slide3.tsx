@@ -1,110 +1,125 @@
-import { ArrowRight } from 'lucide-react';
-import thread from '@/pitch/assets/Field/yarn.jpg';
-import fabric from '@/pitch/assets/Field/folder.jpg';
-import fiber from '@/pitch/assets/Field/fiber.jpg';
-import lignin from '@/pitch/assets/Product/lignin-sample.png';
-import cellulose from '@/pitch/assets/Product/cellulose-sample.png';
+import needles from "@/pitch/assets/Background/needle-slope.jpg";
+import { ArrowRight } from "lucide-react";
 
-const steps = [
-  ['/pine/forest.jpg', 'Collect Pine Needles', 'A local collector gathering fallen pine needles in the forest'],
-  [fiber, 'Extract Fiber', 'Freshly separated pine fiber'],
-  [thread, 'Spin Fiber Into Thread', 'A spool of undyed thread'],
-  [fabric, 'Weave Fabric', 'Close-up of woven fabric with a patterned border'],
+const stages = [
+  [needles, "Collect Pine Needles"],
+  ["/pine/refined-fiber.jpg", "Extract Fiber"],
+  ["/pine/thread-spool.jpg", "Spin Thread"],
+  ["/pine/woven-detail.jpg", "Weave Fabric"],
 ];
 
-export default function Slide3() {
+const tests = [
+  [
+    "Perspiration",
+    "ISO 105 E04:2013",
+    "Grade 4–5 in both acidic and alkaline conditions for color change and staining on wool, acrylic, polyester, nylon, cotton and acetate.",
+  ],
+  ["Heat shrinkage", "IS 12170:1987 (RA 2020)", "Warp −0.4% and weft −0.5%."],
+  [
+    "Convective heat",
+    "ISO 17493:2016",
+    "180 ± 5°C for 5 min. Warp −0.7%, weft −0.3%. No charring, embrittlement, ignition, melting or separation observed.",
+  ],
+  [
+    "Composition",
+    "AATCC TM20 / TM20A",
+    "100% cellulosic by dry mass. The client supplied the fiber proportions.",
+  ],
+  [
+    "Antibacterial activity",
+    "ISO 20743:2021",
+    "S. aureus scored 2.05 log and met the 2.0 threshold. K. pneumoniae scored 1.96 log, below it. Neither reached 3.0 for full effect.",
+  ],
+  [
+    "Soil burial",
+    "3-week observation",
+    "Sample lost 6.0% mass and 22.5% strength, retaining 77.5% with slight discoloration. Cotton control lost 25.9% mass and 75.2% strength, retaining 24.8% with heavy rot. Control missed the 90% strength-loss requirement. Biodegradability remains unconfirmed.",
+  ],
+  [
+    "Wash shrinkage",
+    "ISO 5077 / AATCC TM124",
+    "Warp −3.9% and weft −1.4% after hand washing at 40 ± 3°C and line drying.",
+  ],
+  [
+    "Odor",
+    "MS 300-34",
+    "Dry (60 ± 2°C, 2 h) grade 3, weak but detectable. Wet (23 ± 2°C, 1 h) grade 2, barely detectable.",
+  ],
+];
+
+export default function Solution() {
   return (
-    <section className="pine-solution">
-      <style>{styles}</style>
-      <header>
-        <div>Proposed Solution</div>
-        <h2>From Fallen Pine Needles To <span>Natural Fibers</span></h2>
-        <p>We extract fibers from fallen pine needles, blend them with cotton and spin the blend into thread for weaving.</p>
-      </header>
-      <ol>
-        {steps.map(([src, title, alt], index) => (
-          <li key={title}>
-            <div className="ps-photo"><img src={src} alt={alt} /></div>
-            <div className="ps-step"><span>0{index + 1}</span>{title}</div>
-            {index < steps.length - 1 && <ArrowRight aria-hidden="true" size={18} />}
-          </li>
+    <section className="seed-page pine-solution needle-flow">
+      <header>Proposed Solution</header>
+      <h2>
+        Pine Fiber <em>for Everyday Textiles</em>
+      </h2>
+      <p>We turn fallen pine needles into fabric for apparel and bags.</p>
+      <div className="nf-stages">
+        {stages.map(([src, title], i) => (
+          <figure key={title} style={{ animationDelay: i * 0.2 + "s" }}>
+            <div className="nf-octagon">
+              <div>
+                <img src={src} alt={title} />
+              </div>
+            </div>
+            <figcaption>
+              {title}
+              {i === 1 && <small>(Patented Process)</small>}
+              {i === 3 && <small>(Tested and Certified)</small>}
+            </figcaption>
+            {i < 3 && <ArrowRight size={32} strokeWidth={1.35} />}
+          </figure>
         ))}
-      </ol>
-      <h3>Material Outputs</h3>
-      <div className="ps-outputs">
-        <div>
-          <div className="ps-fiber"><img src="/pine/soft.jpg" alt="Close-up of soft natural pine fibers" /></div>
-          <div>
-            <h4>Natural Fibers</h4>
-            <p>Textile Applications</p>
-          </div>
-        </div>
-        <div>
-          <img src={lignin} alt="Lignin powder" />
-          <div><h4>Lignin</h4><p>Potential Use in Pharmaceuticals</p></div>
-        </div>
-        <div>
-          <img src={cellulose} alt="Cellulose fibers" />
-          <div><h4>Cellulose</h4><p>Potential Use in Biofuels</p></div>
-        </div>
       </div>
+      <aside className="nf-summary">
+        <div>
+          <small>Co-Products</small>
+          <b>Cellulose and Lignin</b>
+        </div>
+        <div>
+          <small>Intellectual Property</small>
+          <b>2 Patents Filed</b>
+        </div>
+        <div>
+          <small>NITRA Testing, Ghaziabad</small>
+          <b>Heat, Shrinkage and Odor</b>
+        </div>
+        <details>
+          <summary>
+            <span>View All 8 Tests</span>
+          </summary>
+          <section className="nf-report">
+            <header>Technical results · Eco Thrive Innovations LLP</header>
+            <h3>Northern India Textile Research Association, Ghaziabad</h3>
+            <p>
+              Sample 6009 · ETI/01 · Client description: 60% chir pine needle fiber and 40% cotton
+            </p>
+            <table>
+              <thead>
+                <tr>
+                  <th>Parameter</th>
+                  <th>Method</th>
+                  <th>Fabric sample results</th>
+                </tr>
+              </thead>
+              <tbody>
+                {tests.map(([name, method, result]) => (
+                  <tr key={name}>
+                    <th>{name}</th>
+                    <td>{method}</td>
+                    <td>{result}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <small>
+              N2601930 · 23 Oct 2026 and N2601930(A) · 21 Nov 2026. Negative values indicate
+              shrinkage.
+            </small>
+          </section>
+        </details>
+      </aside>
     </section>
   );
 }
-
-const styles = `
-.pine-solution {
-  position:absolute; inset:0; padding:42px 48px; background:#fcf8ef; color:#392418;
-  font:400 19px/1.5 Inter,Arial,sans-serif; print-color-adjust:exact;
-}
-.pine-solution header div,.pine-solution h3 {
-  font:600 15px/22px Inter,Arial,sans-serif; letter-spacing:.16em;
-  text-transform:uppercase; color:#81502b;
-}
-.pine-solution h2 { font:600 44px/1.22 Inter,Arial,sans-serif; letter-spacing:-.02em; margin:10px 0 12px }
-.pine-solution h2 span { color:#a24520 }
-.pine-solution p { margin:0; color:#55463b }
-.pine-solution ol {
-  display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:24px; margin:30px 0 42px; padding:0; list-style:none;
-}
-.pine-solution li { position:relative }
-.pine-solution .ps-photo { overflow:hidden; border-radius:5px; height:192px }
-.pine-solution .ps-photo img { width:100%; height:100%; object-fit:cover }
-.pine-solution li > svg {
-  position:absolute; top:79px; right:-29px; z-index:1; padding:7px;
-  width:34px; height:34px; border-radius:50%; background:#fcf8ef; color:#83441e;
-}
-.ps-step { display:flex; align-items:center; gap:11px; margin-top:13px; font:600 18px/26px Inter,Arial,sans-serif }
-.ps-step span { font:500 16px/24px Inter,Arial,sans-serif; color:#97512b }
-.pine-solution h3 { display:flex; align-items:center; gap:18px; margin:0 }
-.pine-solution h3::after { content:''; flex:1; height:1px; background:#d5c6ae }
-.ps-outputs { display:grid; grid-template-columns:1fr 1.14fr 1fr; margin-top:21px }
-.ps-outputs > div { display:flex; gap:16px; align-items:center }
-.ps-outputs > div + div { padding-left:18px }
-.ps-photo img[src*="yarn"] {object-position:center 60%}
-.pine-solution li:first-child img { object-position:50% 37% }
-.pine-solution li:last-child .ps-photo { position:relative }
-.pine-solution li:last-child .ps-photo img { position:absolute; width:166%; max-width:none; height:auto; left:-18%; top:0; transform:translateY(-37%) }
-.ps-outputs .ps-fiber { width:100px; height:100px; flex:none; overflow:hidden; border-radius:10px }
-.ps-outputs .ps-fiber img { object-fit:cover; object-position:50% 42%; transform:scale(1.55); padding:0; filter:none }
-.ps-outputs img {
-  width:100px; height:100px; flex:none; object-fit:contain; padding:5px;
-  background:radial-gradient(circle,#dfc7a7 0%,transparent 71%);
-  filter:drop-shadow(0 5px 4px #502e161f);
-}
-.ps-outputs h4 { display:flex; gap:10px; align-items:center; margin:0 0 4px; font:600 23px/28px 'Source Serif 4',Georgia,serif }
-.ps-outputs h4 span { padding:5px 8px; border-radius:4px; color:#fffaf1; background:#864420; font:600 11px/16px Inter,Arial,sans-serif; letter-spacing:.05em; text-transform:uppercase }
-.ps-outputs p { font:400 16px/1.4 Inter,Arial,sans-serif }
-@media screen and (prefers-reduced-motion:no-preference) {
-  .pd-frame .pine-solution li { animation:ps-arrive .7s cubic-bezier(.22,.72,.23,1) backwards }
-  .pd-frame .pine-solution li:nth-child(2) { animation-delay:.12s }
-  .pd-frame .pine-solution li:nth-child(3) { animation-delay:.24s }
-  .pd-frame .pine-solution li:nth-child(4) { animation-delay:.36s }
-  .pd-frame .ps-outputs > div { animation:ps-arrive .7s ease-out .52s backwards }
-  .pd-frame .ps-outputs > div:nth-child(2) { animation-delay:.68s }
-  .pd-frame .ps-outputs > div:nth-child(3) { animation-delay:.84s }
-}
-@keyframes ps-arrive { from { opacity:0; transform:translateY(7px) } to { opacity:1; transform:none } }
-`;
-

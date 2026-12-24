@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import kritika from '@/pitch/assets/Team/Kritika.png';
+import kritika from '@/pitch/assets/Team/Dr.Kritika.jpg';
 import krishna from '@/pitch/assets/Team/Krishna.jpg';
 import sapna from '@/pitch/assets/Team/Sapna.png';
 
@@ -8,7 +8,7 @@ const founders = [
     name: 'Dr. Kritika Sharma',
     role: 'Founder',
     portrait: kritika,
-    focus: 'Leads research on bioorganic fibers and develops new materials from fallen needles.',
+    focus: 'Leads research on natural fibers and develops new materials from fallen needles.',
   },
   {
     name: 'Krishna Sharma',
@@ -42,7 +42,7 @@ export default function Team() {
       <div className="tm-row">
         {founders.map((f, i) => (
           <article key={f.name} className="tm-card" style={vars({ '--d': `${0.4 + i * 0.25}s` })}>
-            <img src={f.portrait} alt={f.name} style={{width:360, height:342, objectFit:"cover",objectPosition:"50% 18%"}} />
+            <img src={f.portrait} alt={f.name} style={{width:360, height:342, objectFit:"cover",objectPosition:f.portrait===kritika?"50% 42%":"50% 18%"}} />
             <div className="tm-shade" />
             <div className="tm-sheen" />
             <div className="tm-frame" />

@@ -12,7 +12,7 @@ const photos = Object.values(import.meta.glob<string>([
   '../assets/Field/*.{jpg,png,svg}',
   '../assets/Product/*.{jpg,png}',
   '!../assets/Product/*-green.jpg',
-  '../assets/Team/{Kritika.png,Krishna.jpg,Sapna.png}',
+  '../assets/Team/{Dr.Kritika.jpg,Krishna.jpg,Sapna.png}',
 ], { eager: true, import: 'default', query: '?url' }));
 
 const slideKey = 'pinetastic:deck:slide';
@@ -88,14 +88,21 @@ function useFinancialSlides(input: DeckSlide[]) {
       style: 'currency', currency, minimumFractionDigits: 0, maximumFractionDigits: usd ? 0 : 2,
     });
     root.querySelectorAll<HTMLElement>('[data-rupees]').forEach(node => {
-      const value = Number(node.dataset['rupees']) / (usd ? fx.rate : 1);
-      if (!node.hasAttribute('data-market')) {
+      const value = node.dataset['dollars']
+        ? Number(node.dataset['dollars']) * (usd ? 1 : fx.rate)
+        : Number(node.dataset['rupees']) / (usd ? fx.rate : 1);
+      if (node.hasAttribute('data-round')) {
+        const unit = usd ? (value >= 1e6 ? 1e6 : 1e3) : (value >= 1e7 ? 1e7 : 1e5);
+        const suffix = usd ? (unit === 1e6 ? 'M' : 'K') : (unit === 1e7 ? ' Cr' : ' L');
+        node.textContent = (usd ? '$' : '\u20b9') + (value / unit).toLocaleString('en-US', {maximumFractionDigits: 2}) + suffix;
+      } else if (usd && node.hasAttribute('data-unit-price')) {
+        node.textContent = value.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+      } else if (!node.hasAttribute('data-market')) {
         node.textContent = money.format(value);
       } else if (!usd) {
-        node.textContent = money.format(value / 1e7) + ' Cr';
+        node.textContent = value < 1e7 ? money.format(value / 1e5) + ' L' : money.format(value >= 1e10 ? Math.round(value / 1e7) : value / 1e7) + ' Cr';
       } else {
-        const millions = value >= 1e6;
-        node.textContent = '$' + (value / (millions ? 1e6 : 1e3)).toFixed(millions ? 2 : 0) + (millions ? 'M' : 'K');
+        node.textContent = '$' + (value >= 1e9 ? (value/1e9).toFixed(2)+'B' : value >= 1e6 ? (value/1e6).toFixed(2)+'M' : (value/1e3).toFixed(value < 10000 ? 2 : 0)+'K');
       }
     });
     root.querySelectorAll<HTMLButtonElement>('[data-currency]').forEach(button => {
