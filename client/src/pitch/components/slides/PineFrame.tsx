@@ -1,3 +1,4 @@
+import pitchMark from '@/assets/Generated/pinetastic-mark.png';
 import forest from '@/pitch/assets/Background/pine-forest.jpg';
 
 export function PineFrame({ closing = false }: { closing?: boolean }) {
@@ -7,7 +8,7 @@ export function PineFrame({ closing = false }: { closing?: boolean }) {
       <img className="pf-forest" src={closing ? '/pine/textile-board.jpg' : forest} alt="" />
       <div className="pf-paper" />
       <div className={closing ? "pf-center pf-close" : "pf-center pf-cover"}>
-        <img className="pf-mark" src="/pinetastic.png" alt="" />
+        <img className="pf-mark" src={pitchMark} alt="" />
         <div className="pf-kicker">{closing ? 'PINETASTIC' : 'WASTE TO WEALTH'}</div>
         <h1>{closing ? 'Thank you' : 'PINETASTIC'}</h1>
         {closing ? (
