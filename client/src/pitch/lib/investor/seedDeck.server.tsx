@@ -1310,14 +1310,14 @@ function Ring({ parts, label }: { parts: { name: string; color: string; share: n
 
 // Sales mix in the order of `buyers`: this year to date, then the plan.
 const salesMix = [
-  { period: "2026-27", mix: [27, 3, 70] },
+  { period: "2026-27", mix: [30, 0, 70] },
   { period: "2027-28", mix: [52, 20, 28] },
   { period: "2028-29", mix: [55, 20, 25] },
 ];
 const buyers = [
   ["Companies", "B2B", "#6a1557"],
-  ["Consumers", "B2C", "#ecd3e5"],
-  ["Government", "B2G", "#a9548f"],
+  ["Consumers", "B2C", "#a9548f"],
+  ["Government", "B2G", "#ecd3e5"],
 ] as const;
 
 // Break-even plan in lakh rupees: 40% of sales is left after variable costs, and it has to
@@ -1333,11 +1333,11 @@ const streams = [
 // Plan figures are fixed in both currencies: ₹2.5 crore is shown as $270K whatever the day’s rate.
 const planRate = 1080;
 
-function lakhs(value: number, svg = false) {
+function lakhs(value: number, svg = false, figure?: true) {
   const Tag = svg ? "tspan" : "span";
   if (Math.abs(value) < 0.001) return "0";
   return (
-    <Tag data-rupees={value * 100000} data-dollars={Math.round(value * planRate)} data-market="">
+    <Tag data-rupees={value * 100000} data-dollars={Math.round(value * planRate)} data-market="" data-figure={figure}>
       {value >= 100 ? `₹${value / 100} Cr` : `₹${value} L`}
     </Tag>
   );
@@ -1413,6 +1413,7 @@ function MixChart() {
       {salesMix.map(({ period, mix }, c) => (
         <g key={period} textAnchor="middle" fontSize="13">
           {mix.map((share, i) => {
+            if (!share) return null;
             const below = mix.slice(0, i).reduce((sum, part) => sum + part, 0);
             return (
               <g key={i}>
@@ -1424,12 +1425,10 @@ function MixChart() {
                   fill={buyers[i]![2]}
                 />
                 <text
-                  // A slice too thin to write in is labelled beside the bar.
-                  x={(share < 8 ? 74 : 35) + c * 78}
+                  x={35 + c * 78}
                   y={172 - (below + share / 2) * 1.62 + 3.5}
-                  fontSize={share < 8 ? 11 : undefined}
                   fontWeight="600"
-                  fill={i === 1 ? "#3a0d31" : "#fff"}
+                  fill={i === 2 ? "#3a0d31" : "#fff"}
                 >
                   {share}%
                 </text>
@@ -1559,51 +1558,63 @@ function HundredNote() {
 /** Revenue bars on one scale, split by who buys, with what moves each year to the next. */
 function RevenueBars() {
   const base = 302;
-  const width = 84;
+  const width = 96;
   const steps = [
-    [59, 28, plan.thisYear, "2026-27", ["Non-Wearables", "Offline Deals", "Only in Himachal"]],
-    [268, 34, plan.target, "2027-28", ["+ Wearables", "All India, Online", "Entering Global Markets"]],
-    [460, 40, plan.nextTarget, "2028-29", ["+ Co-Products", "Cellulose and Lignin", "Expanding Globally"]],
+    [59, 32, plan.thisYear, "2026-27", ["Non-Wearables", "Offline Deals", "Only in Himachal"]],
+    [268, 42, plan.target, "2027-28", ["+ Wearables", "All India, Online", "Entering Global Markets"]],
+    [460, 52, plan.nextTarget, "2028-29", ["+ Co-Products", "Cellulose and Lignin", "Expanding Globally"]],
   ] as const;
-  const height = (sales: number) => Math.round((sales / plan.nextTarget) * 228);
+  const height = (sales: number) => Math.round((sales / plan.nextTarget) * 250);
+  // Government on top, then consumers, then companies.
+  const order = [2, 1, 0] as const;
   return (
-    <svg className="bm-bars" viewBox="0 0 530 420" role="img" aria-label="Revenue in 2026-27, 2027-28 and 2028-29">
+    <svg className="bm-bars" viewBox="0 0 530 420" role="img" aria-label="Revenue in 2026-27, 2027-28 and 2028-29, split by buyer">
+      {order.map((k, i) => (
+        <g key={k} fontSize="15" fill="#6f5f6b">
+          <rect x={i * 66} y="-1" width="11" height="11" fill={buyers[k][2]} />
+          <text x={i * 66 + 18} y="10">
+            {buyers[k][1]}
+          </text>
+        </g>
+      ))}
       <path d="M0 302.5 H530" stroke="#dcbfd4" />
       {steps.map(([x, size, sales, year, notes], i) => {
-        const top = base - height(sales);
-        const gap = i ? 2 : 0;
-        let y = base;
-        // Companies at the bottom, then government, then consumers.
-        const parts = [0, 2, 1].map((k) => {
-          const share = salesMix[i]!.mix[k]!;
-          const tall = (height(sales) * share) / 100;
-          y -= tall;
-          return { type: buyers[k]![1], color: buyers[k]![2], share, y, tall: tall - (k === 0 ? 0 : gap) };
-        });
+        const tall = height(sales);
+        const left = x - width / 2;
+        const mix = salesMix[i]!.mix;
+        let done = 0;
+        const parts = order
+          .filter((k) => mix[k])
+          .map((k) => {
+            const from = done;
+            done += mix[k]!;
+            return { k, share: mix[k]!, from };
+          });
         return (
           <g key={year} textAnchor="middle" fill="#2a1226">
             <g className="bm-bar">
-              {parts.map(({ type, color, y, tall }) => (
-                <rect key={type} x={x - width / 2} y={y} width={width} height={tall} fill={color} />
-              ))}
+              {parts.map(({ k, share, from }) =>
+                // The first bar is too low to stack, so its parts stand side by side.
+                i ? (
+                  <rect key={k} x={left} y={base - tall + (from * tall) / 100} width={width} height={(share * tall) / 100} fill={buyers[k][2]} />
+                ) : (
+                  <rect key={k} x={left + (from * width) / 100} y={base - tall} width={(share * width) / 100} height={tall} fill={buyers[k][2]} />
+                ),
+              )}
             </g>
-            {i
-              ? parts.map(({ type, share, y, tall }) => (
-                  <text key={type} x={x} y={y + tall / 2 + 5} fontSize="14" fill={type === "B2C" ? "#4a0f3d" : "#fff"}>
-                    <tspan fontWeight="600">{share}%</tspan> {type}
-                  </text>
-                ))
-              : // Too short to write in, so its split sits above it and names the colors.
-                parts.map(({ type, share, color }, line) => (
-                  <g key={type} fontSize="14" textAnchor="start">
-                    <rect x="17" y={229 - line * 21} width="10" height="10" fill={color} />
-                    <text x="33" y={239 - line * 21}>
-                      <tspan fontWeight="600">{share}%</tspan> {type}
-                    </text>
-                  </g>
-                ))}
-            <text x={x} y={top - 13} fontSize={size} fontWeight="600" letterSpacing={-size / 22}>
-              {lakhs(sales, true)}
+            {parts.map(({ k, share, from }, n) =>
+              i ? (
+                <text key={k} x={x} y={base - tall + ((from + share / 2) * tall) / 100 + 6} fontSize="16" fontWeight="500" fill={k === 2 ? "#4a0f3d" : "#fff"}>
+                  {share}%
+                </text>
+              ) : (
+                <text key={k} x={left + n * width} y={base - tall - 7} fontSize="13" fill="#6f5f6b" textAnchor={n ? "end" : "start"}>
+                  {share}%
+                </text>
+              ),
+            )}
+            <text x={x} y={base - tall - (i ? 14 : 30)} fontSize={size} fontWeight="600" letterSpacing={-size / 22}>
+              {lakhs(sales, true, true)}
             </text>
             <text x={x} y="329" fontSize="18" fontWeight="600" letterSpacing="-0.3">
               {year}
@@ -1623,25 +1634,25 @@ function RevenueBars() {
           </g>
         );
       })}
-      <g textAnchor="middle" fontWeight="600" fill="#8f1874">
-        <text x="167" y="222" fontSize="24" letterSpacing="-0.9">
+      <g textAnchor="middle" fontSize="14.5" fill="#6f5f6b">
+        <text x="164" y="219" fontSize="21" fontWeight="600" letterSpacing="-0.8" fill="#8f1874">
           <tspan data-rupees="" data-round="" data-dollars={raise} />
         </text>
-        <text x="167" y="266" fontSize="14.5">
+        <text x="164" y="256">
           Pre-Seed
         </text>
-        <text x="363" y="222" fontSize="24" letterSpacing="-0.9">
+        <text x="364" y="219" fontSize="21" fontWeight="600" letterSpacing="-0.8" fill="#8f1874">
           {plan.nextTarget / plan.target}x
         </text>
-        <text x="363" y="266" fontSize="14.5">
+        <text x="364" y="256">
           Growth
         </text>
       </g>
-      <g fill="none" stroke="#8f1874" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path className="bm-arrow" pathLength="1" d="M118 240 H216" />
-        <path className="bm-tip" d="M209 233 L216 240 L209 247" />
-        <path className="bm-arrow" pathLength="1" d="M320 240 H408" />
-        <path className="bm-tip" d="M401 233 L408 240 L401 247" />
+      <g fill="none" stroke="#8f1874" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <path className="bm-arrow" pathLength="1" d="M124 233 H206" />
+        <path className="bm-tip" d="M200 227 L206 233 L200 239" />
+        <path className="bm-arrow" pathLength="1" d="M328 233 H400" />
+        <path className="bm-tip" d="M394 227 L400 233 L394 239" />
       </g>
       <text x="268" y="410" fontSize="14.5" fontWeight="600" textAnchor="middle" fill="#0f6241">
         Break-Even, Month 12

@@ -109,6 +109,12 @@ function useFinancialSlides(input: DeckSlide[]) {
       } else {
         node.textContent = '$' + (value >= 1e9 ? (value/1e9).toFixed(1)+'B' : value >= 1e6 ? (value/1e6).toFixed(2)+'M' : (value/1e3).toFixed(value < 10000 ? 2 : 0)+'K');
       }
+      // Headline figures in a chart: small raised currency sign, large digits, small unit.
+      const figure = node.hasAttribute('data-figure') && /^(\D)([\d.,]+)\s*(\D+)$/.exec(node.textContent ?? '');
+      if (figure) {
+        const [, sign, digits, unit] = figure;
+        node.innerHTML = `<tspan class="fig-sign" dy="-0.52em">${sign}</tspan><tspan dx="0.04em" dy="0.26em">${digits}</tspan><tspan class="fig-unit" dx="0.12em">${unit}</tspan>`;
+      }
     });
     root.querySelectorAll<HTMLButtonElement>('[data-currency]').forEach(button => {
       button.setAttribute('aria-pressed', String(button.dataset['currency'] === currency));
