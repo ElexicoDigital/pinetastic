@@ -1,6 +1,32 @@
 import { ExternalLink } from "lucide-react";
-import waste from "@/pitch/assets/Background/dry-needles.jpg";
+import cover from "@/pitch/assets/Background/needle-cover.jpg";
 import fire from "@/pitch/assets/Background/pine-surface-fire.jpg";
+import cow from "@/pitch/assets/Background/himachal-cow.jpg";
+
+const problems = [
+  [cover, "Shield the Ground", "Other plants cannot grow", "Thick layer of pine needles and cones"],
+  [fire, "Cause Forest Fires", "One spark is enough", "Flames spreading through fallen pine needles"],
+  [cow, "Leave Cattle Without Grass", "Villages get less fodder", "Pahari cow on dry ground in Himachal Pradesh"],
+] as const;
+
+// NITRA fabric tests, listed in full on the solution slide. The ISO 20743 values of 2.05 and
+// 1.96 log are about 99% fewer bacteria than the control; after soil burial the sample kept
+// 77.5% of its strength and cotton 24.8%.
+const properties = [
+  ["Antibacterial", "99", "%", "Fewer bacteria"],
+  ["Heat Resistant", "180", "°C", "No damage"],
+  ["Resists Rot", "3", "×", "Strength left vs cotton"],
+  ["Keeps Its Shape", "<1", "%", "Shrinkage in heat"],
+] as const;
+
+const sources = [
+  [
+    "HP Forest Department",
+    "https://hpforest.gov.in/storage/files/4/aboutus/wildlifefile15-07-2023-1689416186.pdf#page=185",
+  ],
+  ["Down To Earth", "https://www.downtoearth.org.in/agriculture/fire-in-the-mountain-39112"],
+  ["Cow Photo: ADARSHluck, CC BY-SA 4.0", "https://commons.wikimedia.org/w/index.php?curid=98725390"],
+] as const;
 
 export default function WhyPine() {
   return (
@@ -9,53 +35,41 @@ export default function WhyPine() {
       <h2>
         Why <em>Pine Needle Fiber?</em>
       </h2>
-      <p>
-        Collecting dry needles removes fuel from the forest floor and gives us a local source of
-        fiber.
-      </p>
+      <h3>Dry Pine Needles Harm the Forest</h3>
       <div className="wp-story">
-        <figure>
-          <img src={waste} alt="Dry chir pine needles on the forest floor" />
-          <figcaption>Needles Build Up</figcaption>
-          <p>Fallen needles blanket the forest floor.</p>
-        </figure>
-        <figure>
-          <img src={fire} alt="Flames spreading through fallen pine needles" />
-          <figcaption>Dry Needles Can Cause Forest Fires</figcaption>
-          <p>A single spark can ignite the dry layer.</p>
-        </figure>
-        <figure>
-          <img src="/pine/pine-weave.jpg" alt="Thread and woven fabric made with pine fiber" />
-          <figcaption>Fiber for Everyday Use</figcaption>
-          <p>We turn the needles into fabric for bags and apparel.</p>
-        </figure>
+        {problems.map(([src, title, effect, alt]) => (
+          <figure key={title}>
+            <img src={src} alt={alt} />
+            <figcaption>{title}</figcaption>
+            <p>{effect}</p>
+          </figure>
+        ))}
       </div>
-      <div className="wp-action">
-        <span>
-          Fiber Properties <small>NITRA study, Almora</small>
-        </span>
-        <span>
-          Structure <strong>Hollow Fibers</strong>
-        </span>
-        <span>
-          Moisture Regain <strong>&asymp;12%</strong>
-        </span>
+      <h3>
+        We Turn Them Into Pine Fiber
+        <small>Also from this process: Cellulose, Lignin</small>
+      </h3>
+      <div className="wp-gain">
+        {properties.map(([name, value, unit, meaning]) => (
+          <div key={name}>
+            <b>{name}</b>
+            <strong>
+              {value}
+              <sup>{unit}</sup>
+            </strong>
+            <p>{meaning}</p>
+          </div>
+        ))}
       </div>
       <footer>
-        <a
-          target="_blank"
-          rel="noreferrer"
-          href="https://hpforest.gov.in/storage/files/4/aboutus/wildlifefile15-07-2023-1689416186.pdf#page=185"
-        >
-          Himachal Pradesh Forest Department <ExternalLink size={14} />
-        </a>
-        <a
-          target="_blank"
-          rel="noreferrer"
-          href="https://www.nitratextile.org/pdf/annual2021.pdf#page=22"
-        >
-          NITRA Annual Report 2020–21 <ExternalLink size={14} />
-        </a>
+        <div>
+          {sources.map(([label, href]) => (
+            <a key={label} target="_blank" rel="noreferrer" href={href}>
+              {label} <ExternalLink size={14} />
+            </a>
+          ))}
+        </div>
+        <span>NITRA Fabric Tests, 2026 (60% Pine Fiber)</span>
       </footer>
     </section>
   );

@@ -6,21 +6,7 @@ import Solution from "@/pitch/components/slides/Slide3";
 import Team from "@/pitch/components/slides/Slide8";
 import Closing from "@/pitch/components/slides/Slide11";
 import MediaCoverage from "./MediaCoverage.server.tsx";
-import {
-  ExternalLink,
-  CheckCircle2,
-  Trees,
-  Layers,
-  ShieldCheck,
-  CalendarDays,
-  TrendingUp,
-  TriangleAlert,
-  ShoppingBag,
-  Folders,
-  Building2,
-  Plus,
-  ArrowRight,
-} from "lucide-react";
+import { ExternalLink, Folders, ArrowLeft, ArrowRight } from "lucide-react";
 import showcase from "@/pitch/assets/Field/stall.jpg";
 import festival from "@/pitch/assets/Field/festival.jpg";
 import hpu from "@/pitch/assets/Field/hpu.jpg";
@@ -82,53 +68,57 @@ function CurrencySwitch({ showRate = true }: { showRate?: boolean }) {
 }
 
 function Market() {
+  // Worldwide markets for what we make, 2025 to 2033 in US dollars.
   const categories = [
-    { name: "Handbags", base: 5834900000, forecast: 11503500000, year: 2033 },
-    { name: "Sportswear", base: 12630000000, forecast: 17630000000, year: 2034 },
+    // Sustainable fashion, Grand View Research: 12.8B in 2025, 26.4B in 2035, 7.5% a year.
+    { name: "Wearables", base: 12.8e9, forecast: 26.4e9 / 1.075 ** 2 },
+    // Reusable fabric bags, Verified Market Research: 9.2B to 14.8B.
+    { name: "Non-Wearables", base: 9.2e9, forecast: 14.8e9 },
   ];
-  const total = categories.reduce((sum, c) => sum + c.base, 0),
-    target = 26000000;
+  const growth = (base: number, forecast: number) => (((forecast / base) ** (1 / 8) - 1) * 100).toFixed(1) + "%";
+  const tam = categories.reduce((sum, { base }) => sum + base, 0);
+  const tamNext = categories.reduce((sum, { forecast }) => sum + forecast, 0);
+  const peak = Math.max(...categories.map(({ forecast }) => forecast));
+  // Europe sustainable fashion (Market Data Forecast) + India sustainable fashion, 2024 grown one year
+  // at its own rate (Apparel Resources) + India jute bags (IMARC).
+  const sam = 3.42e9 + 272.51e6 * (1599.12 / 272.51) ** (1 / 9) + 106.4e6;
   const usd = (v: number, svg = false) => {
     const Tag = svg ? "tspan" : "span";
     return (
       <Tag data-rupees="" data-market="" data-dollars={v}>
-        &#36;{(v / (v >= 1e9 ? 1e9 : 1e6)).toFixed(2)}
+        &#36;{v >= 1e9 ? (v / 1e9).toFixed(1) : (v / 1e6).toFixed(2)}
         {v >= 1e9 ? "B" : "M"}
       </Tag>
     );
   };
-  const inr = (v: number, svg = false) => {
-    const Tag = svg ? "tspan" : "span";
-    return (
-      <Tag data-rupees={v} data-market="">
-        {v / 1e5} L
-      </Tag>
-    );
-  };
   const rings = [
-    ["TAM", usd(total, true), "India · 2025", "Both Categories"],
-    ["SAM", usd(total / 100, true), "Assumed Share", "1% of TAM"],
-    ["SOM", inr(target, true), "Product Sales", "FY32 Target"],
+    ["TAM", usd(tam, true), "Global · 2025", "Apparel & Eco Bags"],
+    ["SAM", usd(sam, true), "India + Europe · 2025", "Apparel & Eco Bags"],
+    ["SOM", lakhs(plan.nextTarget, true), "Our Plan · 2028-29", "Yearly Revenue"],
   ] as const;
   return (
     <Page
       className="market-page"
       section="Market Size"
-      title="India’s Market for"
-      accent="Bags and Sportswear"
+      title="Global Market for"
+      accent="Pine-Based Products"
       source={
         <div className="market-sources">
           <strong>Sources</strong>
-          <Link href="https://www.grandviewresearch.com/horizon/outlook/handbag-market/india">
-            1. GVR · Handbags
-          </Link>
-          <Link href="https://deepmarketinsights.com/vista/insights/sports-apparel-market/india">
-            2. DMI · Sports Apparel
-          </Link>
-          <span>3. Eco Thrive · FY32 Plan</span>
-          <Link href="https://www.openstreetmap.org/copyright">
-            4. © OpenStreetMap Contributors
-          </Link>
+          {(
+            [
+              ["Grand View Research", "https://www.grandviewresearch.com/industry-analysis/sustainable-fashion-market-report"],
+              ["Verified Market Research", "https://www.verifiedmarketresearch.com/product/reusable-fabric-shopping-bag-market/"],
+              ["Market Data Forecast", "https://www.marketdataforecast.com/market-reports/europe-sustainable-fashion-market"],
+              ["Apparel Resources", "https://apparelresources.com/business-news/sustainability/sustainable-scalable-lessons-40-indian-fashion-startups/"],
+              ["IMARC", "https://www.imarcgroup.com/india-jute-bags-market"],
+              ["© OpenStreetMap", "https://www.openstreetmap.org/copyright"],
+            ] as const
+          ).map(([name, href]) => (
+            <a key={name} href={href} target="_blank" rel="noopener noreferrer">
+              {name}
+            </a>
+          ))}
         </div>
       }
     >
@@ -218,35 +208,40 @@ function Market() {
               ))}
             </svg>
           </div>
-          <p>Order Scenario · 52 × {inr(target / 52)}</p>
+          <p>
+            Growing <b>{growth(tam, tamNext)} CAGR</b> to <b>{usd(tamNext)}</b> by 2033
+          </p>
         </section>
         <section>
           <h3>Category Growth</h3>
           <div className="mk-key">
-            <span>2025</span>
+            <span>Base</span>
             <span>Forecast</span>
           </div>
           <div className="mk-bars">
             {categories.map((c) => (
               <div key={c.name}>
-                {[c.base, c.forecast].map((v) => (
+                {[c.base, c.forecast].map((v, idx) => (
                   <div key={v}>
                     <b>{usd(v)}</b>
-                    <i style={{ height: (v / 17630000000) * 185 }} />
-                    <small>{v === c.base ? 2025 : c.year}</small>
+                    <i style={{ height: (v / peak) * 150 }} />
+                    <small>{idx === 0 ? 2025 : 2033}</small>
                   </div>
                 ))}
-                <p>{c.name}</p>
+                <p>
+                  {c.name}
+                  <em>{growth(c.base, c.forecast)} CAGR</em>
+                </p>
               </div>
             ))}
           </div>
-          <p>India · Annual Revenue</p>
+          <p>Global &middot; Sustainable Apparel and Fabric Bags</p>
         </section>
         <figure>
           <h3>Operating Market</h3>
-          <img src="/pine/market-india-hp.svg" alt="Shimla in Himachal Pradesh, India" />
+          <img src="/pine/market-india-hp.svg" alt="Himachal Pradesh in India" />
           <figcaption>Current Operating Region</figcaption>
-          <strong>Shimla, Himachal Pradesh</strong>
+          <strong>Himachal Pradesh</strong>
           <div className="mk-next">
             <div>
               After Funding<b>Pan-India</b>
@@ -261,16 +256,480 @@ function Market() {
   );
 }
 
+type UnitEcon = {
+  id: string;
+  name: string;
+  subtitle: string;
+  img: string;
+  blend: string;
+  fabricG?: number;
+  pineG?: number;
+  partnerLabel?: string;
+  partnerG?: number;
+  needlesG?: number;
+  raw?: number;
+  mfg?: number;
+  pack?: number;
+  cogs?: number;
+  price?: number;
+  profit?: number;
+  margin?: string;
+  qty?: string;
+  needlesTotal?: string;
+  note?: string;
+  isBenchmark?: boolean;
+  isPilot?: boolean;
+};
+
+const unitEconomics: Record<string, UnitEcon> = {
+  laptop: {
+    id: "laptop",
+    name: "Laptop Bag (16 in · 2 Zips)",
+    subtitle: "Blended pine-fiber laptop & gift bag",
+    img: "/pine/laptop-et02.png",
+    blend: "60% pine · 40% cotton",
+    fabricG: 150,
+    pineG: 90,
+    partnerLabel: "Cotton",
+    partnerG: 60,
+    needlesG: 225,
+    raw: 51,
+    mfg: 141,
+    pack: 20,
+    cogs: 212,
+    price: 650,
+    profit: 438,
+    margin: "67%",
+    qty: "780 pcs",
+    needlesTotal: "333 kg",
+  },
+  conference: {
+    id: "conference",
+    name: "Conference Bag (14×12×5 in)",
+    subtitle: "Higher-GSM pine-fiber tote for events",
+    img: "/pine/744.png",
+    blend: "60% pine · 40% cotton",
+    fabricG: 150,
+    pineG: 90,
+    partnerLabel: "Cotton",
+    partnerG: 60,
+    needlesG: 225,
+    raw: 22,
+    mfg: 42,
+    pack: 20,
+    cogs: 84,
+    price: 180,
+    profit: 96,
+    margin: "53%",
+    qty: "2,994 pcs",
+    needlesTotal: "900 kg",
+  },
+  folder: {
+    id: "folder",
+    name: "File / Degree Folder (A4)",
+    subtitle: "Institutional stationery & convocation folder",
+    img: "/pine/degree.png",
+    blend: "60% pine · 40% cotton",
+    fabricG: 75,
+    pineG: 45,
+    partnerLabel: "Cotton",
+    partnerG: 30,
+    needlesG: 112,
+    raw: 11,
+    mfg: 40,
+    pack: 20,
+    cogs: 71,
+    price: 180,
+    profit: 109,
+    margin: "60.5%",
+    qty: "450 pcs",
+    needlesTotal: "50 kg",
+  },
+  jacket: {
+    id: "jacket",
+    name: "Nehru Jacket",
+    subtitle: "Himachali pine-fiber waistcoat",
+    img: "/pine/869.png",
+    blend: "60% pine · 40% cotton",
+    fabricG: 510,
+    pineG: 306,
+    partnerLabel: "Cotton",
+    partnerG: 204,
+    needlesG: 765,
+    raw: 82,
+    mfg: 570,
+    pack: 20,
+    cogs: 672,
+    price: 2200,
+    profit: 1528,
+    margin: "69%",
+    qty: "2 pcs",
+    needlesTotal: "1.53 kg",
+  },
+  planter: {
+    id: "planter",
+    name: "Pine Planters",
+    subtitle: "Moulded pine-needle biomass pot",
+    img: "/pine/787.png",
+    blend: "Moulded pine biomass + natural binder",
+    note: "Pilot product. Unit costs are not final yet.",
+    isPilot: true,
+  },
+  gift: {
+    id: "gift",
+    name: "Gift Tote (Benchmark: 14×12×5 in)",
+    subtitle: "Reusable pine-fiber carry bag",
+    img: "/pine/776.png",
+    blend: "60% pine · 40% cotton",
+    fabricG: 150,
+    pineG: 90,
+    partnerLabel: "Cotton",
+    partnerG: 60,
+    needlesG: 225,
+    raw: 22,
+    mfg: 42,
+    pack: 20,
+    cogs: 84,
+    price: 180,
+    profit: 96,
+    margin: "53%",
+    qty: "Benchmark",
+    needlesTotal: "—",
+    note: "Based on the Conference Bag cost sheet, the closest matching product.",
+    isBenchmark: true,
+  },
+  shawl: {
+    id: "shawl",
+    name: "Shawl (2 m × 1 m)",
+    subtitle: "Woven Himachali pine-fiber shawl",
+    img: "/pine/woven-detail.jpg",
+    blend: "60% pine · 40% cotton",
+    fabricG: 450,
+    pineG: 270,
+    partnerLabel: "Cotton",
+    partnerG: 180,
+    needlesG: 675,
+    raw: 40,
+    mfg: 86,
+    pack: 20,
+    cogs: 146,
+    price: 900,
+    profit: 754,
+    margin: "84%",
+    qty: "104 pcs",
+    needlesTotal: "162 kg",
+  },
+  stole: {
+    id: "stole",
+    name: "Stole (1 m × 0.7 m)",
+    subtitle: "Lightweight wearable pine-cotton stole",
+    img: "/pine/woven-detail.jpg",
+    blend: "60% pine · 40% cotton",
+    fabricG: 300,
+    pineG: 180,
+    partnerLabel: "Cotton",
+    partnerG: 120,
+    needlesG: 450,
+    raw: 77,
+    mfg: 72,
+    pack: 20,
+    cogs: 189,
+    price: 1200,
+    profit: 1011,
+    margin: "84%",
+    qty: "0 pcs (ready to scale)",
+    needlesTotal: "—",
+    note: "Listed costs add up to ₹169. The cost sheet total is ₹189.",
+  },
+  cap: {
+    id: "cap",
+    name: "Himachali (Pahadi) Cap",
+    subtitle: "Traditional pine-fiber blended cap",
+    img: "/pine/woven-detail.jpg",
+    blend: "60% pine · 40% cotton",
+    fabricG: 104,
+    pineG: 62,
+    partnerLabel: "Cotton",
+    partnerG: 42,
+    needlesG: 156,
+    raw: 14,
+    mfg: 75,
+    pack: 20,
+    cogs: 109,
+    price: 250,
+    profit: 141,
+    margin: "56.4%",
+    qty: "160 pcs",
+    needlesTotal: "40.6 kg",
+  },
+  lace: {
+    id: "lace",
+    name: "Pahari Lace (9 m Roll · 3 in)",
+    subtitle: "Pine-nylon woven heritage lace trim",
+    img: "/pine/woven-detail.jpg",
+    blend: "180 g pine · 120 g nylon / roll",
+    fabricG: 300,
+    pineG: 180,
+    partnerLabel: "Nylon",
+    partnerG: 120,
+    needlesG: 450,
+    raw: 32,
+    mfg: 28,
+    pack: 10,
+    cogs: 70,
+    price: 270,
+    profit: 200,
+    margin: "74%",
+    qty: "1,200 rolls (10,800 m)",
+    needlesTotal: "540 kg",
+    note: "Sold by the 9 m roll.",
+  },
+};
+
+function unitMoney(inr: number, svg = false) {
+  const Tag = svg ? "tspan" : "span";
+  return (
+    <Tag data-rupees={inr} data-unit-price="">
+      ₹{inr.toLocaleString("en-IN")}
+    </Tag>
+  );
+}
+
+/** Where the product sits inside its photo file: x, y, width, height, then the file's size. */
+const photoCrops: Record<string, [number, number, number, number, number, number]> = {
+  "/pine/laptop-et02.png": [68, 238, 724, 696, 864, 1184],
+  "/pine/744.png": [58, 57, 312, 495, 432, 592],
+  "/pine/degree.png": [38, 57, 1019, 1336, 1098, 1433],
+  "/pine/869.png": [14, 20, 658, 481, 692, 538],
+  "/pine/787.png": [19, 229, 635, 408, 667, 687],
+  "/pine/776.png": [80, 42, 272, 471, 432, 592],
+};
+
+/** Files that show several pieces: the card uses one, the unit-economics sheet shows them all. */
+const cardCrops: typeof photoCrops = {
+  "/pine/787.png": [420, 229, 234, 408, 667, 687],
+  "/pine/869.png": [358, 20, 315, 481, 692, 538],
+};
+
+/** A product cut out of its photo file and fitted to the card's photo panel. */
+function CardPhoto({ src, alt }: { src: string; alt: string }) {
+  const [x, y, w, h, fileW, fileH] = cardCrops[src] ?? photoCrops[src]!;
+  const scale = Math.min(122 / w, 128 / h);
+  return (
+    <div className="product-photo">
+      <span style={{ width: w * scale, height: h * scale }}>
+        <img
+          src={src}
+          alt={alt}
+          style={{ left: -x * scale, top: -y * scale, width: fileW * scale, height: fileH * scale }}
+        />
+      </span>
+      <i className="photo-lens" aria-hidden="true" />
+    </div>
+  );
+}
+
+function UnitEconModal({
+  ue,
+  trigger,
+  btnClass,
+  group,
+  names,
+  index,
+}: {
+  ue: UnitEcon;
+  group: string;
+  names: readonly string[];
+  index: number;
+  trigger: string;
+  btnClass: string;
+}) {
+  const [name, spec] = ue.name.split(" (");
+  const split: [string, number, string][] = [
+    ["Profit", ue.profit ?? 0, "#14674e"],
+    ["Manufacturing", ue.mfg ?? 0, "#cda45c"],
+    ["Raw Material", ue.raw ?? 0, "#7a5a36"],
+    ["Pack & Ship", ue.pack ?? 0, "#b5a896"],
+  ];
+  const crop = photoCrops[ue.img];
+  const pineShare = Math.round(((ue.pineG ?? 0) / (ue.fabricG ?? 1)) * 100);
+  const blend: [string, number, number | undefined, string][] = [
+    ["Pine Fiber", pineShare, ue.pineG, "#7a5a36"],
+    [ue.partnerLabel ?? "Cotton", 100 - pineShare, ue.partnerG, "#e2cda3"],
+  ];
+  const pilotFacts = [
+    ["Made From", "Pine Needles"],
+    ["Process", "Natural Moulding"],
+    ["Stage", "In Pilot"],
+  ];
+
+  return (
+    <details className="ue-details" name="ue-sheet" data-ue-group={group}>
+      <summary className={btnClass}>
+        <span>{trigger}</span>
+        {group === "main" && <ArrowRight size={14} strokeWidth={1.8} aria-hidden="true" />}
+      </summary>
+      <div className="ue-modal" role="dialog" aria-label={`${ue.name} unit economics`}>
+        <p className="ue-kicker">Unit Economics</p>
+        <h3>
+          {name}
+          {spec && <small>{spec.replace(/^Benchmark: /, "").replace(")", "")}</small>}
+        </h3>
+        {crop ? (
+          <svg className="ue-photo" viewBox={crop.slice(0, 4).join(" ")} aria-hidden="true">
+            <image href={ue.img} width={crop[4]} height={crop[5]} />
+          </svg>
+        ) : (
+          <img className="ue-photo" src={ue.img} alt="" />
+        )}
+        {ue.isPilot ? (
+          <dl className="ue-body ue-pilot">
+            {pilotFacts.map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          <div className="ue-body">
+            <dl className="ue-figures">
+              <div>
+                <dt>Selling Price</dt>
+                <dd>{unitMoney(ue.price ?? 0)}</dd>
+              </div>
+              <div>
+                <dt>Total Cost</dt>
+                <dd>{unitMoney(ue.cogs ?? 0)}</dd>
+              </div>
+              <div className="ue-profit">
+                <dt>Profit per Unit &middot; {ue.margin}</dt>
+                <dd>{unitMoney(ue.profit ?? 0)}</dd>
+              </div>
+            </dl>
+            <div>
+              <h4>Price Breakdown</h4>
+              <ul className="ue-rows">
+                {split.map(([label, value, color]) => {
+                  const share = Math.round((value / (ue.price || 1)) * 100);
+                  return (
+                    <li key={label}>
+                      <span>{label}</span>
+                      <div aria-hidden="true">
+                        <i style={{ width: `${share}%`, background: color }} />
+                      </div>
+                      <b>{unitMoney(value)}</b>
+                      <small>{share}%</small>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+            <div>
+              <h4>
+                Fiber Blend
+                <small>Made from {ue.needlesG} g dry needles</small>
+              </h4>
+              <div className="ue-bar">
+                {blend.map(([label, share, grams, color]) => (
+                  <p key={label} style={{ width: `${share}%`, background: color }}>
+                    <b>{share}%</b>
+                    <span>{label}</span>
+                    <small>{grams} g</small>
+                  </p>
+                ))}
+              </div>
+            </div>
+            {ue.note && <p className="ue-note">{ue.note}</p>}
+          </div>
+        )}
+        <nav className="ue-nav" aria-label="Products">
+          <button type="button" data-ue-step="-1">
+            <span>
+              <small>Previous</small>
+              {names[(index + names.length - 1) % names.length]}
+            </span>
+            <i>
+              <ArrowLeft size={18} strokeWidth={1.7} aria-hidden="true" />
+            </i>
+          </button>
+          <p>
+            <b>{index + 1}</b> / {names.length}
+          </p>
+          <button type="button" data-ue-step="1">
+            <i>
+              <ArrowRight size={18} strokeWidth={1.7} aria-hidden="true" />
+            </i>
+            <span>
+              <small>Next</small>
+              {names[(index + 1) % names.length]}
+            </span>
+          </button>
+        </nav>
+      </div>
+    </details>
+  );
+}
+
 const products = [
-  ["/pine/laptop-et02.png", "Laptop & Gift Bags", "₹600–900", "1,500 Units Sold", "55–60% Margin"],
-  ["/pine/744.png", "Conference Totes", "₹250–300", "2,000 Units Sold", "60–65% Margin"],
-  ["/pine/degree.png", "Degree Folders", "₹150–250", "1,200 Units Sold", "60–65% Margin"],
-  ["/pine/869.png", "Nehru Jackets", "On Request", "Himachali Waistcoats"],
-  ["/pine/787.png", "Pine Planters", "On Request", "Moulded Biomass"],
-  ["/pine/776.png", "Gift Totes", "₹150", "Reusable Carry Bag"],
+  {
+    src: "/pine/laptop-et02.png",
+    name: "Laptop & Gift Bags",
+    price: [600, 900] as const,
+    unitsSold: "1,500",
+    margin: "55–60%",
+    ueKey: "laptop",
+  },
+  {
+    src: "/pine/744.png",
+    name: "Conference Totes",
+    price: [250, 300] as const,
+    unitsSold: "2,000",
+    margin: "60–65%",
+    ueKey: "conference",
+  },
+  {
+    src: "/pine/degree.png",
+    name: "Degree Folders",
+    price: [150, 250] as const,
+    unitsSold: "1,200",
+    margin: "60–65%",
+    ueKey: "folder",
+  },
+  {
+    src: "/pine/869.png",
+    name: "Nehru Jackets",
+    price: [2200] as const,
+    unitsSold: "2",
+    margin: "69%",
+    ueKey: "jacket",
+  },
+  {
+    src: "/pine/787.png",
+    name: "Pine Planters",
+    price: null,
+    unitsSold: "—",
+    margin: "—",
+    ueKey: "planter",
+  },
+  {
+    src: "/pine/776.png",
+    name: "Gift Totes",
+    price: [150] as const,
+    unitsSold: "Bulk Orders",
+    margin: "53% est.",
+    ueKey: "gift",
+  },
 ] as const;
 
 function Products() {
+  const extras = [
+    ["Shawls", "shawl"],
+    ["Stoles", "stole"],
+    ["Himachali Caps", "cap"],
+    ["Pahari Lace", "lace"],
+  ] as const;
+
   return (
     <Page
       className="product-page"
@@ -281,69 +740,112 @@ function Products() {
         <>
           <Link href="https://www.pinetastic.in/catalog">Catalogue</Link>
           <span>March 2025 – December 2026</span>
-          <span>Estimated Gross Margins</span>
         </>
       }
     >
+      <CurrencySwitch showRate={false} />
       {["Top Selling Products", "New Additions"].map((label, i) => (
         <section className="product-row" key={label}>
           <h3>{label}</h3>
           <div className="seed-products">
-            {products.slice(i * 3, i * 3 + 3).map(([src, name, price, detail, margin]) => (
-              <figure key={name}>
-                <div className="product-photo">
-                  <img src={src} alt={name} />
-                </div>
+            {products.slice(i * 3, i * 3 + 3).map((item, k) => (
+              <figure key={item.name}>
+                <CardPhoto src={item.src} alt={item.name} />
                 <figcaption>
-                  <b>{name}</b>
-                  <strong>{price}</strong>
-                  <small>{detail}</small>
-                  {margin && <small>{margin}</small>}
+                  <div className="pd-info">
+                    <b>{item.name}</b>
+                    <strong>
+                      {item.price === null
+                        ? "In Pilot"
+                        : item.price.length === 2
+                          ? (
+                            <>
+                              {unitMoney(item.price[0])}&ndash;{unitMoney(item.price[1])}
+                            </>
+                          )
+                          : unitMoney(item.price[0])}
+                    </strong>
+                    <dl>
+                      <div>
+                        <dt>Units Sold</dt>
+                        <dd>{item.unitsSold}</dd>
+                      </div>
+                      <div>
+                        <dt>Margin</dt>
+                        <dd>{item.margin}</dd>
+                      </div>
+                    </dl>
+                  </div>
                 </figcaption>
+                <UnitEconModal
+                  ue={unitEconomics[item.ueKey]!}
+                  trigger="Unit Economics"
+                  btnClass="ue-more-btn"
+                  group="main"
+                  names={products.map((p) => p.name)}
+                  index={i * 3 + k}
+                />
               </figure>
             ))}
           </div>
         </section>
       ))}
+      <div className="photo-zoom" aria-hidden="true" hidden>
+        <div />
+      </div>
       <div className="more-products">
-        <b>Also Available</b>Shawls · Stoles · Sports T-Shirts · Caps · File Folders
+        <b>Also Available</b>
+        <div className="ue-extra-pills">
+          {extras.map(([label, ueKey], i) => (
+            <UnitEconModal
+              key={ueKey}
+              ue={unitEconomics[ueKey]!}
+              trigger={label}
+              btnClass="ue-pill-btn"
+              group="extra"
+              names={extras.map(([name]) => name)}
+              index={i}
+            />
+          ))}
+        </div>
       </div>
     </Page>
   );
 }
 
+// A line break in a name marks where it splits under the logo.
 type Customer = { name: string; logo?: string; mark?: string };
 const institutions: Customer[] = [
-  { name: "Himachal Pradesh University", logo: hpuLogo },
+  { name: "Himachal Pradesh\nUniversity", logo: hpuLogo },
   { name: "IIT Mandi Catalyst", logo: iitLogo },
-  { name: "Himachal Pradesh National Law University", logo: "/pine/hpnlu.png" },
-  { name: "Uttishthati Foundation, NIT Hamirpur", logo: nitLogo },
+  { name: "Himachal Pradesh\nNational Law University", logo: "/pine/hpnlu.png" },
+  { name: "Uttishthati Foundation\nITBI, NIT Hamirpur", logo: nitLogo },
   { name: "HIMUDA", logo: "/pine/himuda.png" },
   {
-    name: "Himachal Pradesh Council for Science, Technology & Environment (HIMCOSTE)",
+    name: "HIMCOSTE",
     logo: himLogo,
   },
   {
-    name: "Department of Industries, Himachal Pradesh",
+    name: "Department of Industries\nof Himachal Pradesh",
     logo: "/pine/hp.png",
     mark: "Government of Himachal Pradesh",
   },
   { name: "IIM Sirmaur", logo: "/pine/iim.png" },
   {
-    name: "Dr. Manmohan Singh Himachal Pradesh Institute of Public Administration (HIPA), Shimla",
+    name: "HIPA, Shimla",
     logo: "/pine/hipa.png",
     mark: "Government of Himachal Pradesh",
   },
-  { name: "Japan International Cooperation Agency (JICA)", logo: "/pine/jica.png" },
+  { name: "JICA", logo: "/pine/jica.png" },
 ];
 
 const companies: Customer[] = [
-  { name: "Biozenta Lifescience Pvt. Ltd.", logo: biozenta },
+  { name: "Biozenta Lifescience\nPvt. Ltd.", logo: biozenta },
   { name: "Mankind Pharma, Unit III", logo: mankind },
   { name: "Sun Pharma", logo: "/pine/sun.svg" },
-  { name: "Modulus Cosmetics Pvt. Ltd.", logo: "/pine/modulus.webp" },
+  { name: "Modulus Cosmetics\nPvt. Ltd.", logo: "/pine/modulus.webp" },
   {
-    name: "Salsan Steels Pvt. Ltd.",
+    name: "Salsan Steels\nPvt. Ltd.",
     logo: "/pine/prabal.png",
     mark: "Prabal, a Salsan Steels brand",
   },
@@ -352,30 +854,30 @@ const companies: Customer[] = [
     logo: "/pine/sukhjit.png",
     mark: "The Sukhjit Starch & Chemicals Ltd.",
   },
-  { name: "MAHLE ANAND Filter Systems Pvt. Ltd.", logo: "/pine/mahle.png", mark: "MAHLE" },
+  { name: "MAHLE ANAND Filter\nSystems Pvt. Ltd.", logo: "/pine/mahle.png", mark: "MAHLE" },
   { name: "Gabriel India Limited", logo: "/pine/Gabriel.png" },
   { name: "Vardhman Ispat Udyog" },
 ];
 
 function ClientList({
-  title,
   code,
+  title,
   clients,
 }: {
-  title: string;
   code: string;
+  title: string;
   clients: Customer[];
 }) {
   return (
     <section>
       <h3>
-        <small>{code}</small>
+        <strong>{code}</strong>
         {title}
         <span>{clients.length}</span>
       </h3>
       <ul>
         {clients.map(({ name, logo, mark }) => (
-          <li key={name} data-client={name}>
+          <li key={name} data-client={name.replace("\n", " ")}>
             <div className="client-mark">
               {logo ? (
                 <img src={logo} alt={mark ?? ""} />
@@ -402,8 +904,8 @@ function Customers() {
       accent="Himachal Pradesh"
     >
       <div className="seed-customers">
-        <ClientList code="B2G" title="Departments & Institutions" clients={institutions} />
-        <ClientList code="B2B" title="Private Companies" clients={companies} />
+        <ClientList code="B2G" title="Government Departments & Institutions" clients={institutions} />
+        <ClientList code="B2B" title="Private Companies & Corporates" clients={companies} />
       </div>
     </Page>
   );
@@ -413,8 +915,8 @@ const events = [
   [catalyst, "IIT Mandi Catalyst", "Custom Conference Bags"],
   [hpu, "Himachal Pradesh University", "Memorandum of Agreement (MoA)"],
   ["/pine/marathon.jpg", "Mashobra Marathon", "Bags for Runners"],
-  ["/pine/nit-certificate.jpg", "NIT Hamirpur", "Uttishthati Foundation · MoA"],
   [festival, "HIM MSME Fest", "Textile Demonstration"],
+  ["/pine/nit-certificate.jpg", "NIT Hamirpur", "Uttishthati Foundation · MoA"],
   [showcase, "Pinetastic Exhibition", "Visitors Explore the Collection"],
 ];
 
@@ -427,7 +929,6 @@ function Highlights() {
       accent="Himachal Pradesh"
       source={
         <div className="field-impact">
-          <span>Through December 2026</span>
           <span>
             <b>6 Tonnes</b> Collected Across 4–5 Hectares
           </span>
@@ -437,21 +938,19 @@ function Highlights() {
           <span>
             <b>₹1.6 Lakh</b> Paid to Six Women’s Groups
           </span>
+          <span className="field-date">Through December 2026</span>
         </div>
       }
     >
       <div className="seed-events">
-        {events.map(([src, name, detail], index) => (
+        {events.map(([src, name, detail]) => (
           <figure key={name}>
             <div className="field-photo">
               <img src={src} alt={detail} />
             </div>
             <figcaption>
-              <span aria-hidden="true">0{index + 1}</span>
-              <div>
-                <b>{name}</b>
-                {detail}
-              </div>
+              <b>{name}</b>
+              <span>{detail}</span>
             </figcaption>
           </figure>
         ))}
@@ -461,109 +960,142 @@ function Highlights() {
 }
 
 function Competition() {
-  const groups = [
-    ["HimGra", "Himalayan plant fiber", true, false, false],
-    ["PIRUL Handicrafts", "Pine crafts", false, true, false],
-    ["Vadalo", "Corporate bags", false, false, true],
-    ["Pinetastic", "Pine fiber bags", true, true, true],
-  ] as const;
+  const brands = {
+    himgra: { name: "HimGra", logo: "/pine/competitors/himgra.webp", wordmark: true },
+    doodlage: { name: "Doodlage", logo: "/pine/competitors/doodlage.png", wordmark: true },
+    hemporio: { name: "Hemporio", logo: "/pine/competitors/hemporio.png", wordmark: true },
+    ecoright: { name: "EcoRight", logo: "/pine/competitors/ecoright.png", wordmark: true },
+    pirul: { name: "PIRUL", logo: "/pine/competitors/pirul.png", wordmark: false },
+    ours: { name: "Pinetastic", logo: "/pinetastic.png", wordmark: false },
+  } as const;
+  type BrandId = keyof typeof brands;
+
+  // Wordmark logos already spell the name; symbol logos need it beside them.
+  const brand = (id: BrandId) => {
+    const { name, logo, wordmark } = brands[id];
+    return (
+      <span className={`cp-brand cp-${id}${wordmark ? " cp-wordmark" : ""}`}>
+        <img src={logo} alt={wordmark ? name : ""} />
+        {!wordmark && <b>{name}</b>}
+      </span>
+    );
+  };
+
+  // Brands selling both women's clothing and other textiles sit where those circles overlap.
+  const areas: { area: string; label?: ReactNode; ids: BrandId[] }[] = [
+    { area: "pine", label: "Pine Needles", ids: ["pirul"] },
+    {
+      area: "wear",
+      label: (
+        <>
+          Women&rsquo;s
+          <br />
+          Clothing
+        </>
+      ),
+      ids: ["hemporio"],
+    },
+    {
+      area: "nonwear",
+      label: (
+        <>
+          Non-Wearable
+          <br />
+          Textiles
+        </>
+      ),
+      ids: ["ecoright"],
+    },
+    { area: "both", ids: ["himgra", "doodlage"] },
+  ];
+
+  const work: [BrandId, string, string | null, string | null][] = [
+    ["himgra", "Himalayan Grass", "Dresses & Jackets", "Home Textiles"],
+    ["doodlage", "Fabric Waste", "Dresses & Saris", "Bags & Home Textiles"],
+    ["hemporio", "Hemp", "Dresses & Shirts", null],
+    ["ecoright", "Cotton & rPET", null, "Bags"],
+    ["pirul", "Pine Needles", null, "Home Decor"],
+    ["ours", "Pine Needles", "Women’s Clothing*", "Bags & Folders"],
+  ];
+
+  const core =
+    "M210 129.9A145 145 0 0 1 290.8 266.4A145 145 0 0 1 129.2 266.4A145 145 0 0 1 210 129.9Z";
+
   const swot = [
-    [ShieldCheck, "Strength", "Fiber, Cellulose & Lignin"],
-    [CalendarDays, "Weakness", "Seasonal Collection"],
-    [TrendingUp, "Opportunity", "Annual Supply Contracts"],
-    [TriangleAlert, "Threat", "Lower-Priced Jute Bags"],
+    ["Strength", "Patented Extraction"],
+    ["Weakness", "Seasonal Collection"],
+    ["Opportunity", "Annual Supply Contracts"],
+    ["Threat", "Lower-Priced Jute Bags"],
   ] as const;
-  const features = [
-    [Layers, "Textile Fiber", 205, 67],
-    [Trees, "Pine Needles", 93, 229],
-    [ShoppingBag, "Corporate Bags", 317, 229],
-  ] as const;
+
   return (
     <Page
-      className="peer-page"
+      className="peer-page peer-pro"
       section="Competition"
       title="Where Pinetastic"
       accent="Competes"
-      source="Comparison covers the featured product lines only. A dash indicates a feature outside the comparison."
+      source="*Planned range. Comparison covers featured product lines only. PIRUL Handicrafts shown as PIRUL. HimGra garments are made by partner labels. Logos belong to their respective owners."
     >
-      <div className="peer-layout">
-        <svg
-          className="peer-venn"
-          viewBox="0 0 410 350"
-          role="img"
-          aria-label="Pinetastic makes corporate bags with textile fiber extracted from pine needles"
-        >
-          {[
-            [205, 116, "#e8b974"],
-            [125, 233, "#78baa8"],
-            [285, 233, "#99afcd"],
-          ].map(([cx, cy, color], i) => (
-            <circle
-              key={i}
-              cx={cx}
-              cy={cy}
-              r="113"
-              fill={String(color)}
-              fillOpacity=".32"
-              stroke={String(color)}
-            />
-          ))}
-          {features.map(([Icon, label, x, y]) => (
-            <g key={label} transform={`translate(${x} ${y})`}>
-              <Icon x={-15} y={-22} size={30} strokeWidth={1.6} />
-              <text y="33" textAnchor="middle">
-                {label}
-              </text>
-            </g>
-          ))}
-          <rect x="138" y="155" width="134" height="42" rx="21" fill="#42291c" />
-          <text x="205" y="182" fill="white" textAnchor="middle">
-            Pinetastic
-          </text>
+      <div className="cp-venn">
+        <svg viewBox="0 0 420 406" aria-hidden="true">
+          <circle className="cp-c-pine" cx="210" cy="146" r="145" />
+          <circle className="cp-c-wear" cx="146" cy="260" r="145" />
+          <circle className="cp-c-nonwear" cx="274" cy="260" r="145" />
+          {/* The exact area shared by all three circles, with a fine gold line inside. */}
+          <path className="cp-core" d={core} />
+          <path
+            className="cp-core-line"
+            d={core}
+            transform="translate(210 221) scale(.915) translate(-210 -221)"
+          />
         </svg>
-        <div className="peer-matrix">
-          <table>
-            <thead>
-              <tr>
-                <th>Brand</th>
-                {features.map(([, label]) => (
-                  <th key={label}>{label}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {groups.map(([name, focus, ...marks]) => (
-                <tr key={name}>
-                  <th scope="row">
-                    {name}
-                    <small>{focus}</small>
-                  </th>
-                  {marks.map((mark, i) => (
-                    <td key={i}>
-                      {mark ? (
-                        <CheckCircle2 size={23} aria-label="Featured" />
-                      ) : (
-                        <span aria-label="Outside this comparison">&ndash;</span>
-                      )}
-                    </td>
-                  ))}
-                </tr>
+        {areas.map(({ area, label, ids }) => (
+          <div key={area} className={`cp-area cp-a-${area}`}>
+            {label && <h3>{label}</h3>}
+            <div>
+              {ids.map((id) => (
+                <span key={id}>{brand(id)}</span>
               ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-      <div className="peer-swot" aria-label="SWOT">
-        {swot.map(([Icon, title, point]) => (
-          <div key={title}>
-            <b>
-              <Icon size={19} />
-              {title}
-            </b>
-            {point}
+            </div>
           </div>
         ))}
+        <div className="cp-us">
+          <img src="/pinetastic.png" alt="" />
+          <b>Pinetastic</b>
+        </div>
       </div>
+
+      <table className="cp-work">
+        <thead>
+          <tr>
+            <th scope="col">BRAND</th>
+            <th scope="col">Raw Material</th>
+            <th scope="col">Wearables</th>
+            <th scope="col">Non-Wearables</th>
+          </tr>
+        </thead>
+        <tbody>
+          {work.map(([id, from, ...makes]) => (
+            <tr key={id} className={id === "ours" ? "cp-row-us" : undefined}>
+              <th scope="row">{brand(id)}</th>
+              <td>{from}</td>
+              {makes.map((item, i) => (
+                <td key={i}>{item ?? <i role="img" aria-label="None" />}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <dl className="cp-swot">
+        {swot.map(([title, point]) => (
+          <div key={title} className={`cp-${title.toLowerCase()}`}>
+            <i aria-hidden="true">{title[0]}</i>
+            <dt>{title}</dt>
+            <dd>{point}</dd>
+          </div>
+        ))}
+      </dl>
     </Page>
   );
 }
@@ -577,10 +1109,12 @@ const grants = [
 ] as const;
 
 function amount(inr: number) {
-  return <span data-rupees={inr}>{inr}</span>;
+  return (
+    <span data-rupees={inr} data-lakh="">
+      {inr}
+    </span>
+  );
 }
-
-const colors = ["#143f54", "#4887a7", "#07846b", "#76baa1", "#d4a158"];
 
 function Financials() {
   const total = grants.reduce((sum, [, value]) => sum + value, 0);
@@ -588,135 +1122,170 @@ function Financials() {
   const previous = 493903.57;
   const ytd = 1600000;
   const target = 2200000;
+  const nextTarget = 25000000;
   const growth = (value: number) => "+" + ((value / previous - 1) * 100).toFixed(1) + "%";
-  const rows = [
-    ["FY 2024-25", 0, "Baseline"],
-    ["FY 2025-26", previous, "First sales"],
-    ["FY 2026-27 YTD", ytd, growth(ytd)],
-    ["FY 2026-27 target", target, growth(target)],
-  ] as const;
-  const palette = ["#213e60", "#85aac3", "#13795b", "#79b69d", "#b76a59"];
-  const point = (value: number) => {
-    const angle = (2 * Math.PI * value) / total;
-    return [100 + 98 * Math.sin(angle), 100 - 98 * Math.cos(angle)].join(" ");
-  };
+  const orderCost = 565262;
+  const orderRev = 1535160;
+  const orderProfit = 969898;
+  const profitShare = (100 * orderProfit) / orderRev;
+  // Four bars share this scale. Next year's bar is cut and labelled as not to scale.
+  const barH = (value: number) => Math.max(2, Math.round((value / target) * 206));
+  const bars = [
+    { year: "FY 2024-25", value: 0, stage: "R&D phase", tone: "past" },
+    { year: "FY 2025-26", value: previous, stage: "First sales", tone: "past" },
+    {
+      year: "FY 2026-27",
+      value: ytd,
+      stage: "Year to date",
+      note: `${((100 * ytd) / target).toFixed(1)}% of target`,
+      tone: "now",
+    },
+    {
+      year: "FY 2026-27",
+      value: target,
+      stage: "This year’s target",
+      note: growth(target),
+      tone: "target",
+    },
+    { year: "FY 2027-28", value: nextTarget, stage: "Next year’s target", tone: "next" },
+  ];
+
+  const grantColors = ["#0b6b4b", "#3f8d72", "#79b39d", "#a9cdbf", "#d0e3da"];
+  const ranked = [...grants].sort((a, b) => b[1] - a[1]);
+  const segments = ranked.map(([name, value], i) => ({
+    name: name === "Himachal Pradesh University" ? "HPU" : name,
+    value,
+    start: (100 * ranked.slice(0, i).reduce((sum, [, v]) => sum + v, 0)) / total,
+    share: (100 * value) / total,
+    color: grantColors[i],
+  }));
+
   return (
     <Page
-      className="rev-page"
+      className="rev-page fm-page"
       section="Financials"
       title="Revenue"
       accent="& Growth"
       source={
         <>
-          Source &middot; Eco Thrive Innovations LLP &middot; Audited FY 2024-25 and FY 2025-26
-          sales. Estimates and grants: management.
+          Eco Thrive Innovations LLP. FY 2024-25 and FY 2025-26 sales audited. Other figures:
+          management. COGS excludes &#8377;72,552 Pahari lace stock. FY 2027-28 bar is not to scale.
+          <br />
+          Grants: {amount(scaling)} to the company for scaling, {amount(total - scaling)} to
+          founders&rsquo; personal accounts for R&amp;D and patents. Records and certificates
+          available.
         </>
       }
     >
       <CurrencySwitch />
-      <div className="rev-kpis">
-        <div>
-          <span>Estimated Revenue &middot; FY 2026-27 YTD</span>
-          <b>{amount(ytd)}</b>
-        </div>
-        <div>
-          <span>Growth vs. Full FY 2025-26</span>
-          <b>{growth(ytd)}</b>
-        </div>
-        <div>
-          <span>Est. Product Margin</span>
-          <b>&asymp;65%</b>
-        </div>
-      </div>
-      <div className="rev-panels">
-        <section>
-          <h3>Sales Revenue</h3>
-          <table>
-            <thead>
-              <tr>
-                <th>Fiscal Year</th>
-                <th>Revenue</th>
-                <th>Growth</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map(([fy, value, change]) => (
-                <tr key={fy}>
-                  <th>{fy}</th>
-                  <td>{amount(value)}</td>
-                  <td>{change}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <div className="rev-progress">
-            <strong>{((100 * ytd) / target).toFixed(1)}% of target</strong>
-            <span>FY 2026-27</span>
-          </div>
-          <div className="rev-track">
-            <div style={{ width: (100 * ytd) / target + "%" }} />
-          </div>
-        </section>
-        <section>
-          <h3>
-            Government Grants <b>{amount(total)}</b>
-          </h3>
-          <div className="rev-chart">
-            <svg
-              className="grant-pie"
-              width="176"
-              height="176"
-              viewBox="0 0 200 200"
-              role="img"
-              aria-label="Government grants by institution"
-            >
-              {grants.map(([name, value], i) => {
-                const start = grants.slice(0, i).reduce((sum, [, v]) => sum + v, 0);
-                return (
-                  <path
-                    key={name}
-                    d={`M100 100 L${point(start)} A98 98 0 ${value > total / 2 ? 1 : 0} 1 ${point(start + value)} Z`}
-                    fill={palette[i]}
-                    stroke="white"
-                    strokeWidth="2.5"
-                  />
-                );
-              })}
-            </svg>
-            <div>
-              {grants.map(([name, value], i) => (
-                <div className="rev-key" key={name}>
-                  <i style={{ backgroundColor: palette[i] }} />
-                  {i === 1 ? "HPU" : name}
-                  <b>{amount(value)}</b>
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="rev-split">
-            <div>
-              Company &middot; Scaling<b>{amount(scaling)}</b>
-            </div>
-            <div>
-              Founders &middot; R&amp;D and patents<b>{amount(total - scaling)}</b>
-            </div>
-          </div>
+
+      <section className="fm-revenue">
+        <h3>Estimated Revenue &middot; FY 2026-27 YTD</h3>
+        <strong>{amount(ytd)}</strong>
+        <div className="fm-bars">
+          {/* The jump from last year's bar to this year's. */}
+          <svg viewBox="0 0 600 360" aria-hidden="true" fill="none">
+            <path pathLength="1" d="M 180 276 C 180 212, 204 172, 255 172" />
+            <path pathLength="1" d="M 247 165 L 256 172 L 247 179" />
+          </svg>
           <p>
-            R&amp;D grants went to founders' personal accounts. Incubator records and certificates
-            are available.
+            <b>{growth(ytd)}</b>
+            vs. full FY 2025-26
           </p>
-        </section>
-      </div>
+          {bars.map((bar) => (
+            <div className={`fm-${bar.tone}`} key={bar.stage}>
+              <b>{amount(Math.round(bar.value))}</b>
+              {bar.note && <small>{bar.note}</small>}
+              <i style={{ height: bar.tone === "next" ? 306 : barH(bar.value) }}>
+                {bar.tone === "next" && <u />}
+              </i>
+            </div>
+          ))}
+        </div>
+        <div className="fm-axis">
+          {bars.map((bar) => (
+            <span key={bar.stage}>
+              {bar.year}
+              <small>{bar.stage}</small>
+            </span>
+          ))}
+        </div>
+      </section>
+
+      <section className="fm-margin">
+        <h3>Est. Product Margin</h3>
+        <strong>
+          <em>&asymp;</em>65%
+        </strong>
+        <div className="fm-split" aria-hidden="true">
+          <i style={{ width: `${profitShare}%` }} />
+          <i style={{ width: `${100 - profitShare}%` }} />
+        </div>
+        <div className="fm-parts">
+          <span className="fm-profit">
+            <b>{amount(orderProfit)}</b>
+            <i className="fm-key-profit" />
+            Gross Profit &middot; {profitShare.toFixed(1)}%
+          </span>
+          <span>
+            <b>{amount(orderCost)}</b>
+            <i className="fm-key-cost" />
+            Invested (COGS)
+          </span>
+          <span>
+            <b>{amount(orderRev)}</b>
+            <i className="fm-key-profit" />
+            <i className="fm-key-cost" />
+            Sold-Order Revenue
+          </span>
+        </div>
+      </section>
+
+      <section className="fm-grants">
+        <h3>Government Grants</h3>
+        <strong>{amount(total)}</strong>
+        <div className="fm-ring">
+          <svg viewBox="0 0 200 200" aria-hidden="true" fill="none">
+            {segments.map((s) => (
+              <circle
+                key={s.name}
+                cx="100"
+                cy="100"
+                r="91"
+                pathLength="100"
+                stroke={s.color}
+                strokeWidth="16"
+                transform="rotate(-90 100 100)"
+                strokeDasharray={`${s.share - 0.9} ${100.9 - s.share}`}
+                strokeDashoffset={-s.start}
+              />
+            ))}
+          </svg>
+          <p>
+            <b>100%</b>
+            Non-dilutive
+          </p>
+        </div>
+        <ul>
+          {segments.map((s) => (
+            <li key={s.name}>
+              <i style={{ background: s.color }} />
+              <span>{s.name}</span>
+              <b>{amount(s.value)}</b>
+            </li>
+          ))}
+        </ul>
+      </section>
     </Page>
   );
 }
 
-function Ring({ values, label }: { values: readonly number[]; label: string }) {
+function Ring({ parts, label }: { parts: { name: string; color: string; share: number }[]; label: string }) {
   return (
     <svg viewBox="0 0 200 200" role="img" aria-label={label} className="split-ring">
-      {values.map((v, i) => (
+      {parts.map(({ name, color, share: v }, i) => (
         <circle
-          key={i}
+          key={name}
           cx="100"
           cy="100"
           r="84"
@@ -724,114 +1293,542 @@ function Ring({ values, label }: { values: readonly number[]; label: string }) {
           fill="none"
           transform="rotate(-90 100 100)"
           strokeWidth="23"
-          stroke={colors[i]}
+          stroke={color}
           strokeDasharray={v - 0.55 + " " + (100 - v + 0.55)}
-          strokeDashoffset={-values.slice(0, i).reduce((s, x) => s + x, 0)}
+          strokeDashoffset={-parts.slice(0, i).reduce((s, x) => s + x.share, 0)}
         />
       ))}
-      <text x="100" y="100" textAnchor="middle" fontSize="29" fontWeight="600" fill="#173f42">
+      <text x="100" y="100" textAnchor="middle" fontSize="29" fontWeight="600" fill="#2b2018">
         100%
       </text>
-      <text x="100" y="121" textAnchor="middle" fontSize="12" fill="#57716e">
+      <text x="100" y="121" textAnchor="middle" fontSize="12" fill="#75675a">
         {label}
       </text>
     </svg>
   );
 }
 
-function Business() {
-  const mix = [
-    ["B2G", "Institutions", 50],
-    ["B2B", "Companies", 40],
-    ["B2C", "Individuals", 10],
-  ] as const;
-  const milestones = [
-    ["Order Letters", "₹6.5 lakh", "Bulk Orders"],
-    ["FY28 Target", "₹11 lakh", "Recurring Sales"],
-    ["FY29 Break-Even", "₹1.3 crore", "Annual Sales"],
-    ["FY32 Target", "₹9 crore", "Annual Revenue"],
-  ] as const;
+// Sales mix in the order of `buyers`: this year to date, then the plan.
+const salesMix = [
+  { period: "2026-27", mix: [40, 10, 50] },
+  { period: "2027-28", mix: [52, 20, 28] },
+  { period: "2028-29", mix: [55, 20, 25] },
+];
+const buyers = [
+  ["Companies", "B2B", "#8f1874"],
+  ["Consumers", "B2C", "#d27fc0"],
+  ["Government", "B2G", "#756a80"],
+] as const;
+
+// Break-even plan in lakh rupees: 40% of sales is left after variable costs, and it has to
+// cover 52 of fixed cost.
+const plan = { thisYear: 22, breakEven: 130, target: 250, nextTarget: 500, fixed: 52, contribution: 0.4 };
+const streams = [
+  { name: "Bags & Folders", unit: "", price: [150, 900], margin: [55, 65] },
+  { name: "Wearables", unit: "", price: [1299, 2499], margin: [55, 60] },
+  { name: "Lignin", unit: " a kg", price: [50, 65], margin: [75, 80] },
+  { name: "Cellulose", unit: "", price: null, margin: [60, 60] },
+] as const;
+
+// Plan figures are fixed in both currencies: ₹2.5 crore is shown as $270K whatever the day’s rate.
+const planRate = 1080;
+
+function lakhs(value: number, svg = false) {
+  const Tag = svg ? "tspan" : "span";
+  if (Math.abs(value) < 0.001) return "0";
   return (
-    <section className="seed-page pine-bm">
-      <div className="pb-head">
-        <h2>
-          Business <em>Model</em>
-        </h2>
-        <span>
-          Bulk Orders <ArrowRight size={17} /> Repeat Sales
-        </span>
-      </div>
-      <div className="pb-grid">
-        <section>
-          <h3>Value Proposition</h3>
-          <div className="pb-flow">
-            {(
-              [
-                [ShoppingBag, "Pine Fiber Bags"],
-                [Folders, "Event Folders"],
-                [Building2, "Institutions"],
-              ] as const
-            ).map(([Icon, label], i) => (
-              <div key={String(label)}>
-                {i > 0 && (i === 1 ? <Plus /> : <ArrowRight />)}
-                <Icon size={52} strokeWidth={1.35} />
-                <b>{String(label)}</b>
-              </div>
-            ))}
-          </div>
-          <p>
-            We customize bags and folders for institutional events and price each bulk order per
-            unit.
-          </p>
-        </section>
-        <section>
-          <h3>
-            Sales by Customer <small>FY27 YTD</small>
-          </h3>
-          {mix.map(([key, name, value]) => (
-            <div className="pb-stream" key={key}>
-              <b>{key}</b>
-              <span>{name}</span>
-              <div>
-                <i style={{ width: value + "%" }} />
-              </div>
-              <strong>{value}%</strong>
-            </div>
+    <Tag data-rupees={value * 100000} data-dollars={Math.round(value * planRate)} data-market="">
+      {value >= 100 ? `₹${value / 100} Cr` : `₹${value} L`}
+    </Tag>
+  );
+}
+
+const totalCost = (sales: number) => plan.fixed + sales * (1 - plan.contribution);
+
+/** Sales against total costs. */
+function BreakEvenChart() {
+  const [w, h, left, base, sx, sy] = [540, 316, 70, 270, 1.76, 0.93];
+  const x = (sales: number) => left + sales * sx;
+  const y = (money: number) => base - money * sy;
+  const { breakEven: even, target: end, fixed } = plan;
+  return (
+    <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label="Sales pass total costs at the break-even point">
+                <path d={`M${x(0)} ${y(0)} V${y(fixed)} H${x(end)} V${y(0)}Z`} fill="#fae8f4" />
+          <path d={`M${x(0)} ${y(fixed)} L${x(end)} ${y(totalCost(end))} V${y(fixed)}Z`} fill="#fdf5e8" />
+          {[fixed, even, end].map((tick) => (
+            <g key={tick}>
+              <path d={`M${left} ${y(tick)} H${w - 14}`} stroke="#e4dccf" />
+              <text x={left - 10} y={y(tick) + 4} textAnchor="end" fontSize="12.5" fill="#79546f">
+                {lakhs(tick, true)}
+              </text>
+            </g>
           ))}
-          <p>We aim to turn repeat orders into annual contracts.</p>
-        </section>
-        <section className="pb-road">
-          <h3>
-            Go-to-Market <small>Online Sales in 2027, Then Fabric Trials With Apparel Brands</small>
-          </h3>
-          <div>
-            {milestones.map(([label, v, detail]) => (
-              <div key={label}>
-                {label}
-                <b>{v}</b>
-                <span>{detail}</span>
-              </div>
-            ))}
-          </div>
-        </section>
+      <path d={`M${x(even)} ${y(even)} L${x(end)} ${y(end)} V${y(totalCost(end))}Z`} fill="#efbfe0" />
+      <path d={`M${left} ${base} H${w - 14}`} stroke="#cfaac4" />
+      <path d={`M${x(even)} ${base} V${y(even)}`} stroke="#a51f86" strokeDasharray="4 4" />
+      <path d={`M${x(0)} ${y(fixed)} L${x(end)} ${y(totalCost(end))}`} stroke="#b9822b" strokeWidth="2.5" />
+      <path d={`M${x(0)} ${base} L${x(end)} ${y(end)}`} stroke="#a51f86" strokeWidth="3" />
+      <circle cx={x(even)} cy={y(even)} r="6.5" fill="#fff" stroke="#7a1263" strokeWidth="3.5" />
+      <g fontSize={14} fontWeight="600">
+        <text x={x(205)} y={y(205) - 12} textAnchor="end" fill="#8f1874">
+          Sales
+        </text>
+        <text x={x(30)} y={y(totalCost(30)) - 20} fill="#8a5d16">
+          Costs
+        </text>
+                    <text x={x(even) + 14} y={y(even) + 24} fill="#3a0d31">
+              Break-Even, Month 12
+            </text>
+            <text x={x(end) - 8} y={y(208)} textAnchor="end" fill="#7a1263">
+              Profit
+            </text>
+            <text x={x(end) - 10} y={y(18)} textAnchor="end" fontWeight="500" fill="#79546f">
+              Fixed Costs
+            </text>
+            <text x={x(end) - 10} y={y(78)} textAnchor="end" fontWeight="500" fill="#8a5d16">
+              Variable Costs
+            </text>
+            <g fontSize="12.5" fontWeight="500" fill="#79546f" textAnchor="middle">
+              <text x={x(plan.thisYear)} y={base + 20}>
+                2026-27 {lakhs(plan.thisYear, true)}
+              </text>
+              <text x={x(even)} y={base + 20}>
+                {lakhs(even, true)}
+              </text>
+              <text x={x(end) - 14} y={base + 20}>
+                2027-28 {lakhs(end, true)}
+              </text>
+              <text x={x(end / 2)} y={base + 41}>
+                Yearly Sales
+              </text>
+            </g>
+      </g>
+    </svg>
+  );
+}
+
+function MixChart() {
+  return (
+    <svg viewBox="0 0 344 200" role="img" aria-label="Share of sales by buyer, 2026-27 to 2028-29">
+      {salesMix.map(({ period, mix }, c) => (
+        <g key={period} textAnchor="middle" fontSize="13">
+          {mix.map((share, i) => {
+            const below = mix.slice(0, i).reduce((sum, part) => sum + part, 0);
+            return (
+              <g key={i}>
+                <rect
+                  x={6 + c * 78}
+                  y={172 - (below + share) * 1.62}
+                  width="58"
+                  height={share * 1.62 - 2}
+                  fill={buyers[i]![2]}
+                />
+                <text
+                  x={35 + c * 78}
+                  y={172 - (below + share / 2) * 1.62 + 3.5}
+                  fontWeight="600"
+                  fill={i === 1 ? "#3a0d31" : "#fff"}
+                >
+                  {share}%
+                </text>
+              </g>
+            );
+          })}
+          <text x={35 + c * 78} y="191" fill="#79546f">
+            {period}
+          </text>
+        </g>
+      ))}
+      {[...buyers].reverse().map(([name, , color], i) => (
+        <g key={name} fontSize="13" fill="#3a0d31">
+          <rect x="244" y={30 + i * 30} width="11" height="11" fill={color} />
+          <text x="262" y={40 + i * 30}>
+            {name}
+          </text>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+function MarginChart() {
+  const x = (percent: number) => 104 + percent * 1.9;
+  return (
+    <svg viewBox="0 0 344 200" role="img" aria-label="Gross margin by revenue stream">
+      {[0, 50, 100].map((tick) => (
+        <g key={tick}>
+          <path d={`M${x(tick)} 8 V172`} stroke={tick ? "#e4dccf" : "#cfaac4"} />
+          <text x={x(tick)} y="191" textAnchor="middle" fontSize="13" fill="#79546f">
+            {tick}%
+          </text>
+        </g>
+      ))}
+      {streams.map(({ name, price, unit, margin: [low, high] }, i) => (
+        <g key={name} fontSize="13">
+          <text x="94" y={28 + i * 41} textAnchor="end" fill="#3a0d31">
+            {name}
+          </text>
+          {price && (
+            <text x="94" y={43 + i * 41} textAnchor="end" fontSize="11" fill="#79546f">
+              {unitMoney(price[0], true)}&ndash;{unitMoney(price[1], true)}
+              {unit && "/kg"}
+            </text>
+          )}
+          <rect x={x(0)} y={19 + i * 41} width={low * 1.9} height="22" fill={i < 2 ? "#a51f86" : "#dd86c6"} />
+          <rect x={x(low)} y={19 + i * 41} width={(high - low) * 1.9} height="22" fill="#efbfe0" />
+          <text
+            x={x(low) - 7}
+            y={34.5 + i * 41}
+            textAnchor="end"
+            fontWeight="600"
+            fill={i < 2 ? "#fff" : "#3a0d31"}
+          >
+            {low === high ? `${low}%+` : `${low}–${high}%`}
+          </text>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+/** The same number in either currency: these are parts of every 100 earned. */
+function ofHundred(value: number) {
+  return (
+    <span data-rupees={value} data-dollars={value}>
+      ${value}
+    </span>
+  );
+}
+
+/** Every 100 earned in 2027-28 as one engraved note: who it comes from above, where it goes below. */
+function HundredNote() {
+  const { target, fixed, contribution } = plan;
+  const cost = (1 - contribution) * 100;
+  const team = (fixed / target) * 100;
+  const uses = [
+    ["Making and Delivery", cost],
+    ["Team and Rent", team],
+    ["Profit", 100 - cost - team],
+  ] as const;
+  // The pieces share the note's 546 px, with two 12 px cuts between them.
+  const width = (percent: number) => percent * 5.46;
+  return (
+    <section className="bm-note">
+      <h3>
+        Every {ofHundred(100)} <em>in 2027-28</em>
+      </h3>
+      <h4>Comes From</h4>
+      <ul className="bm-from">
+        {buyers.map(([name], i) => (
+          <li key={name} style={{ width: `${salesMix[1]!.mix[i]}%` }}>
+            <b>{ofHundred(salesMix[1]!.mix[i]!)}</b>
+            {name}
+          </li>
+        ))}
+      </ul>
+      <div className="bm-pieces">
+        {uses.map(([name, percent], i) => (
+          <figure key={name} style={{ width: width(percent) }}>
+            <span>
+              {[...(i === 2 ? ["/pine/note.svg"] : []), i === 2 ? "/pine/note-profit.svg" : "/pine/note.svg"].map((src) => (
+                <img
+                  key={src}
+                  src={src}
+                  alt=""
+                  decoding="sync"
+                  style={{ left: -width(uses.slice(0, i).reduce((sum, [, part]) => sum + part, 0)) }}
+                />
+              ))}
+              {i === 0 && <strong>{ofHundred(100)}</strong>}
+            </span>
+            <figcaption>
+              <b>{ofHundred(Math.round(percent))}</b>
+              {name}
+            </figcaption>
+          </figure>
+        ))}
       </div>
-      <footer>
-        FY27 sales through December 2026. Break-even assumes ₹52 lakh in fixed costs and a 40%
-        contribution margin.
-      </footer>
+      <h4>Goes To</h4>
     </section>
   );
 }
 
-const uses = [
-  ["Fiber production", 25],
-  ["Cellulose trials", 25],
-  ["Collection and storage", 20],
-  ["Working capital", 20],
-  ["Sales and distribution", 10],
+/** Diagonal stripes for a planned bar, cut to its edges so no shared pattern id is needed. */
+function stripes(x: number, y: number, width: number, height: number) {
+  let path = "";
+  for (let d = 6; d < width + height; d += 6) {
+    const [x1, y1] = d < height ? [0, d] : [d - height, height];
+    const [x2, y2] = d < width ? [d, 0] : [width, d - width];
+    path += `M${x + x1} ${y + y1}L${x + x2} ${y + y2}`;
+  }
+  return path;
+}
+
+/** Revenue bars on one scale, with what moves each year to the next. */
+function RevenueBars() {
+  const base = 302;
+  const width = 84;
+  const steps = [
+    [59, 28, plan.thisYear, "2026-27", ["Non-Wearables", "Offline Deals", "Only in Himachal"]],
+    [268, 34, plan.target, "2027-28", ["+ Wearables", "All India, Online", "Entering Global Markets"]],
+    [460, 40, plan.nextTarget, "2028-29", ["+ Co-Products", "Cellulose and Lignin", "Expanding Globally"]],
+  ] as const;
+  const height = (sales: number) => Math.round((sales / plan.nextTarget) * 228);
+  return (
+    <svg className="bm-bars" viewBox="0 0 530 420" role="img" aria-label="Revenue in 2026-27, 2027-28 and 2028-29">
+      <path d="M0 302.5 H530" stroke="#dcbfd4" />
+      {steps.map(([x, size, sales, year, notes], i) => {
+        const top = base - height(sales);
+        const box = { x: x - width / 2, y: top, width, height: height(sales) };
+        return (
+          <g key={year} textAnchor="middle" fill="#2a1226">
+            <g className="bm-bar">
+              {i === 1 ? (
+                <>
+                  <rect {...box} fill="#8f1874" />
+                  <path d={stripes(box.x + 4, top + 4, width - 8, box.height - 8)} stroke="#e3b4d8" strokeWidth="1.3" />
+                </>
+              ) : (
+                <rect {...box} fill={i ? "#8f1874" : "#cf86bd"} />
+              )}
+            </g>
+            <text x={x} y={top - 13} fontSize={size} fontWeight="600" letterSpacing={-size / 22}>
+              {lakhs(sales, true)}
+            </text>
+            <text x={x} y="329" fontSize="18" fontWeight="600" letterSpacing="-0.3">
+              {year}
+            </text>
+            {notes.map((note, line) => (
+              <text
+                key={note}
+                x={x}
+                y={351 + line * 19}
+                fontSize="14.5"
+                fontWeight={line ? 400 : 600}
+                fill={line ? "#6f5f6b" : "#2a1226"}
+              >
+                {note}
+              </text>
+            ))}
+          </g>
+        );
+      })}
+      <g textAnchor="middle" fontWeight="600" fill="#8f1874">
+        <text x="162" y="222" fontSize="24" letterSpacing="-0.9">
+          <tspan data-rupees="" data-round="" data-dollars={raise} />
+        </text>
+        <text x="162" y="266" fontSize="14.5">
+          Pre-Seed
+        </text>
+        <text x="363" y="222" fontSize="24" letterSpacing="-0.9">
+          {plan.nextTarget / plan.target}x
+        </text>
+        <text x="363" y="266" fontSize="14.5">
+          Growth
+        </text>
+      </g>
+      <g fill="none" stroke="#8f1874" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path className="bm-arrow" pathLength="1" d="M108 240 H216" />
+        <path className="bm-tip" d="M209 233 L216 240 L209 247" />
+        <path className="bm-arrow" pathLength="1" d="M320 240 H408" />
+        <path className="bm-tip" d="M401 233 L408 240 L401 247" />
+      </g>
+      <text x="268" y="410" fontSize="14.5" fontWeight="600" textAnchor="middle" fill="#0f6241">
+        Break-Even, Month 12
+      </text>
+    </svg>
+  );
+}
+
+// What each step adds, and the first production run that carries the break-even year.
+const growth = [
+  ["Market", "Himachal", "India, Global", "+ Countries"],
+  ["Products", "Non-Wearables", "+ Wearables", "+ Cellulose"],
+  ["Channel", "Offline", "+ Online", "+ Brands"],
 ] as const;
+const firstRun = { pieces: 10000, price: 1299 };
+
+function Business() {
+  const mix = salesMix[1]!.mix;
+  const { breakEven, target, fixed, contribution } = plan;
+  const rows: { label: string; value: (sales: number) => number; kind?: string }[] = [
+    ...buyers.map(([name, type], i) => ({
+      label: `${name} (${type})`,
+      value: (sales: number) => (sales * mix[i]!) / 100,
+    })),
+    { label: "Total Sales", value: (sales) => sales, kind: "bm-total" },
+    { label: "Making, Delivery, Commissions", value: (sales) => -sales * (1 - contribution) },
+    { label: "Left After Variable Costs", value: (sales) => sales * contribution, kind: "bm-total" },
+    { label: "Team, Rent and Fixed Costs", value: () => -fixed },
+    { label: "Operating Profit", value: (sales) => sales - totalCost(sales), kind: "bm-profit" },
+  ];
+  const cell = (value: number) => (value < 0 ? <>({lakhs(-value)})</> : lakhs(value));
+  return (
+    <Page
+      className="bm-page"
+      section="How We Work"
+      title="Business"
+      accent="Model"
+    >
+      <CurrencySwitch showRate={false} />
+      <HundredNote />
+      <section className="bm-grow">
+        <h3>
+          Our Revenue <em>Growth</em>
+        </h3>
+        <RevenueBars />
+      </section>
+      <details className="ue-details" data-ue-group="model">
+        <summary className="bm-more">
+          <span>Detailed Model</span>
+          <ExternalLink size={15} strokeWidth={2} aria-hidden="true" />
+        </summary>
+        <div className="bm-sheet" role="dialog" aria-label="Detailed model">
+          <p className="ue-kicker">Business Model</p>
+          <h3>Detailed Model</h3>
+          <div className="bm-top">
+            <div>
+              <p className="bm-fx">
+                <b>D9</b>
+                <i>fx</i>
+                <span>= D7 + D8</span>
+              </p>
+              <table>
+                <thead>
+                  <tr className="bm-letters" aria-hidden="true">
+                    <td />
+                    <td>A</td>
+                    <td>B</td>
+                    <td>C</td>
+                    <td>D</td>
+                  </tr>
+                  <tr>
+                    <td aria-hidden="true">1</td>
+                    <th scope="col">Yearly Plan</th>
+                    <th scope="col">% of Sales</th>
+                    <th scope="col">Break-Even</th>
+                    <th scope="col">2027-28</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map(({ label, value, kind }, i) => {
+                    const share = (value(target) / target) * 100;
+                    return (
+                      <tr key={label} className={kind}>
+                        <td aria-hidden="true">{i + 2}</td>
+                        <th scope="row">{label}</th>
+                        <td>
+                          <i
+                            style={{
+                              width: `${Math.abs(share)}%`,
+                              background: share < 0 ? "#f0dfc0" : kind === "bm-profit" ? "#bfe0cd" : "#f4cfe8",
+                            }}
+                          />
+                          <span>{Number(Math.abs(share).toFixed(1))}%</span>
+                        </td>
+                        <td className={value(breakEven) < 0 ? "bm-minus" : undefined}>{cell(value(breakEven))}</td>
+                        <td className={value(target) < 0 ? "bm-minus" : undefined}>{cell(value(target))}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <figure>
+              <figcaption>Sales Against Costs</figcaption>
+              <BreakEvenChart />
+            </figure>
+          </div>
+          <div className="bm-charts">
+            <figure>
+              <figcaption>What Drives the Growth</figcaption>
+              <table className="bm-drivers">
+                <thead>
+                  <tr>
+                    <td />
+                    <th scope="col">2026-27</th>
+                    <th scope="col">2027-28</th>
+                    <th scope="col">2028-29</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {growth.map(([label, ...cells]) => (
+                    <tr key={label}>
+                      <th scope="row">{label}</th>
+                      {cells.map((text) => (
+                        <td key={text}>{text}</td>
+                      ))}
+                    </tr>
+                  ))}
+                  <tr>
+                    <th scope="row">Sales</th>
+                    <td>{lakhs(plan.thisYear)}</td>
+                    <td>{lakhs(target)}</td>
+                    <td>{lakhs(plan.nextTarget)}</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p>
+                {firstRun.pieces.toLocaleString("en-US")} clothes at {unitMoney(firstRun.price)} reach
+                break-even.
+              </p>
+            </figure>
+            <figure>
+              <figcaption>Share of Sales by Buyer</figcaption>
+              <MixChart />
+            </figure>
+            <figure>
+              <figcaption>Gross Margin by Revenue Stream</figcaption>
+              <MarginChart />
+            </figure>
+          </div>
+        </div>
+      </details>
+    </Page>
+  );
+}
+
+// The nine planned heads. The rupee plan sets each share; the round itself is fixed in dollars.
+// Each head belongs to one of the five groups shown by default.
+const fundGroups = [
+  ["Making the Product", "#a24520"],
+  ["Marketing and Sales", "#cda45c"],
+  ["Team", "#7a5a36"],
+  ["Tech and Legal", "#b5a896"],
+  ["Safety Reserve", "#e2cda3"],
+] as const;
+const fundHeads: [group: number, head: string, inr: number, covers: string, inShort: string][] = [
+  [0, "Product R&D and Fiber Development", 3500000, "Fiber extraction and softening, pilot equipment, prototypes, lab tests, patents and trademarks", "Fiber R&D, pilot equipment, lab tests, patents"],
+  [0, "Manufacturing and First Inventory", 5500000, "Machinery, lease, contract spinning and weaving, first 8,000–10,000 units, eco packaging, quality control", "Machinery, first 8–10k units, packaging, QC"],
+  [0, "Pine Needle Supply Chain", 1300000, "Village collection hubs, training for women’s self-help groups, raw material advances, transport", "Village hubs, women’s group training, transport"],
+  [1, "Brand and Marketing", 5000000, "Brand identity, content and film, digital ads, influencers, launch and PR, pop-ups, free samples", "Brand film, digital ads, influencers, pop-ups"],
+  [1, "Sales and Distribution", 2500000, "Online marketplaces, retail tie-ups, corporate and B2B sales, delivery and returns", "Marketplaces, retail, B2B, delivery, returns"],
+  [2, "Team and Salaries", 3500000, "Textile technologist, design lead, marketing manager, operations executive, 4 unit staff, statutory costs", "4 key hires and 4 unit staff, 12 months"],
+  [3, "Technology and Operations", 1200000, "Online store, inventory software, QR traceability, office setup", "Online store, inventory, QR tracing, office"],
+  [3, "Legal and Certifications", 1000000, "Legal and accounting retainers, carbon footprint study, licenses", "Legal, accounting, carbon study, licenses"],
+  [4, "Contingency Reserve", 1500000, "R&D delays, raw material price swings, extra stock, unplanned costs", "R&D delays, price swings, extra stock"],
+];
+const raise = 250000;
+const planned = fundHeads.reduce((total, [, , inr]) => total + inr, 0);
+// Table rows: a subtotal opens every group that has more than one head. `start` is the running total.
+const fundRows = fundGroups.flatMap(([name, color], g) => {
+  const heads = fundHeads.flatMap(([group, head, inr, covers, inShort], n) => {
+    const start = fundHeads.slice(0, n).reduce((sum, [, , before]) => sum + before, 0);
+    return group === g ? [{ head, inr, covers, inShort, start, color, subtotal: false }] : [];
+  });
+  if (heads.length === 1) return heads;
+  const inr = heads.reduce((sum, h) => sum + h.inr, 0);
+  const subtotal = { head: name, inr, covers: "", inShort: "", start: heads[0]!.start, color, subtotal: true };
+  return [subtotal, ...heads];
+});
+const fundShare = (inr: number) => Number(((inr / planned) * 100).toFixed(1));
 
 function Ask() {
+  const groups = fundGroups.map(([name, color], g) => ({
+    name,
+    color,
+    share: fundShare(fundHeads.reduce((sum, [group, , inr]) => sum + (group === g ? inr : 0), 0)),
+  }));
   return (
     <section className="seed-page round-page">
       <div className="seed-ask">
@@ -855,14 +1852,14 @@ function Ask() {
               className="ak-amount ak-in"
               style={{ animationDelay: ".45s" }}
               data-rupees=""
-              data-dollars="250000"
+              data-dollars={raise}
               data-round=""
             >
               $250K
             </div>
             <div className="ak-rule" />
             <div className="ak-round ak-in" style={{ animationDelay: "1.8s" }}>
-              Seed Round
+              Pre-Seed Round
             </div>
           </div>
 
@@ -880,25 +1877,82 @@ function Ask() {
 
         <section className="seed-uses">
           <h3>Use of Funds</h3>
-          <Ring values={uses.map((item) => item[1])} label="Allocation" />
-          {uses.map(([name, pct], i) => (
+          <Ring parts={groups} label="Allocation" />
+          {groups.map(({ name, color, share }) => (
             <div key={name}>
-              <i style={{ background: colors[i] }} />
+              <i style={{ background: color }} />
               <p>{name}</p>
-              <span data-rupees="" data-dollars={(250000 * pct) / 100} data-allocation={pct}>
-                ${((250000 * pct) / 100).toLocaleString("en-US")}
+              <span data-rupees="" data-dollars={(raise * share) / 100}>
+                ${((raise * share) / 100).toLocaleString("en-US")}
               </span>
-              <b>{pct}%</b>
+              <b>{share}%</b>
             </div>
           ))}
           <aside className="ak-goal ak-in" style={{ animationDelay: "2.5s" }}>
             <span>Milestone</span>
-            <p>Scale Pine Fiber Production &amp; Validate Cellulose</p>
+            <p>Break-Even in 12 Months</p>
           </aside>
         </section>
       </div>
       <CurrencySwitch />
-      <footer>Proposed use of funds over 24 months</footer>
+      <details className="ue-details" data-ue-group="funds">
+        <summary className="ask-more">
+          <span>View Full Breakdown</span>
+          <ArrowRight size={17} strokeWidth={1.8} aria-hidden="true" />
+        </summary>
+        <div className="ask-sheet" role="dialog" aria-label="Full breakdown of funds">
+          <p className="ue-kicker">Use of Funds</p>
+          <h3>Full Breakdown</h3>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col" aria-label="Row" />
+                <th scope="col">Cost Head</th>
+                <th scope="col">What It Pays For</th>
+                <th scope="col">Running Total</th>
+                <th scope="col">Amount</th>
+                <th scope="col">Share</th>
+              </tr>
+            </thead>
+            <tbody>
+              {fundRows.map((row, n) => (
+                <tr key={row.head} className={row.subtotal ? "ask-sub" : undefined}>
+                  <td>{n + 1}</td>
+                  <th scope="row">{row.head}</th>
+                  <td title={row.covers || undefined}>{row.inShort}</td>
+                  <td>
+                    <i
+                      style={{
+                        left: `${fundShare(row.start)}%`,
+                        width: `${fundShare(row.inr)}%`,
+                        background: row.color,
+                      }}
+                    />
+                  </td>
+                  <td data-rupees="" data-lakh="" data-dollars={(raise * row.inr) / planned}>
+                    ${((raise * row.inr) / planned).toLocaleString("en-US")}
+                  </td>
+                  <td>{fundShare(row.inr)}%</td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td>{fundRows.length + 1}</td>
+                <th scope="row">Total Raise</th>
+                <td />
+                <td>
+                  <i style={{ left: 0, width: "100%", background: "#3a1a0e" }} />
+                </td>
+                <td data-rupees="" data-lakh="" data-dollars={raise}>
+                  $250,000
+                </td>
+                <td>100%</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </details>
     </section>
   );
 }
@@ -908,7 +1962,7 @@ export function pitchSlides() {
     ["The Intro", <Intro />],
     ["Problem Statement", null],
     ["Proposed Solution", <Solution />],
-    ["Why this?", <WhyPine />],
+    ["Why This?", <WhyPine />],
     ["Market Size", <Market />],
     ["Our Products", <Products />],
     ["Our Customers", <Customers />],

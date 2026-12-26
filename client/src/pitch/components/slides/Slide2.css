@@ -44,7 +44,7 @@
 
 .pt-layout {
   display: grid;
-  grid-template-columns: 760px 360px;
+  grid-template-columns: 760px 376px;
   gap: 32px;
   align-items: center;
   margin: 22px 56px 0;
@@ -120,29 +120,64 @@
   font-size: 15px;
   font-weight: 400;
 }
+.pt-evidence h3 {
+  font:
+    600 21px/28px Inter,
+    sans-serif;
+  letter-spacing: -0.02em;
+  color: #241e20;
+}
 .pt-evidence strong {
   display: block;
+  margin: 6px 0 8px -4px;
   font:
-    500 77px/1.1 Inter,
-    sans-serif;
+    400 88px/90px "Source Serif 4",
+    Georgia,
+    serif;
+  font-variant-numeric: lining-nums;
   color: var(--wine);
-  letter-spacing: -0.055em;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
 }
 .pt-evidence p {
-  font-size: 23px;
-  line-height: 1.4;
-  text-wrap: pretty;
-  margin-top: 8px;
-  color: #453d40;
+  text-wrap: balance;
+  font-size: 19px;
+  line-height: 27px;
+  color: #5b5054;
+}
+.pt-evidence .pt-wash {
+  display: grid;
+  grid-template-columns: 128px 1fr;
+  grid-template-rows: auto auto 1fr;
+  column-gap: 18px;
+}
+.pt-wash h3 {
+  grid-column: 1 / -1;
+  margin-bottom: 14px;
+}
+.pt-drum {
+  grid-row: 2 / 4;
+  width: 128px;
+  height: 128px;
+}
+.pt-evidence .pt-wash strong {
+  margin: 0 0 5px -2px;
+  font-size: 58px;
+  line-height: 58px;
+}
+.pt-evidence .pt-wash p {
+  font-size: 17px;
+  line-height: 23px;
 }
 .pt-evidence sup {
   color: var(--wine);
   font-size: 14px;
 }
+/* The rule between the two facts is itself filled to 59%. */
 .pt-evidence > div + div {
-  padding-top: 26px;
-  margin-top: 28px;
-  border-top: 1px solid #e4d5d8;
+  margin-top: 30px;
+  padding-top: 32px;
+  background: linear-gradient(90deg, var(--wine) 59%, #ecd9dc 59%) top / 100% 3px no-repeat;
 }
 .pt-problem footer {
   position: absolute;
@@ -211,7 +246,16 @@
     opacity: 0.12;
   }
 }
+@keyframes pt-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
+  .pd-frame .pt-loose {
+    transform-origin: 70px 70px;
+    animation: pt-turn 26s linear infinite;
+  }
   .pd-frame .pt-problem :is(header, .pt-evidence > div, figcaption, footer) {
     animation: pt-reveal 0.65s ease-out backwards;
   }

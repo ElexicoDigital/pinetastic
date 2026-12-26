@@ -9,7 +9,7 @@ import { MOBILE_ROTATE, useMobilePortrait } from '@/pitch/lib/landscape';
 
 // Include the photos used by the server-rendered pages in Vite's client build.
 const photos = Object.values(import.meta.glob<string>([
-  '../assets/Background/{dry-needles.jpg,pine-surface-fire.jpg,needle-slope.jpg,pine-forest.jpg}',
+  '../assets/Background/{dry-needles.jpg,pine-surface-fire.jpg,needle-slope.jpg,pine-forest.jpg,himachal-cow.jpg,needle-cover.jpg}',
   '../assets/Field/*.{jpg,png,svg}',
   '../assets/Product/*.{jpg,png}',
   '!../assets/Product/*-green.jpg',
@@ -26,7 +26,7 @@ function Slide({ slide, onClick }: { slide: DeckSlide; onClick?: React.MouseEven
   // The rotating photo grid needs a live React component. Other slides are
   // static markup from the authenticated server renderer.
   if (slide.html === null) return <article style={style}><Problem /></article>;
-  return <article onClick={onClick} key={slide.num} style={style} dangerouslySetInnerHTML={{ __html: slide.html }} />;
+  return <article onClick={onClick} onMouseMove={trackPhotoZoom} onMouseLeave={trackPhotoZoom} key={slide.num} style={style} dangerouslySetInnerHTML={{ __html: slide.html }} />;
 }
 
 function Scaled({ children, zoom = 1, pad: gap = 28 }: { children: React.ReactNode; zoom?: number; pad?: number }) {
@@ -89,21 +89,25 @@ function useFinancialSlides(input: DeckSlide[]) {
       style: 'currency', currency, minimumFractionDigits: 0, maximumFractionDigits: usd ? 0 : 2,
     });
     root.querySelectorAll<HTMLElement>('[data-rupees]').forEach(node => {
-      const value = node.dataset['dollars']
-        ? Number(node.dataset['dollars']) * (usd ? 1 : fx.rate)
-        : Number(node.dataset['rupees']) / (usd ? fx.rate : 1);
+      // A figure with both amounts is fixed in each currency; with one, the rate gives the other.
+      const { dollars, rupees } = node.dataset;
+      const value = usd
+        ? (dollars ? Number(dollars) : Number(rupees) / fx.rate)
+        : (rupees ? Number(rupees) : Number(dollars) * fx.rate);
       if (node.hasAttribute('data-round')) {
         const unit = usd ? (value >= 1e6 ? 1e6 : 1e3) : (value >= 1e7 ? 1e7 : 1e5);
         const suffix = usd ? (unit === 1e6 ? 'M' : 'K') : (unit === 1e7 ? ' Cr' : ' L');
         node.textContent = (usd ? '$' : '\u20b9') + (value / unit).toLocaleString('en-US', {maximumFractionDigits: 2}) + suffix;
       } else if (usd && node.hasAttribute('data-unit-price')) {
         node.textContent = value.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+      } else if (!usd && node.hasAttribute('data-lakh')) {
+        node.textContent = value >= 1e7 ? money.format(value / 1e7) + ' Cr' : value ? money.format(value / 1e5) + ' L' : money.format(0);
       } else if (!node.hasAttribute('data-market')) {
         node.textContent = money.format(value);
       } else if (!usd) {
-        node.textContent = value < 1e7 ? money.format(value / 1e5) + ' L' : money.format(value >= 1e10 ? Math.round(value / 1e7) : value / 1e7) + ' Cr';
+        node.textContent = value < 1e7 ? money.format(value / 1e5) + ' L' : value >= 5e11 ? '\u20b9' + Number((value / 1e12).toPrecision(2)) + ' L Cr' : money.format(value >= 1e10 ? Math.round(value / 1e7) : value / 1e7) + ' Cr';
       } else {
-        node.textContent = '$' + (value >= 1e9 ? (value/1e9).toFixed(2)+'B' : value >= 1e6 ? (value/1e6).toFixed(2)+'M' : (value/1e3).toFixed(value < 10000 ? 2 : 0)+'K');
+        node.textContent = '$' + (value >= 1e9 ? (value/1e9).toFixed(1)+'B' : value >= 1e6 ? (value/1e6).toFixed(2)+'M' : (value/1e3).toFixed(value < 10000 ? 2 : 0)+'K');
       }
     });
     root.querySelectorAll<HTMLButtonElement>('[data-currency]').forEach(button => {
@@ -111,18 +115,110 @@ function useFinancialSlides(input: DeckSlide[]) {
     });
     const label = root.querySelector('[data-fx-label]');
     const day = new Date(fx.date).toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
-    if (label) label.textContent = usd ? '$1 = \u20b9' + fx.rate.toFixed(4) + '  /  ' + day : 'Indian rupees';
+    if (label) label.textContent = '$1 = \u20b9' + fx.rate.toFixed(2) + ' \u00b7 ' + day;
     return { ...slide, html: template.innerHTML };
   }), [input, currency, fx]);
   return {slides, setCurrency};
+}
+
+// How long the pointer must rest on a photo before it is enlarged, so passing over one does nothing.
+const zoomDelay = 500;
+let zoomTimer = 0;
+let zoomPhoto: HTMLElement | null = null;
+let pointer = { x: 0, y: 0 };
+
+function closePhotoZoom(root: Element) {
+  window.clearTimeout(zoomTimer);
+  zoomPhoto = null;
+  root.querySelector('.photo-zoom')?.setAttribute('hidden', '');
+  root.querySelector('.photo-lens.on')?.classList.remove('on');
+}
+
+/** Shop-style zoom: a lens follows the pointer and a box over the next column shows that part enlarged. */
+function trackPhotoZoom(e: React.MouseEvent) {
+  const root = e.currentTarget;
+  const box = root.querySelector<HTMLElement>('.photo-zoom');
+  if (!box) return;
+  const photo = e.type === 'mousemove' ? (e.target as Element).closest<HTMLElement>('.product-photo') : null;
+  pointer = { x: e.clientX, y: e.clientY };
+  if (photo !== zoomPhoto) {
+    closePhotoZoom(root);
+    zoomPhoto = photo;
+    if (photo) zoomTimer = window.setTimeout(() => openPhotoZoom(root, box, photo), zoomDelay);
+  } else if (photo && !box.hidden) aimPhotoZoom(box, photo);
+}
+
+function openPhotoZoom(root: Element, box: HTMLElement, photo: HTMLElement) {
+  // The box covers the neighbouring column exactly, so the product's own card stays readable.
+  const cards = [...root.querySelectorAll('.seed-products > figure')];
+  const column = cards.indexOf(photo.closest('figure')!) % 3;
+  const beside = column === 2 ? 1 : column + 1;
+  const first = cards[beside]!.getBoundingClientRect();
+  const last = cards[beside + 3]!.getBoundingClientRect();
+  box.hidden = false;
+  const page = box.offsetParent!.getBoundingClientRect();
+  // The slide is drawn scaled, so screen distances are converted back to slide pixels.
+  const scale = photo.getBoundingClientRect().width / photo.offsetWidth;
+  box.style.left = `${(first.left - page.left) / scale}px`;
+  box.style.top = `${(first.top - page.top) / scale}px`;
+  box.style.width = `${first.width / scale}px`;
+  box.style.height = `${(last.bottom - first.top) / scale}px`;
+  const lens = photo.querySelector<HTMLElement>('.photo-lens')!;
+  lens.classList.add('on');
+  lens.style.height = `${(lens.offsetWidth * box.offsetHeight) / box.offsetWidth}px`;
+  box.firstElementChild!.replaceChildren(photo.querySelector('span')!.cloneNode(true));
+  aimPhotoZoom(box, photo);
+}
+
+function aimPhotoZoom(box: HTMLElement, photo: HTMLElement) {
+  const lens = photo.querySelector<HTMLElement>('.photo-lens')!;
+  const frame = photo.getBoundingClientRect();
+  const scale = frame.width / photo.offsetWidth;
+  const place = (at: number, start: number, length: number, size: number) =>
+    Math.max(0, Math.min(length - size, (at - start) / scale - size / 2));
+  const x = place(pointer.x, frame.left, photo.offsetWidth, lens.offsetWidth);
+  const y = place(pointer.y, frame.top, photo.offsetHeight, lens.offsetHeight);
+  lens.style.transform = `translate(${x}px, ${y}px)`;
+  (box.firstElementChild as HTMLElement).style.transform =
+    `scale(${box.offsetWidth / lens.offsetWidth}) translate(${-x}px, ${-y}px)`;
+}
+
+/** Show the next (1) or previous (-1) product's unit economics, wrapping at either end. */
+function stepSheet(current: HTMLDetailsElement, by: number) {
+  const group = current.dataset['ueGroup'];
+  const sheets = [...current.closest('article')!.querySelectorAll<HTMLDetailsElement>(`[data-ue-group="${group}"]`)];
+  const next = sheets[(sheets.indexOf(current) + by + sheets.length) % sheets.length]!;
+  current.open = false;
+  next.open = true;
+  return next;
 }
 
 export function PitchDeck({ slides: originals }: { slides: DeckSlide[] }) {
   const { slides: edited, session, save, reset } = useDeckEdits(originals);
   const { slides, setCurrency } = useFinancialSlides(edited);
   function selectCurrency(e: React.MouseEvent) {
-    const value = (e.target as Element).closest<HTMLElement>('[data-currency]')?.dataset['currency'];
-    if (value === 'USD' || value === 'INR') setCurrency(value);
+    const target = e.target as Element;
+    const article = e.currentTarget;
+    // A product photo opens the same sheet as its Unit Economics link.
+    const sheet = target.closest('.product-photo')?.closest('figure')?.querySelector('details');
+    if (sheet) {
+      closePhotoZoom(article);
+      sheet.open = true;
+      return;
+    }
+    const step = target.closest<HTMLElement>('[data-ue-step]');
+    const current = step?.closest('details');
+    if (step && current) {
+      const by = step.dataset['ueStep']!;
+      stepSheet(current, Number(by)).querySelector<HTMLElement>(`[data-ue-step="${by}"]`)?.focus({ preventScroll: true });
+      return;
+    }
+    const value = target.closest<HTMLElement>('[data-currency]')?.dataset['currency'];
+    if (value !== 'USD' && value !== 'INR') return;
+    // A currency change replaces the slide's HTML, so reopen the sheet being read.
+    const open = [...article.querySelectorAll('details')].findIndex(sheet => sheet.open);
+    setCurrency(value);
+    if (open >= 0) requestAnimationFrame(() => { article.querySelectorAll('details')[open]!.open = true; });
   }
   const [editing,setEditing] = useState(false);
   const leave = useRef<HTMLDialogElement>(null);
@@ -166,16 +262,29 @@ export function PitchDeck({ slides: originals }: { slides: DeckSlide[] }) {
   const rotated = useMobilePortrait();
   const go = useCallback((n: number) => setI(Math.max(0, Math.min(total - 1, n))), [total]);
 
+  // While a unit-economics sheet is open it takes the arrow keys, Escape and swipes.
+  const openSheet = useCallback(() => document.querySelector<HTMLDetailsElement>(
+    (full ? '.pd-fs-body ' : '') + '[data-ue-group][open]'), [full]);
+
   useEffect(() => {
     if (exportOpen || editing) return;
     const h = (e: KeyboardEvent) => {
       if (leave.current?.open) return;
+      const sheet = grid ? null : openSheet();
+      if (sheet) {
+        const by = ['ArrowRight', 'ArrowDown'].includes(e.key) ? 1 : ['ArrowLeft', 'ArrowUp'].includes(e.key) ? -1 : 0;
+        // Focus is dropped so the browser draws no outline around a button.
+        if (by || e.key === 'Escape') (document.activeElement as HTMLElement | null)?.blur();
+        if (by) { e.preventDefault(); stepSheet(sheet, by); }
+        if (e.key === 'Escape') sheet.open = false;
+        return;
+      }
       if (e.key === 'Escape') { setFull(false); setGrid(false); }
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); go(i + 1); }
       if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); go(i - 1); }
     };
     window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h);
-  }, [i, go, exportOpen, editing]);
+  }, [i, go, exportOpen, editing, grid, openSheet]);
   useEffect(() => { strip.current?.querySelector<HTMLElement>('.active')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); }, [i]);
 
   const swipe = {
@@ -185,7 +294,10 @@ export function PitchDeck({ slides: originals }: { slides: DeckSlide[] }) {
       if (!t || !st) return;
       const dx = t.clientX - st.x, dy = t.clientY - st.y;
       const d = rotated && Math.abs(dy) > Math.abs(dx) ? (MOBILE_ROTATE === 90 ? dy : -dy) : dx;
-      if (Math.abs(d) > 45) go(i + (d < 0 ? 1 : -1));
+      if (Math.abs(d) <= 45) return;
+      const sheet = openSheet();
+      if (sheet) stepSheet(sheet, d < 0 ? 1 : -1);
+      else go(i + (d < 0 ? 1 : -1));
     },
   };
   const upcoming = slides[i + 1]?.html;
@@ -215,7 +327,7 @@ export function PitchDeck({ slides: originals }: { slides: DeckSlide[] }) {
             <span className="pd-sep" />
             <span className="pd-title">{slide.label}</span>
           </div>
-          <div className="pd-notch"><strong>Pinetastic Pitch Deck</strong><span>Elevator Pitch</span><span className="pd-round">Seed Round</span></div>
+          <div className="pd-notch"><strong>Pinetastic Pitch Deck</strong><span>Elevator Pitch</span><span className="pd-round">Pre-Seed Round</span></div>
           <div className="pd-topbar-right">
             <div className="pd-zoom">
               <button className="pd-icon" aria-label="Zoom out" disabled={zoom <= 50} onClick={() => setZoom(z => z - 10)}><ZoomOut size={13} /></button>

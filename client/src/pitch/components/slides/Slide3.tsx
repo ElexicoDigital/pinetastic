@@ -81,9 +81,16 @@ export default function Solution() {
           <small>Intellectual Property</small>
           <b>2 Patents Filed</b>
         </div>
-        <div>
-          <small>NITRA Testing, Ghaziabad</small>
-          <b>Heat, Shrinkage and Odor</b>
+        <div className="nf-nitra">
+          <img
+            className="nf-nitra-logo"
+            src="/pine/nitra-textile-logo.png"
+            alt="NITRA logo"
+          />
+          <div>
+            <small>NITRA Testing, Ghaziabad</small>
+            <b>Heat, Shrinkage and Odor</b>
+          </div>
         </div>
         <details>
           <summary>

@@ -63,26 +63,60 @@ function GarmentDetail() {
   );
 }
 
+// Loose fibers spread evenly over the drum: position, tilt and bend follow from the index.
+const loose = Array.from({ length: 46 }, (_, i) => {
+  const r = 51 * Math.sqrt((i + 0.5) / 46);
+  const x = 70 + r * Math.cos(i * 2.4);
+  const y = 70 + r * Math.sin(i * 2.4);
+  const length = 7 + ((i * 7) % 6);
+  const bend = ((i * 5) % 9) - 4;
+  return {
+    d: `M${-length / 2} 0 Q0 ${bend} ${length / 2} 0`,
+    transform: `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(i * 67) % 180})`,
+    stroke: ["#f3c9d1", "#d98a9c", "#fff1ee"][i % 3],
+  };
+});
+
+/** A washing-machine door with fibers turning in the water. */
+function WashDrum() {
+  return (
+    <svg className="pt-drum" viewBox="0 0 140 140" aria-hidden="true">
+      <circle cx="70" cy="70" r="67.5" fill="#fff" stroke="#c798a2" />
+      <circle cx="70" cy="70" r="58" fill="#410c1e" />
+      <path d="M12.6 62 Q41 50 70 62 T127.4 62 A58 58 0 1 1 12.6 62Z" fill="#6a1a33" />
+      <g className="pt-loose" fill="none" strokeWidth="1.5" strokeLinecap="round">
+        {loose.map((fiber) => (
+          <path key={fiber.transform} {...fiber} />
+        ))}
+      </g>
+      <path d="M27 48 A48 48 0 0 1 52 26" fill="none" stroke="#fff" strokeOpacity=".45" strokeWidth="3.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export default function Problem() {
   return (
     <section className="pt-problem">
       <header>
         <p>The Problem</p>
         <h2>
-          How Polyester <em>Sheds Microplastics</em>
+          Polyester <em>Sheds Microplastics</em>
         </h2>
       </header>
       <div className="pt-layout">
         <GarmentDetail />
         <div className="pt-evidence">
           <div>
+            <h3>Most New Fiber Is Plastic</h3>
             <strong>59%</strong>
-            <p>of global fiber production in 2024 was polyester.</p>
+            <p>of all fiber made in 2024 was polyester, a plastic.</p>
           </div>
-          <div>
-            <strong>≈496,000</strong>
+          <div className="pt-wash">
+            <h3>Every Wash Releases It</h3>
+            <WashDrum />
+            <strong>~496,000</strong>
             <p>
-              plastic fibers released in one wash of 6 kg of polyester.<sup>4</sup>
+              tiny plastic fibers come off when 6 kg of polyester clothes are washed once.<sup>4</sup>
             </p>
           </div>
         </div>
