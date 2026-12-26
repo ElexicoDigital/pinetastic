@@ -16,8 +16,29 @@ if (process.env['NODE_ENV'] !== 'production') {
   }
 }
 
+// The v2 folder leaves behind file names that Cloudflare and browsers stored as "404 for a year"
+// during the 26 Dec 2026 deployment. Both builds need it: server-rendered pages link to assets too.
+const assetFileNames = "assets/v2/[name]-[hash][extname]";
+const scriptFileNames = "assets/v2/[name]-[hash].js";
+
 export default defineConfig({
   nitro: { preset: "vercel" },
+  vite: {
+    environments: {
+      client: {
+        build: {
+          rollupOptions: {
+            output: {
+              entryFileNames: scriptFileNames,
+              chunkFileNames: scriptFileNames,
+              assetFileNames,
+            },
+          },
+        },
+      },
+      ssr: { build: { rollupOptions: { output: { assetFileNames } } } },
+    },
+  },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
