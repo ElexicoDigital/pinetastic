@@ -1310,14 +1310,14 @@ function Ring({ parts, label }: { parts: { name: string; color: string; share: n
 
 // Sales mix in the order of `buyers`: this year to date, then the plan.
 const salesMix = [
-  { period: "2026-27", mix: [40, 10, 50] },
+  { period: "2026-27", mix: [27, 3, 70] },
   { period: "2027-28", mix: [52, 20, 28] },
   { period: "2028-29", mix: [55, 20, 25] },
 ];
 const buyers = [
-  ["Companies", "B2B", "#8f1874"],
-  ["Consumers", "B2C", "#d27fc0"],
-  ["Government", "B2G", "#756a80"],
+  ["Companies", "B2B", "#6a1557"],
+  ["Consumers", "B2C", "#ecd3e5"],
+  ["Government", "B2G", "#a9548f"],
 ] as const;
 
 // Break-even plan in lakh rupees: 40% of sales is left after variable costs, and it has to
@@ -1424,8 +1424,10 @@ function MixChart() {
                   fill={buyers[i]![2]}
                 />
                 <text
-                  x={35 + c * 78}
+                  // A slice too thin to write in is labelled beside the bar.
+                  x={(share < 8 ? 74 : 35) + c * 78}
                   y={172 - (below + share / 2) * 1.62 + 3.5}
+                  fontSize={share < 8 ? 11 : undefined}
                   fontWeight="600"
                   fill={i === 1 ? "#3a0d31" : "#fff"}
                 >
@@ -1554,17 +1556,7 @@ function HundredNote() {
 }
 
 /** Diagonal stripes for a planned bar, cut to its edges so no shared pattern id is needed. */
-function stripes(x: number, y: number, width: number, height: number) {
-  let path = "";
-  for (let d = 6; d < width + height; d += 6) {
-    const [x1, y1] = d < height ? [0, d] : [d - height, height];
-    const [x2, y2] = d < width ? [d, 0] : [width, d - width];
-    path += `M${x + x1} ${y + y1}L${x + x2} ${y + y2}`;
-  }
-  return path;
-}
-
-/** Revenue bars on one scale, with what moves each year to the next. */
+/** Revenue bars on one scale, split by who buys, with what moves each year to the next. */
 function RevenueBars() {
   const base = 302;
   const width = 84;
@@ -1579,19 +1571,37 @@ function RevenueBars() {
       <path d="M0 302.5 H530" stroke="#dcbfd4" />
       {steps.map(([x, size, sales, year, notes], i) => {
         const top = base - height(sales);
-        const box = { x: x - width / 2, y: top, width, height: height(sales) };
+        const gap = i ? 2 : 0;
+        let y = base;
+        // Companies at the bottom, then government, then consumers.
+        const parts = [0, 2, 1].map((k) => {
+          const share = salesMix[i]!.mix[k]!;
+          const tall = (height(sales) * share) / 100;
+          y -= tall;
+          return { type: buyers[k]![1], color: buyers[k]![2], share, y, tall: tall - (k === 0 ? 0 : gap) };
+        });
         return (
           <g key={year} textAnchor="middle" fill="#2a1226">
             <g className="bm-bar">
-              {i === 1 ? (
-                <>
-                  <rect {...box} fill="#8f1874" />
-                  <path d={stripes(box.x + 4, top + 4, width - 8, box.height - 8)} stroke="#e3b4d8" strokeWidth="1.3" />
-                </>
-              ) : (
-                <rect {...box} fill={i ? "#8f1874" : "#cf86bd"} />
-              )}
+              {parts.map(({ type, color, y, tall }) => (
+                <rect key={type} x={x - width / 2} y={y} width={width} height={tall} fill={color} />
+              ))}
             </g>
+            {i
+              ? parts.map(({ type, share, y, tall }) => (
+                  <text key={type} x={x} y={y + tall / 2 + 5} fontSize="14" fill={type === "B2C" ? "#4a0f3d" : "#fff"}>
+                    <tspan fontWeight="600">{share}%</tspan> {type}
+                  </text>
+                ))
+              : // Too short to write in, so its split sits above it and names the colors.
+                parts.map(({ type, share, color }, line) => (
+                  <g key={type} fontSize="14" textAnchor="start">
+                    <rect x="17" y={229 - line * 21} width="10" height="10" fill={color} />
+                    <text x="33" y={239 - line * 21}>
+                      <tspan fontWeight="600">{share}%</tspan> {type}
+                    </text>
+                  </g>
+                ))}
             <text x={x} y={top - 13} fontSize={size} fontWeight="600" letterSpacing={-size / 22}>
               {lakhs(sales, true)}
             </text>
@@ -1614,10 +1624,10 @@ function RevenueBars() {
         );
       })}
       <g textAnchor="middle" fontWeight="600" fill="#8f1874">
-        <text x="162" y="222" fontSize="24" letterSpacing="-0.9">
+        <text x="167" y="222" fontSize="24" letterSpacing="-0.9">
           <tspan data-rupees="" data-round="" data-dollars={raise} />
         </text>
-        <text x="162" y="266" fontSize="14.5">
+        <text x="167" y="266" fontSize="14.5">
           Pre-Seed
         </text>
         <text x="363" y="222" fontSize="24" letterSpacing="-0.9">
@@ -1628,7 +1638,7 @@ function RevenueBars() {
         </text>
       </g>
       <g fill="none" stroke="#8f1874" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path className="bm-arrow" pathLength="1" d="M108 240 H216" />
+        <path className="bm-arrow" pathLength="1" d="M118 240 H216" />
         <path className="bm-tip" d="M209 233 L216 240 L209 247" />
         <path className="bm-arrow" pathLength="1" d="M320 240 H408" />
         <path className="bm-tip" d="M401 233 L408 240 L401 247" />
