@@ -17,7 +17,7 @@ if (existsSync(file)) {
     console.warn("vercel-asset-cache: Nitro's asset routes have changed, nothing was updated");
   } else {
     routes.splice(filesystem + 1, 0, {
-      src: "/assets/(.*)",
+      src: "/(?:assets|pine)/(.*)",
       headers: { "cache-control": "no-store" },
       continue: true,
     });

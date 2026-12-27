@@ -1,3 +1,5 @@
+import noteSvg from "@/pitch/assets/Note/note.svg?raw";
+import profitSvg from "@/pitch/assets/Note/profit.svg?raw";
 import WhyPine from "@/pitch/components/slides/WhyPine";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { ReactElement, ReactNode } from "react";
@@ -1501,6 +1503,11 @@ function ofHundred(value: number) {
   );
 }
 
+// The artwork travels inside the slide, so no separate file can be missing or out of date.
+const inlineSvg = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`;
+const noteArt = inlineSvg(noteSvg);
+const profitArt = inlineSvg(profitSvg);
+
 /** Every 100 earned in 2027-28 as one engraved note: who it comes from above, where it goes below. */
 function HundredNote() {
   const cost = Math.round((1 - plan.contribution) * 100);
@@ -1528,7 +1535,7 @@ function HundredNote() {
         {uses.map(([name, percent], i) => (
           <figure key={name} style={{ width: width(percent) }}>
             <span>
-              {[...(i ? ["/pine/note-plum.svg"] : []), i ? "/pine/note-plum-profit.svg" : "/pine/note-plum.svg"].map((src) => (
+              {(i ? [noteArt, profitArt] : [noteArt]).map((src) => (
                 <img
                   key={src}
                   src={src}
