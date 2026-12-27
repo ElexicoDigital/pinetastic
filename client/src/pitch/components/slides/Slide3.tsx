@@ -1,10 +1,4 @@
 import needles from "@/pitch/assets/Background/needle-slope.jpg";
-import report1 from "@/pitch/assets/Reports/nitra-1.webp";
-import report2 from "@/pitch/assets/Reports/nitra-2.webp";
-import report3 from "@/pitch/assets/Reports/nitra-3.webp";
-import report4 from "@/pitch/assets/Reports/nitra-4.webp";
-import report5 from "@/pitch/assets/Reports/nitra-5.webp";
-import thumbs from "@/pitch/assets/Reports/thumbs.webp";
 import { ArrowRight, Minus, Plus } from "lucide-react";
 
 const stages = [
@@ -14,13 +8,15 @@ const stages = [
   ["/pine/woven-detail.jpg", "Weave Fabric"],
 ];
 
+// Images only this server-rendered slide uses must be in public/: the client build does not emit them.
+// Files there are cached by name, so a changed image needs a new name.
 // The five report pages exactly as issued: N2601930(A) of 21 Nov 2026, then N2601930 of 23 Oct 2026.
 const reports = [
-  [report1, "Sweat and Heat Shrinkage", "Color Stays, Under 1% Shrinkage"],
-  [report2, "Heat and Composition", "No Damage at 180°C, 100% Cellulosic"],
-  [report3, "Antibacterial Activity", "2.05 and 1.96 Log"],
-  [report4, "Soil Burial", "77.5% Strength Left After 3 Weeks"],
-  [report5, "Wash Shrinkage and Odor", "3.9% and 1.4%, Weak Odor"],
+  ["/pine/reports/nitra-1-75711aaa92.webp", "Sweat and Heat Shrinkage", "Color Stays, Under 1% Shrinkage"],
+  ["/pine/reports/nitra-2-669daccc52.webp", "Heat and Composition", "No Damage at 180°C, 100% Cellulosic"],
+  ["/pine/reports/nitra-3-10cdd2e2ee.webp", "Antibacterial Activity", "2.05 and 1.96 Log"],
+  ["/pine/reports/nitra-4-776079be83.webp", "Soil Burial", "77.5% Strength Left After 3 Weeks"],
+  ["/pine/reports/nitra-5-0617173acb.webp", "Wash Shrinkage and Odor", "3.9% and 1.4%, Weak Odor"],
 ];
 
 export default function Solution() {
@@ -80,7 +76,7 @@ export default function Solution() {
             <nav aria-label="Report pages">
               {reports.map(([, title, result], i) => (
                 <button type="button" key={title} data-report-page={i}>
-                  <i style={{ backgroundImage: `url(${thumbs})`, backgroundPositionX: i * 25 + "%" }} />
+                  <i style={{ backgroundImage: "url(/pine/reports/thumbs-d7d7083fc6.webp)", backgroundPositionX: i * 25 + "%" }} />
                   <span>
                     <b>{title}</b>
                     {result}

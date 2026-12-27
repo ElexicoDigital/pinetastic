@@ -1528,7 +1528,7 @@ function HundredNote() {
         {uses.map(([name, percent], i) => (
           <figure key={name} style={{ width: width(percent) }}>
             <span>
-              {[...(i ? ["/pine/note.svg"] : []), i ? "/pine/note-profit.svg" : "/pine/note.svg"].map((src) => (
+              {[...(i ? ["/pine/note-plum.svg"] : []), i ? "/pine/note-plum-profit.svg" : "/pine/note-plum.svg"].map((src) => (
                 <img
                   key={src}
                   src={src}
@@ -1590,7 +1590,7 @@ function RevenueBars() {
                 );
               })}
             </g>
-            <text x={x} y={top - 33} fontSize="32" fontWeight="600" letterSpacing="-1.3">
+            <text x={x} y={top - 32} fontSize="26" fontWeight="600" letterSpacing="-0.9">
               {lakhs(sales, true)}
             </text>
             <rect x={x - 41} y={top - 21.5} width="10" height="10" fill={color} />
