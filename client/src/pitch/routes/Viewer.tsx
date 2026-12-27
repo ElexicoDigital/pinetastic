@@ -109,12 +109,6 @@ function useFinancialSlides(input: DeckSlide[]) {
       } else {
         node.textContent = '$' + (value >= 1e9 ? (value/1e9).toFixed(1)+'B' : value >= 1e6 ? (value/1e6).toFixed(2)+'M' : (value/1e3).toFixed(value < 10000 ? 2 : 0)+'K');
       }
-      // Headline figures in a chart: small raised currency sign, large digits, small unit.
-      const figure = node.hasAttribute('data-figure') && /^(\D)([\d.,]+)\s*(\D+)$/.exec(node.textContent ?? '');
-      if (figure) {
-        const [, sign, digits, unit] = figure;
-        node.innerHTML = `<tspan class="fig-sign" dy="-0.52em">${sign}</tspan><tspan dx="0.04em" dy="0.26em">${digits}</tspan><tspan class="fig-unit" dx="0.12em">${unit}</tspan>`;
-      }
     });
     root.querySelectorAll<HTMLButtonElement>('[data-currency]').forEach(button => {
       button.setAttribute('aria-pressed', String(button.dataset['currency'] === currency));
@@ -143,6 +137,13 @@ function closePhotoZoom(root: Element) {
 /** Shop-style zoom: a lens follows the pointer and a box over the next column shows that part enlarged. */
 function trackPhotoZoom(e: React.MouseEvent) {
   const root = e.currentTarget;
+  // Dragging moves a zoomed report.
+  const pages = e.buttons === 1 ? (e.target as Element).closest<HTMLElement>('.nf-pages') : null;
+  if (pages) {
+    const scale = pages.getBoundingClientRect().width / pages.offsetWidth;
+    pages.scrollBy(-e.movementX / scale, -e.movementY / scale);
+    return;
+  }
   const box = root.querySelector<HTMLElement>('.photo-zoom');
   if (!box) return;
   const photo = e.type === 'mousemove' ? (e.target as Element).closest<HTMLElement>('.product-photo') : null;
@@ -189,8 +190,28 @@ function aimPhotoZoom(box: HTMLElement, photo: HTMLElement) {
     `scale(${box.offsetWidth / lens.offsetWidth}) translate(${-x}px, ${-y}px)`;
 }
 
+/** Zoom the scanned reports by a step in percent (0 resets), keeping the same spot in view. */
+function zoomReport(button: HTMLElement) {
+  const sheet = button.closest('.nf-report')!;
+  const pages = sheet.querySelector<HTMLElement>('.nf-pages')!;
+  const step = Number(button.dataset['reportZoom']);
+  const zoom = step ? Math.max(50, Math.min(250, Number(pages.dataset['zoom'] ?? 100) + step)) : 100;
+  const x = (pages.scrollLeft + pages.clientWidth / 2) / pages.scrollWidth;
+  const y = (pages.scrollTop + pages.clientHeight / 2) / pages.scrollHeight;
+  pages.dataset['zoom'] = String(zoom);
+  pages.style.setProperty('--zoom', String(zoom / 100));
+  pages.scrollTo(x * pages.scrollWidth - pages.clientWidth / 2, y * pages.scrollHeight - pages.clientHeight / 2);
+  sheet.querySelector('[data-report-zoom="0"]')!.textContent = zoom + '%';
+}
+
 /** Show the next (1) or previous (-1) product's unit economics, wrapping at either end. */
 function stepSheet(current: HTMLDetailsElement, by: number) {
+  // Scanned reports scroll in one sheet instead.
+  const pages = current.querySelector('.nf-pages');
+  if (pages) {
+    pages.scrollBy({ top: by * pages.clientHeight * 0.8, behavior: 'smooth' });
+    return current;
+  }
   const group = current.dataset['ueGroup'];
   const sheets = [...current.closest('article')!.querySelectorAll<HTMLDetailsElement>(`[data-ue-group="${group}"]`)];
   const next = sheets[(sheets.indexOf(current) + by + sheets.length) % sheets.length]!;
@@ -217,6 +238,18 @@ export function PitchDeck({ slides: originals }: { slides: DeckSlide[] }) {
     if (step && current) {
       const by = step.dataset['ueStep']!;
       stepSheet(current, Number(by)).querySelector<HTMLElement>(`[data-ue-step="${by}"]`)?.focus({ preventScroll: true });
+      return;
+    }
+    const zoomButton = target.closest<HTMLElement>('[data-report-zoom]');
+    if (zoomButton) {
+      zoomReport(zoomButton);
+      return;
+    }
+    const report = target.closest<HTMLElement>('[data-report-page]');
+    const pages = report?.closest('.nf-report')?.querySelector('.nf-pages');
+    if (report && pages) {
+      const page = pages.children[Number(report.dataset['reportPage'])] as HTMLElement;
+      pages.scrollTo({ top: page.offsetTop, behavior: 'smooth' });
       return;
     }
     const value = target.closest<HTMLElement>('[data-currency]')?.dataset['currency'];
@@ -294,7 +327,7 @@ export function PitchDeck({ slides: originals }: { slides: DeckSlide[] }) {
   useEffect(() => { strip.current?.querySelector<HTMLElement>('.active')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); }, [i]);
 
   const swipe = {
-    onTouchStart: (e: React.TouchEvent) => { const t = e.touches[0]; touch.current = t ? { x: t.clientX, y: t.clientY } : null; },
+    onTouchStart: (e: React.TouchEvent) => { const t = (e.target as Element).closest('.nf-pages') ? undefined : e.touches[0]; touch.current = t ? { x: t.clientX, y: t.clientY } : null; },
     onTouchEnd: (e: React.TouchEvent) => {
       const t = e.changedTouches[0]; const st = touch.current; touch.current = null;
       if (!t || !st) return;

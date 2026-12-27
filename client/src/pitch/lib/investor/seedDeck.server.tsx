@@ -1315,14 +1315,14 @@ const salesMix = [
   { period: "2028-29", mix: [55, 20, 25] },
 ];
 const buyers = [
-  ["Companies", "B2B", "#6a1557"],
-  ["Consumers", "B2C", "#a9548f"],
+  ["Companies", "B2B", "#7d2468"],
+  ["Consumers", "B2C", "#b76ba1"],
   ["Government", "B2G", "#ecd3e5"],
 ] as const;
 
-// Break-even plan in lakh rupees: 40% of sales is left after variable costs, and it has to
-// cover 52 of fixed cost.
-const plan = { thisYear: 22, breakEven: 130, target: 250, nextTarget: 500, fixed: 52, contribution: 0.4 };
+// Break-even plan in lakh rupees: 65% of sales is left as gross profit, and it has to cover
+// 52 of fixed cost, so sales of 80 break even.
+const plan = { thisYear: 22, breakEven: 80, target: 250, nextTarget: 500, fixed: 52, contribution: 0.65 };
 const streams = [
   { name: "Bags & Folders", unit: "", price: [150, 900], margin: [55, 65] },
   { name: "Wearables", unit: "", price: [1299, 2499], margin: [55, 60] },
@@ -1333,11 +1333,11 @@ const streams = [
 // Plan figures are fixed in both currencies: ₹2.5 crore is shown as $270K whatever the day’s rate.
 const planRate = 1080;
 
-function lakhs(value: number, svg = false, figure?: true) {
+function lakhs(value: number, svg = false) {
   const Tag = svg ? "tspan" : "span";
   if (Math.abs(value) < 0.001) return "0";
   return (
-    <Tag data-rupees={value * 100000} data-dollars={Math.round(value * planRate)} data-market="" data-figure={figure}>
+    <Tag data-rupees={value * 100000} data-dollars={Math.round(value * planRate)} data-market="">
       {value >= 100 ? `₹${value / 100} Cr` : `₹${value} L`}
     </Tag>
   );
@@ -1503,15 +1503,12 @@ function ofHundred(value: number) {
 
 /** Every 100 earned in 2027-28 as one engraved note: who it comes from above, where it goes below. */
 function HundredNote() {
-  const { target, fixed, contribution } = plan;
-  const cost = (1 - contribution) * 100;
-  const team = (fixed / target) * 100;
+  const cost = Math.round((1 - plan.contribution) * 100);
   const uses = [
     ["Making and Delivery", cost],
-    ["Team and Rent", team],
-    ["Profit", 100 - cost - team],
+    ["Gross Profit", 100 - cost],
   ] as const;
-  // The pieces share the note's 546 px, with two 12 px cuts between them.
+  // The pieces share the note's 546 px, with a 24 px cut between them.
   const width = (percent: number) => percent * 5.46;
   return (
     <section className="bm-note">
@@ -1531,7 +1528,7 @@ function HundredNote() {
         {uses.map(([name, percent], i) => (
           <figure key={name} style={{ width: width(percent) }}>
             <span>
-              {[...(i === 2 ? ["/pine/note.svg"] : []), i === 2 ? "/pine/note-profit.svg" : "/pine/note.svg"].map((src) => (
+              {[...(i ? ["/pine/note.svg"] : []), i ? "/pine/note-profit.svg" : "/pine/note.svg"].map((src) => (
                 <img
                   key={src}
                   src={src}
@@ -1540,7 +1537,7 @@ function HundredNote() {
                   style={{ left: -width(uses.slice(0, i).reduce((sum, [, part]) => sum + part, 0)) }}
                 />
               ))}
-              {i === 0 && <strong>{ofHundred(100)}</strong>}
+              {i === 1 && <strong>{ofHundred(100)}</strong>}
             </span>
             <figcaption>
               <b>{ofHundred(Math.round(percent))}</b>
@@ -1555,66 +1552,50 @@ function HundredNote() {
 }
 
 /** Diagonal stripes for a planned bar, cut to its edges so no shared pattern id is needed. */
-/** Revenue bars on one scale, split by who buys, with what moves each year to the next. */
+/** Revenue bars on one scale, split by buyer, naming the biggest one and what moves each year to the next. */
 function RevenueBars() {
   const base = 302;
-  const width = 96;
+  const width = 76;
   const steps = [
-    [59, 32, plan.thisYear, "2026-27", ["Non-Wearables", "Offline Deals", "Only in Himachal"]],
-    [268, 42, plan.target, "2027-28", ["+ Wearables", "All India, Online", "Entering Global Markets"]],
-    [460, 52, plan.nextTarget, "2028-29", ["+ Co-Products", "Cellulose and Lignin", "Expanding Globally"]],
+    [59, plan.thisYear, "2026-27", ["Non-Wearables", "Offline Deals", "Only in Himachal"]],
+    [268, plan.target, "2027-28", ["+ Wearables", "All India, Online", "Entering Global Markets"]],
+    [460, plan.nextTarget, "2028-29", ["+ Co-Products", "Cellulose and Lignin", "Expanding Globally"]],
   ] as const;
-  const height = (sales: number) => Math.round((sales / plan.nextTarget) * 250);
+  const height = (sales: number) => Math.round((sales / plan.nextTarget) * 220);
   // Government on top, then consumers, then companies.
   const order = [2, 1, 0] as const;
   return (
-    <svg className="bm-bars" viewBox="0 0 530 420" role="img" aria-label="Revenue in 2026-27, 2027-28 and 2028-29, split by buyer">
-      {order.map((k, i) => (
-        <g key={k} fontSize="15" fill="#6f5f6b">
-          <rect x={i * 66} y="-1" width="11" height="11" fill={buyers[k][2]} />
-          <text x={i * 66 + 18} y="10">
-            {buyers[k][1]}
-          </text>
-        </g>
-      ))}
+    <svg className="bm-bars" viewBox="0 0 530 420" role="img" aria-label="Revenue in 2026-27, 2027-28 and 2028-29, with the biggest buyer">
       <path d="M0 302.5 H530" stroke="#dcbfd4" />
-      {steps.map(([x, size, sales, year, notes], i) => {
+      {steps.map(([x, sales, year, notes], i) => {
         const tall = height(sales);
+        const top = base - tall;
         const left = x - width / 2;
         const mix = salesMix[i]!.mix;
+        const share = Math.max(...mix);
+        const [, type, color] = buyers[mix.indexOf(share)]!;
         let done = 0;
-        const parts = order
-          .filter((k) => mix[k])
-          .map((k) => {
-            const from = done;
-            done += mix[k]!;
-            return { k, share: mix[k]!, from };
-          });
         return (
           <g key={year} textAnchor="middle" fill="#2a1226">
             <g className="bm-bar">
-              {parts.map(({ k, share, from }) =>
+              {order.map((k) => {
+                const from = done / 100;
+                const part = mix[k]! / 100;
+                done += mix[k]!;
                 // The first bar is too low to stack, so its parts stand side by side.
-                i ? (
-                  <rect key={k} x={left} y={base - tall + (from * tall) / 100} width={width} height={(share * tall) / 100} fill={buyers[k][2]} />
+                return i ? (
+                  <rect key={k} x={left} y={top + from * tall} width={width} height={part * tall} fill={buyers[k][2]} />
                 ) : (
-                  <rect key={k} x={left + (from * width) / 100} y={base - tall} width={(share * width) / 100} height={tall} fill={buyers[k][2]} />
-                ),
-              )}
+                  <rect key={k} x={left + from * width} y={top} width={part * width} height={tall} fill={buyers[k][2]} />
+                );
+              })}
             </g>
-            {parts.map(({ k, share, from }, n) =>
-              i ? (
-                <text key={k} x={x} y={base - tall + ((from + share / 2) * tall) / 100 + 6} fontSize="16" fontWeight="500" fill={k === 2 ? "#4a0f3d" : "#fff"}>
-                  {share}%
-                </text>
-              ) : (
-                <text key={k} x={left + n * width} y={base - tall - 7} fontSize="13" fill="#6f5f6b" textAnchor={n ? "end" : "start"}>
-                  {share}%
-                </text>
-              ),
-            )}
-            <text x={x} y={base - tall - (i ? 14 : 30)} fontSize={size} fontWeight="600" letterSpacing={-size / 22}>
-              {lakhs(sales, true, true)}
+            <text x={x} y={top - 33} fontSize="32" fontWeight="600" letterSpacing="-1.3">
+              {lakhs(sales, true)}
+            </text>
+            <rect x={x - 41} y={top - 21.5} width="10" height="10" fill={color} />
+            <text x={x + 8} y={top - 11} fontSize="15" fill="#6f5f6b">
+              {share}% {type}
             </text>
             <text x={x} y="329" fontSize="18" fontWeight="600" letterSpacing="-0.3">
               {year}
@@ -1635,26 +1616,26 @@ function RevenueBars() {
         );
       })}
       <g textAnchor="middle" fontSize="14.5" fill="#6f5f6b">
-        <text x="164" y="219" fontSize="21" fontWeight="600" letterSpacing="-0.8" fill="#8f1874">
+        <text x="165" y="206" fontSize="19" fontWeight="600" letterSpacing="-0.6" fill="#8f1874">
           <tspan data-rupees="" data-round="" data-dollars={raise} />
         </text>
-        <text x="164" y="256">
+        <text x="165" y="242">
           Pre-Seed
         </text>
-        <text x="364" y="219" fontSize="21" fontWeight="600" letterSpacing="-0.8" fill="#8f1874">
+        <text x="365" y="206" fontSize="19" fontWeight="600" letterSpacing="-0.6" fill="#8f1874">
           {plan.nextTarget / plan.target}x
         </text>
-        <text x="364" y="256">
+        <text x="365" y="242">
           Growth
         </text>
       </g>
-      <g fill="none" stroke="#8f1874" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <path className="bm-arrow" pathLength="1" d="M124 233 H206" />
-        <path className="bm-tip" d="M200 227 L206 233 L200 239" />
-        <path className="bm-arrow" pathLength="1" d="M328 233 H400" />
-        <path className="bm-tip" d="M394 227 L400 233 L394 239" />
+      <g fill="none" stroke="#b978a8" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <path className="bm-arrow" pathLength="1" d="M130 220 H200" />
+        <path className="bm-tip" d="M194 214 L200 220 L194 226" />
+        <path className="bm-arrow" pathLength="1" d="M330 220 H400" />
+        <path className="bm-tip" d="M394 214 L400 220 L394 226" />
       </g>
-      <text x="268" y="410" fontSize="14.5" fontWeight="600" textAnchor="middle" fill="#0f6241">
+      <text x="268" y="410" fontSize="14.5" fontWeight="600" textAnchor="middle" fill="#8f1874">
         Break-Even, Month 12
       </text>
     </svg>
@@ -1667,7 +1648,7 @@ const growth = [
   ["Products", "Non-Wearables", "+ Wearables", "+ Cellulose"],
   ["Channel", "Offline", "+ Online", "+ Brands"],
 ] as const;
-const firstRun = { pieces: 10000, price: 1299 };
+const firstRun = { pieces: 6200, price: 1299 };
 
 function Business() {
   const mix = salesMix[1]!.mix;
@@ -1679,7 +1660,7 @@ function Business() {
     })),
     { label: "Total Sales", value: (sales) => sales, kind: "bm-total" },
     { label: "Making, Delivery, Commissions", value: (sales) => -sales * (1 - contribution) },
-    { label: "Left After Variable Costs", value: (sales) => sales * contribution, kind: "bm-total" },
+    { label: "Gross Profit", value: (sales) => sales * contribution, kind: "bm-total" },
     { label: "Team, Rent and Fixed Costs", value: () => -fixed },
     { label: "Operating Profit", value: (sales) => sales - totalCost(sales), kind: "bm-profit" },
   ];
@@ -1695,7 +1676,7 @@ function Business() {
       <HundredNote />
       <section className="bm-grow">
         <h3>
-          Our Revenue <em>Growth</em>
+          Our Revenue <em>Streams</em>
         </h3>
         <RevenueBars />
       </section>
@@ -1812,11 +1793,11 @@ function Business() {
 // The nine planned heads. The rupee plan sets each share; the round itself is fixed in dollars.
 // Each head belongs to one of the five groups shown by default.
 const fundGroups = [
-  ["Making the Product", "#a24520"],
-  ["Marketing and Sales", "#cda45c"],
-  ["Team", "#7a5a36"],
-  ["Tech and Legal", "#b5a896"],
-  ["Safety Reserve", "#e2cda3"],
+  ["Making the Product", "#8f2440"],
+  ["Marketing and Sales", "#d98f92"],
+  ["Team", "#5c2230"],
+  ["Tech and Legal", "#bba5a4"],
+  ["Safety Reserve", "#f0d3cd"],
 ] as const;
 const fundHeads: [group: number, head: string, inr: number, covers: string, inShort: string][] = [
   [0, "Product R&D and Fiber Development", 3500000, "Fiber extraction and softening, pilot equipment, prototypes, lab tests, patents and trademarks", "Fiber R&D, pilot equipment, lab tests, patents"],
@@ -1867,7 +1848,7 @@ function Ask() {
 
           <div className="ak-core">
             <div className="ak-raise ak-in" style={{ animationDelay: ".3s" }}>
-              We are raising
+              We Are Raising
             </div>
             <div
               className="ak-amount ak-in"
@@ -1890,7 +1871,7 @@ function Ask() {
               <b>3%</b>
             </div>
             <div>
-              <span>Raising from</span>
+              <span>Raising From</span>
               <b>Angels / VC</b>
             </div>
           </div>
@@ -1963,7 +1944,7 @@ function Ask() {
                 <th scope="row">Total Raise</th>
                 <td />
                 <td>
-                  <i style={{ left: 0, width: "100%", background: "#3a1a0e" }} />
+                  <i style={{ left: 0, width: "100%", background: "#4a0f20" }} />
                 </td>
                 <td data-rupees="" data-lakh="" data-dollars={raise}>
                   $250,000

@@ -9,7 +9,7 @@ const problems = [
   [cow, "Leave Cattle Without Grass", "Villages get less fodder", "Pahari cow on dry ground in Himachal Pradesh"],
 ] as const;
 
-// NITRA fabric tests, listed in full on the solution slide. The ISO 20743 values of 2.05 and
+// NITRA fabric tests, scanned in full on the solution slide. The ISO 20743 values of 2.05 and
 // 1.96 log are about 99% fewer bacteria than the control; after soil burial the sample kept
 // 77.5% of its strength and cotton 24.8%.
 const properties = [
