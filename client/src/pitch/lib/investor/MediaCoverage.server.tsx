@@ -72,7 +72,7 @@ const stories = [
     links: [["HimbuMail", "https://himbumail.com/shimla-mashobra-marathon"]],
   },
   {
-    title: "CM Sukhvinder Singh Sukhu presents Kritika Sharma with the 2023 Enviro-Ideation Award",
+    title: "CM Sukhvinder Singh Sukhu presents Dr. Kritika Sharma with the 2023 Enviro-Ideation Award",
     links: [
       [
         "Himachal Tonite",

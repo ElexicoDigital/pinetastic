@@ -1,9 +1,15 @@
 import pitchMark from '@/assets/Generated/pinetastic-mark.png';
-import { DeckEditor, useDeckEdits } from '@/pitch/components/DeckEditor';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { LogOut, Settings, ChevronLeft, ChevronRight, LayoutGrid, Maximize2, Download, X, ZoomIn, ZoomOut } from 'lucide-react';
-import { getPitchSlides, lockInvestor } from '@/pitch/lib/gate.functions';
-import Problem from '@/pitch/components/slides/Slide2';
+import { LogOut, ChevronLeft, ChevronRight, LayoutGrid, Maximize2, Download, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { hasEditorAccess, lockInvestor } from '@/pitch/lib/gate.functions';
+import { Confirm } from '@/pitch/components/Confirm';
+import { currencyOf, fallbackRate, inCurrency, useCurrency } from '@/pitch/components/currency';
+import { DeckEditor, EditorIcon } from '@/pitch/components/DeckEditor';
+import { defaults, publish, useEdits, type Published } from '@/pitch/components/editModel';
+import { deckPages } from '@/pitch/components/pages';
+import { Slide } from '@/pitch/components/Slide';
+import { useDrawn, type DeckSlide } from '@/pitch/components/useDrawn';
+import { DeckLoading } from '@/pitch/DeckLoading';
 import { DeckExport } from '@/pitch/components/DeckExport';
 import { MOBILE_ROTATE, useMobilePortrait } from '@/pitch/lib/landscape';
 
@@ -19,15 +25,11 @@ const photos = Object.values(import.meta.glob<string>([
 const slideKey = 'pinetastic:deck:slide';
 const pad = (n: number) => String(n).padStart(2, '0');
 
-type DeckSlide = NonNullable<Awaited<ReturnType<typeof getPitchSlides>>>[number];
+type PrintSetup = { details: string[]; buttons: boolean };
+const PLAIN: PrintSetup = { details: [], buttons: false };
 
-function Slide({ slide, onClick }: { slide: DeckSlide; onClick?: React.MouseEventHandler<HTMLElement> }) {
-  const style = { position: 'relative', width: 1280, height: 720, overflow: 'hidden', background: '#fff' } as const;
-  // The rotating photo grid needs a live React component. Other slides are
-  // static markup from the authenticated server renderer.
-  if (slide.html === null) return <article style={style}><Problem /></article>;
-  return <article onClick={onClick} onMouseMove={trackPhotoZoom} onMouseLeave={trackPhotoZoom} key={slide.num} style={style} dangerouslySetInnerHTML={{ __html: slide.html }} />;
-}
+/** What a slide shows, without the parts that say nothing about its content. */
+const contentOf = (html: string) => html.replace(/(<[a-z]+[^>]*data-fx-label[^>]*>)[^<]*/, '$1');
 
 function Scaled({ children, zoom = 1, pad: gap = 28 }: { children: React.ReactNode; zoom?: number; pad?: number }) {
   const box = useRef<HTMLDivElement>(null);
@@ -59,66 +61,6 @@ function Thumb({ children }: { children: React.ReactNode }) {
   const [w, setW] = useState(0);
   useEffect(() => { const el = ref.current; if (!el) return; const u = () => setW(el.clientWidth); u(); const ro = new ResizeObserver(u); ro.observe(el); return () => ro.disconnect(); }, []);
   return <div className="pd-thumb-frame" ref={ref}><div className="pd-inner" style={{ transform: `scale(${w / 1280 || 0.2})` }}>{children}</div></div>;
-}
-
-type Currency = 'USD' | 'INR';
-const fallbackFx = { rate: 92.31, date: Date.UTC(2026, 11, 18) };
-
-function useFinancialSlides(input: DeckSlide[]) {
-  const [currency, setCurrency] = useState<Currency>('USD');
-  const [fx, setFx] = useState(fallbackFx);
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=INR', { signal: controller.signal, referrerPolicy: 'no-referrer' })
-      .then(response => response.json())
-      .then(data => {
-        const rate = data.rates?.INR;
-        const date = Date.parse(data.date);
-        if (Number.isFinite(rate) && rate > 0 && date >= fallbackFx.date) setFx({rate, date});
-      })
-      .catch(() => { /* Keep the dated reference rate visible when offline. */ });
-    return () => controller.abort();
-  }, []);
-  const slides = useMemo(() => input.map(slide => {
-    if (!slide.html?.includes('data-rupees') || typeof document === 'undefined') return slide;
-    const template = document.createElement('template');
-    template.innerHTML = slide.html;
-    const root = template.content;
-    const usd = currency === 'USD';
-    const money = new Intl.NumberFormat(usd ? 'en-US' : 'en-IN', {
-      style: 'currency', currency, minimumFractionDigits: 0, maximumFractionDigits: usd ? 0 : 2,
-    });
-    root.querySelectorAll<HTMLElement>('[data-rupees]').forEach(node => {
-      // A figure with both amounts is fixed in each currency; with one, the rate gives the other.
-      const { dollars, rupees } = node.dataset;
-      const value = usd
-        ? (dollars ? Number(dollars) : Number(rupees) / fx.rate)
-        : (rupees ? Number(rupees) : Number(dollars) * fx.rate);
-      if (node.hasAttribute('data-round')) {
-        const unit = usd ? (value >= 1e6 ? 1e6 : 1e3) : (value >= 1e7 ? 1e7 : 1e5);
-        const suffix = usd ? (unit === 1e6 ? 'M' : 'K') : (unit === 1e7 ? ' Cr' : ' L');
-        node.textContent = (usd ? '$' : '\u20b9') + (value / unit).toLocaleString('en-US', {maximumFractionDigits: 2}) + suffix;
-      } else if (usd && node.hasAttribute('data-unit-price')) {
-        node.textContent = value.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
-      } else if (!usd && node.hasAttribute('data-lakh')) {
-        node.textContent = value >= 1e7 ? money.format(value / 1e7) + ' Cr' : value ? money.format(value / 1e5) + ' L' : money.format(0);
-      } else if (!node.hasAttribute('data-market')) {
-        node.textContent = money.format(value);
-      } else if (!usd) {
-        node.textContent = value < 1e7 ? money.format(value / 1e5) + ' L' : value >= 5e11 ? '\u20b9' + Number((value / 1e12).toPrecision(2)) + ' L Cr' : money.format(value >= 1e10 ? Math.round(value / 1e7) : value / 1e7) + ' Cr';
-      } else {
-        node.textContent = '$' + (value >= 1e9 ? (value/1e9).toFixed(1)+'B' : value >= 1e6 ? (value/1e6).toFixed(2)+'M' : (value/1e3).toFixed(value < 10000 ? 2 : 0)+'K');
-      }
-    });
-    root.querySelectorAll<HTMLButtonElement>('[data-currency]').forEach(button => {
-      button.setAttribute('aria-pressed', String(button.dataset['currency'] === currency));
-    });
-    const label = root.querySelector('[data-fx-label]');
-    const day = new Date(fx.date).toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
-    if (label) label.textContent = '$1 = \u20b9' + fx.rate.toFixed(2) + ' \u00b7 ' + day;
-    return { ...slide, html: template.innerHTML };
-  }), [input, currency, fx]);
-  return {slides, setCurrency};
 }
 
 // How long the pointer must rest on a photo before it is enlarged, so passing over one does nothing.
@@ -220,9 +162,15 @@ function stepSheet(current: HTMLDetailsElement, by: number) {
   return next;
 }
 
-export function PitchDeck({ slides: originals }: { slides: DeckSlide[] }) {
-  const { slides: edited, session, save, reset } = useDeckEdits(originals);
-  const { slides, setCurrency } = useFinancialSlides(edited);
+export function PitchDeck({ slides: originals, published }: { slides: DeckSlide[]; published: Published }) {
+  publish(published);
+  const { session, restored, save, reset } = useEdits();
+  const values = session?.values ?? defaults;
+  const { texts } = values;
+  const { slides: drawn, pending, failed, retry } = useDrawn(originals, values);
+  const { currency, setCurrency, convert } = useCurrency();
+  const slides = useMemo(() => convert(drawn), [convert, drawn]);
+  const pages = useMemo(() => deckPages(originals), [originals]);
   function selectCurrency(e: React.MouseEvent) {
     const target = e.target as Element;
     const article = e.currentTarget;
@@ -259,8 +207,11 @@ export function PitchDeck({ slides: originals }: { slides: DeckSlide[] }) {
     setCurrency(value);
     if (open >= 0) requestAnimationFrame(() => { article.querySelectorAll('details')[open]!.open = true; });
   }
-  const [editing,setEditing] = useState(false);
-  const leave = useRef<HTMLDialogElement>(null);
+  const [editing, setEditing] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const [editorAccess, setEditorAccess] = useState(false);
+  // The edit code is asked for once in 24 hours, not after every refresh.
+  useEffect(() => { hasEditorAccess().then(setEditorAccess).catch(() => { /* The code is asked for. */ }); }, []);
   const exit = async () => {
     await lockInvestor();
     reset();
@@ -293,6 +244,25 @@ export function PitchDeck({ slides: originals }: { slides: DeckSlide[] }) {
   const [zoom, setZoom] = useState(90);
   const [exportOpen, setExportOpen] = useState(false);
   const exportSource = useRef<HTMLDivElement>(null);
+  // The hidden copy of every slide, for files and printing, is drawn once the first slide is on screen.
+  const [copies, setCopies] = useState(false);
+  useEffect(() => { const timer = window.setTimeout(() => setCopies(true), 2000); return () => window.clearTimeout(timer); }, []);
+  // Detail pages are drawn for export only when they are asked for.
+  const [setup, setSetup] = useState(PLAIN);
+  const prepare = useCallback((next: PrintSetup | null) => setSetup(next ?? PLAIN), []);
+  // scripts/render-pitch.mjs asks for the same pages when it saves the PDFs.
+  useEffect(() => {
+    const listen = (e: Event) => prepare((e as CustomEvent<PrintSetup>).detail);
+    window.addEventListener('pitch:prepare', listen);
+    return () => window.removeEventListener('pitch:prepare', listen);
+  }, [prepare]);
+  // Pages that no longer look like the saved PDFs are exported as they are on the screen.
+  const changed = useMemo(() => exportOpen ? originals.flatMap((slide, n) => {
+    const same = slide.saved && !texts[slide.num] && !texts['all'] && (slide.html === null
+      || (currencyOf(slides[n]!.html!, currency) === 'USD' && contentOf(inCurrency(slide.html, 'USD', fallbackRate)) === contentOf(slides[n]!.html!))
+      || (!slide.html.includes('data-rupees') && slide.html === slides[n]!.html));
+    return same ? [] : pages.filter(p => p.num === slide.num).map(p => p.key);
+  }) : [], [exportOpen, originals, slides, texts, currency, pages]);
 
   const [grid, setGrid] = useState(false);
   const [full, setFull] = useState(false);
@@ -308,7 +278,7 @@ export function PitchDeck({ slides: originals }: { slides: DeckSlide[] }) {
   useEffect(() => {
     if (exportOpen || editing) return;
     const h = (e: KeyboardEvent) => {
-      if (leave.current?.open) return;
+      if (document.querySelector('dialog.eg[open]')) return;
       const sheet = grid ? null : openSheet();
       if (sheet) {
         const by = ['ArrowRight', 'ArrowDown'].includes(e.key) ? 1 : ['ArrowLeft', 'ArrowUp'].includes(e.key) ? -1 : 0;
@@ -339,6 +309,21 @@ export function PitchDeck({ slides: originals }: { slides: DeckSlide[] }) {
       else go(i + (d < 0 ? 1 : -1));
     },
   };
+  // The loading page stays until saved edits are back and the first slide has its photos and fonts.
+  const [opened, setOpened] = useState<'loading' | 'ready' | 'shown'>('loading');
+  const complete = restored && !pending;
+  useEffect(() => {
+    if (!complete) return;
+    let active = true;
+    const images = [...document.querySelectorAll<HTMLImageElement>('.pd-stage img')];
+    void Promise.race([
+      Promise.all([document.fonts.ready, ...images.map(image => image.decode().catch(() => {}))]),
+      new Promise(resolve => window.setTimeout(resolve, 8000)),
+    ]).then(() => { if (active) setOpened(state => state === 'loading' ? 'ready' : state); });
+    return () => { active = false; };
+  }, [complete]);
+  const shown = useCallback(() => setOpened('shown'), []);
+
   const upcoming = slides[i + 1]?.html;
   useEffect(() => {
     if (!upcoming) return;
@@ -355,7 +340,7 @@ export function PitchDeck({ slides: originals }: { slides: DeckSlide[] }) {
   const progress = ((i + 1) / total) * 100;
 
   return (
-    <div className="pd-root">
+    <div className={opened === 'shown' ? 'pd-root' : 'pd-root pd-waiting'}>
         <header className="pd-topbar">
           <a href="/" className="ir-brand">
             <img src={pitchMark} alt="" width={32} height={32}/>
@@ -366,7 +351,7 @@ export function PitchDeck({ slides: originals }: { slides: DeckSlide[] }) {
             <span className="pd-sep" />
             <span className="pd-title">{slide.label}</span>
           </div>
-          <div className="pd-notch"><strong>Pinetastic Pitch Deck</strong><span>Elevator Pitch</span><span className="pd-round">Pre-Seed Round</span></div>
+          <div className="pd-notch"><strong>Pinetastic Pitch Deck</strong><span>Elevator Pitch</span><span className="pd-round">{values.stage} Round</span></div>
           <div className="pd-topbar-right">
             <div className="pd-zoom">
               <button className="pd-icon" aria-label="Zoom out" disabled={zoom <= 50} onClick={() => setZoom(z => z - 10)}><ZoomOut size={13} /></button>
@@ -374,10 +359,10 @@ export function PitchDeck({ slides: originals }: { slides: DeckSlide[] }) {
               <button className="pd-icon" aria-label="Zoom in" disabled={zoom >= 100} onClick={() => setZoom(z => z + 10)}><ZoomIn size={13} /></button>
             </div>
             <button className="pd-icon pd-grid-btn" title="Grid view" aria-label="All slides" onClick={() => setGrid(true)}><LayoutGrid size={14} /></button>
-            <button className="pd-icon pd-edit" title="Edit slides" aria-label="Edit slides" onClick={()=>setEditing(true)}><Settings size={14} strokeWidth={1.7}/></button>
+            <button className="pd-icon pd-edit" title={session?'Edit Local Session':'Edit Slides'} aria-label="Edit slides" onClick={()=>setEditing(true)}><EditorIcon size={14}/></button>
             <button className="pd-icon" title="Export slides" aria-label="Export slides" aria-haspopup="dialog" onClick={() => setExportOpen(true)}><Download size={14} /></button>
             <button className="pd-primary" onClick={() => setFull(true)}><Maximize2 size={13} /><span>Present</span></button>
-            <button className="ir-btn ir-exit" onClick={()=>leave.current?.showModal()} aria-label="Exit"><LogOut size={15}/><span>Exit</span></button>
+            <button className="ir-btn ir-exit" onClick={()=>setLeaving(true)} aria-label="Exit"><LogOut size={15}/><span>Exit</span></button>
           </div>
         </header>
 
@@ -403,7 +388,7 @@ export function PitchDeck({ slides: originals }: { slides: DeckSlide[] }) {
         </div>
 
         <div className="pd-stage" {...swipe}>
-          <Scaled zoom={zoom / 100}><Slide slide={slide} onClick={selectCurrency} /></Scaled>
+          <Scaled zoom={zoom / 100}><Slide slide={slide} texts={texts} onClick={selectCurrency} onPoint={trackPhotoZoom} /></Scaled>
         </div>
 
         <footer className="pd-bottombar">
@@ -420,7 +405,7 @@ export function PitchDeck({ slides: originals }: { slides: DeckSlide[] }) {
           <div className="pd-grid-body">
             {slides.map((s, n) => (
               <button key={s.num} className={`pd-thumb${n === i ? ' active' : ''}`} onClick={() => { go(n); setGrid(false); }}>
-                <Thumb><Slide slide={s} /></Thumb>
+                <Thumb><Slide slide={s} texts={texts} /></Thumb>
                 <span><b>{pad(n + 1)}</b>{s.label}</span>
               </button>
             ))}
@@ -431,7 +416,7 @@ export function PitchDeck({ slides: originals }: { slides: DeckSlide[] }) {
       {full && (
         <div className="pd-fs" {...swipe}>
           <header><span>{pad(i + 1)} / {pad(total)} — {slide.label}</span><button className="pd-close solid" onClick={() => setFull(false)}><X size={14} /> Exit</button></header>
-          <div className="pd-fs-body"><Scaled pad={16}><Slide slide={slide} onClick={selectCurrency} /></Scaled></div>
+          <div className="pd-fs-body"><Scaled pad={16}><Slide slide={slide} texts={texts} onClick={selectCurrency} onPoint={trackPhotoZoom} /></Scaled></div>
           <footer>
             <button className="pd-arrow" aria-label="Previous slide" disabled={i === 0} onClick={() => go(i - 1)}><ChevronLeft size={16} /></button>
             <span className="pd-count">{i + 1} / {total}</span>
@@ -440,22 +425,15 @@ export function PitchDeck({ slides: originals }: { slides: DeckSlide[] }) {
         </div>
       )}
 
-      <dialog ref={leave} className="pe pd-confirm" aria-labelledby="exit-title">
-        <div className="pe-gate">
-          <div className="pe-mark"><LogOut size={22}/></div>
-          <h2 id="exit-title">Exit Presentation?</h2>
-          <p>Do you want to leave the presentation?{session?' Your local edits will be cleared.':''}</p>
-          <div className="pd-choices">
-            <button autoFocus onClick={()=>leave.current?.close()}>No, stay</button>
-            <button className="pe-save" onClick={exit}>Yes, exit</button>
-          </div>
-        </div>
-      </dialog>
-      {editing && <DeckEditor slides={originals} initial={i} session={session} save={save} reset={reset} go={go} close={()=>setEditing(false)}/>}
-      {exportOpen && <DeckExport slides={slides} source={exportSource} close={() => setExportOpen(false)} />}
-      <div ref={exportSource} className="pd-print-all" aria-hidden="true">
-        {slides.map((s, n) => <div className="pd-print-page" data-page={s.num} key={s.num}><Slide slide={s} /></div>)}
+      {leaving && <Confirm title="Exit" bold="Presentation?" text={'You will need to sign in again to come back.' + (session ? ' Your local edits will be cleared.' : '')}
+        no="Stay" yes="Exit" onNo={() => setLeaving(false)} onYes={() => { setLeaving(false); void exit(); }} />}
+      {editing && <DeckEditor allowed={editorAccess} authorize={() => setEditorAccess(true)} key={'editor-' + (session?.id ?? 'default')} slides={originals} convert={convert} initial={i} session={session} save={save} reset={reset} go={go} close={() => setEditing(false)} />}
+      {exportOpen && <DeckExport pages={pages} edited={changed} prepare={prepare} source={exportSource} close={() => setExportOpen(false)} />}
+      <div key={'print-' + (session?.id ?? 'default')} ref={exportSource} className="pd-print-all" aria-hidden="true">
+        {(copies || exportOpen) && slides.map(s => <div className={`pd-print-page${setup.buttons ? ' pd-buttons' : ''}`} data-page={s.num} key={s.num}><Slide slide={s} texts={texts} /></div>)}
+        {pages.filter(p => setup.details.includes(p.key)).map(p => <div className="pd-print-page pd-detail" data-page={p.key} key={p.key}><Slide slide={slides[p.num - 1]!} texts={texts} view={p.view} /></div>)}
       </div>
+      {opened !== 'shown' && <DeckLoading ready={opened === 'ready'} failed={failed && opened === 'loading'} retry={retry} done={shown} />}
     </div>
   );
 }

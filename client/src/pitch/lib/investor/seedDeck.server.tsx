@@ -8,6 +8,11 @@ import Solution from "@/pitch/components/slides/Slide3";
 import Team from "@/pitch/components/slides/Slide8";
 import Closing from "@/pitch/components/slides/Slide11";
 import MediaCoverage from "./MediaCoverage.server.tsx";
+import Problem from "@/pitch/components/slides/Slide2";
+import { money, type CardKey, type UnitKey, type Values } from "@/pitch/components/editModel";
+import { defaults } from "./deckValues.server";
+import { totalPercent } from "@/pitch/components/allocations";
+import { kindOf } from "@/pitch/components/grants";
 import { ExternalLink, Folders, ArrowLeft, ArrowRight } from "lucide-react";
 import showcase from "@/pitch/assets/Field/stall.jpg";
 import festival from "@/pitch/assets/Field/festival.jpg";
@@ -19,6 +24,18 @@ import iitLogo from "@/pitch/assets/Product/12-qfkQF5BE.jpg";
 import nitLogo from "@/pitch/assets/Product/13-Bau4yMpi.jpg";
 import himLogo from "@/pitch/assets/Product/14-CtLMqYbw.jpg";
 import hpuLogo from "@/pitch/assets/Product/15-ClzF92Fv.jpg";
+
+// The figures of the deck being drawn. Drawing is one synchronous step, so two visitors never share them.
+let v: Values = defaults;
+/** The plan in lakh rupees: what is left of sales after making and delivery has to cover the fixed cost. */
+let plan = planOf(defaults);
+function planOf(x: Values) {
+  const contribution = x.margin / 100;
+  return {
+    thisYear: x.thisYear, target: x.target, nextTarget: x.nextTarget, fixed: x.fixed, contribution,
+    breakEven: Number((x.fixed / contribution).toFixed(2)),
+  };
+}
 
 function Page({
   section,
@@ -72,10 +89,10 @@ function CurrencySwitch({ showRate = true }: { showRate?: boolean }) {
 function Market() {
   // Worldwide markets for what we make, 2025 to 2033 in US dollars.
   const categories = [
-    // Sustainable fashion, Grand View Research: 12.8B in 2025, 26.4B in 2035, 7.5% a year.
-    { name: "Wearables", base: 12.8e9, forecast: 26.4e9 / 1.075 ** 2 },
+    // Sustainable fashion, Grand View Research: 12.8B in 2025, 26.4B in 2035, 7.5% a year, so 22.845B in 2033.
+    { name: "Wearables", base: v.wearBase * 1e9, forecast: v.wearNext * 1e9 },
     // Reusable fabric bags, Verified Market Research: 9.2B to 14.8B.
-    { name: "Non-Wearables", base: 9.2e9, forecast: 14.8e9 },
+    { name: "Non-Wearables", base: v.bagBase * 1e9, forecast: v.bagNext * 1e9 },
   ];
   const growth = (base: number, forecast: number) => (((forecast / base) ** (1 / 8) - 1) * 100).toFixed(1) + "%";
   const tam = categories.reduce((sum, { base }) => sum + base, 0);
@@ -83,7 +100,8 @@ function Market() {
   const peak = Math.max(...categories.map(({ forecast }) => forecast));
   // Europe sustainable fashion (Market Data Forecast) + India sustainable fashion, 2024 grown one year
   // at its own rate (Apparel Resources) + India jute bags (IMARC).
-  const sam = 3.42e9 + 272.51e6 * (1599.12 / 272.51) ** (1 / 9) + 106.4e6;
+  // 3.42B + 272.51M * (1599.12 / 272.51) ** (1 / 9) + 106.4M = 3.8581B.
+  const sam = v.sam * 1e9;
   const usd = (v: number, svg = false) => {
     const Tag = svg ? "tspan" : "span";
     return (
@@ -531,6 +549,16 @@ function CardPhoto({ src, alt }: { src: string; alt: string }) {
   );
 }
 
+/** A product with the prices and costs being shown. Changed figures give a new total, profit and margin. */
+function priced(id: string): UnitEcon {
+  const base = unitEconomics[id]!;
+  const now = v.units[id as UnitKey], was = defaults.units[id as UnitKey];
+  if (!now || JSON.stringify(now) === JSON.stringify(was)) return base;
+  const cogs = (base.cogs ?? 0) + now.raw + now.mfg + now.pack - was.raw - was.mfg - was.pack;
+  const profit = now.price - cogs;
+  return { ...base, ...now, cogs, profit, margin: `${Math.round((profit / now.price) * 100)}%` };
+}
+
 function UnitEconModal({
   ue,
   trigger,
@@ -673,11 +701,11 @@ function UnitEconModal({
   );
 }
 
+// Card prices are in components/editModel.ts. A product without one is in pilot.
 const products = [
   {
     src: "/pine/laptop-et02.png",
     name: "Laptop & Gift Bags",
-    price: [600, 900] as const,
     unitsSold: "1,500",
     margin: "55–60%",
     ueKey: "laptop",
@@ -685,7 +713,6 @@ const products = [
   {
     src: "/pine/744.png",
     name: "Conference Totes",
-    price: [250, 300] as const,
     unitsSold: "2,000",
     margin: "60–65%",
     ueKey: "conference",
@@ -693,7 +720,6 @@ const products = [
   {
     src: "/pine/degree.png",
     name: "Degree Folders",
-    price: [150, 250] as const,
     unitsSold: "1,200",
     margin: "60–65%",
     ueKey: "folder",
@@ -701,7 +727,6 @@ const products = [
   {
     src: "/pine/869.png",
     name: "Nehru Jackets",
-    price: [2200] as const,
     unitsSold: "2",
     margin: "69%",
     ueKey: "jacket",
@@ -709,7 +734,6 @@ const products = [
   {
     src: "/pine/787.png",
     name: "Pine Planters",
-    price: null,
     unitsSold: "—",
     margin: "—",
     ueKey: "planter",
@@ -717,7 +741,6 @@ const products = [
   {
     src: "/pine/776.png",
     name: "Gift Totes",
-    price: [150] as const,
     unitsSold: "Bulk Orders",
     margin: "53% est.",
     ueKey: "gift",
@@ -731,6 +754,10 @@ function Products() {
     ["Himachali Caps", "cap"],
     ["Pahari Lace", "lace"],
   ] as const;
+  const shownProducts = products.map((item) => {
+    const [low, high] = v.cards[item.ueKey as CardKey] ?? [];
+    return { ...item, price: low === undefined ? null : low === high ? [low] : [low, high!] };
+  });
 
   return (
     <Page
@@ -750,7 +777,7 @@ function Products() {
         <section className="product-row" key={label}>
           <h3>{label}</h3>
           <div className="seed-products">
-            {products.slice(i * 3, i * 3 + 3).map((item, k) => (
+            {shownProducts.slice(i * 3, i * 3 + 3).map((item, k) => (
               <figure key={item.name}>
                 <CardPhoto src={item.src} alt={item.name} />
                 <figcaption>
@@ -762,10 +789,10 @@ function Products() {
                         : item.price.length === 2
                           ? (
                             <>
-                              {unitMoney(item.price[0])}&ndash;{unitMoney(item.price[1])}
+                              {unitMoney(item.price[0]!)}&ndash;{unitMoney(item.price[1]!)}
                             </>
                           )
-                          : unitMoney(item.price[0])}
+                          : unitMoney(item.price[0]!)}
                     </strong>
                     <dl>
                       <div>
@@ -780,7 +807,7 @@ function Products() {
                   </div>
                 </figcaption>
                 <UnitEconModal
-                  ue={unitEconomics[item.ueKey]!}
+                  ue={priced(item.ueKey)}
                   trigger="Unit Economics"
                   btnClass="ue-more-btn"
                   group="main"
@@ -801,7 +828,7 @@ function Products() {
           {extras.map(([label, ueKey], i) => (
             <UnitEconModal
               key={ueKey}
-              ue={unitEconomics[ueKey]!}
+              ue={priced(ueKey)}
               trigger={label}
               btnClass="ue-pill-btn"
               group="extra"
@@ -1102,13 +1129,7 @@ function Competition() {
   );
 }
 
-const grants = [
-  ["HIMCOSTE", 450000],
-  ["Himachal Pradesh University", 300000],
-  ["C-CAMP, Bengaluru", 700000],
-  ["CSK HPKV, Palampur", 500000],
-  ["NIT Hamirpur", 400000],
-] as const;
+const grantors = ["HIMCOSTE", "Himachal Pradesh University", "C-CAMP, Bengaluru", "CSK HPKV, Palampur", "NIT Hamirpur"];
 
 function amount(inr: number) {
   return (
@@ -1119,19 +1140,16 @@ function amount(inr: number) {
 }
 
 function Financials() {
+  const grants = grantors.map((name, i) => [name, v.won[i]!] as const);
   const total = grants.reduce((sum, [, value]) => sum + value, 0);
-  const scaling = 500000;
-  const previous = 493903.57;
-  const ytd = 1600000;
-  const target = 2200000;
-  const nextTarget = 25000000;
-  const growth = (value: number) => "+" + ((value / previous - 1) * 100).toFixed(1) + "%";
-  const orderCost = 565262;
-  const orderRev = 1535160;
-  const orderProfit = 969898;
+  const { scaling, previous, ytd, orderCost, orderRevenue: orderRev } = v;
+  const target = plan.thisYear * 100000;
+  const nextTarget = plan.target * 100000;
+  const growth = (value: number) => (value < previous ? "" : "+") + ((value / previous - 1) * 100).toFixed(1) + "%";
+  const orderProfit = orderRev - orderCost;
   const profitShare = (100 * orderProfit) / orderRev;
   // Four bars share this scale. Next year's bar is cut and labelled as not to scale.
-  const barH = (value: number) => Math.max(2, Math.round((value / target) * 206));
+  const barH = (value: number) => Math.max(2, Math.round((value / Math.max(target, ytd, previous)) * 206));
   const bars = [
     { year: "FY 2024-25", value: 0, stage: "R&D phase", tone: "past" },
     { year: "FY 2025-26", value: previous, stage: "First sales", tone: "past" },
@@ -1154,7 +1172,7 @@ function Financials() {
 
   const grantColors = ["#0b6b4b", "#3f8d72", "#79b39d", "#a9cdbf", "#d0e3da"];
   const ranked = [...grants].sort((a, b) => b[1] - a[1]);
-  const segments = ranked.map(([name, value], i) => ({
+  const segments = ranked.filter(([, value]) => value > 0).map(([name, value], i) => ({
     name: name === "Himachal Pradesh University" ? "HPU" : name,
     value,
     start: (100 * ranked.slice(0, i).reduce((sum, [, v]) => sum + v, 0)) / total,
@@ -1217,7 +1235,7 @@ function Financials() {
       <section className="fm-margin">
         <h3>Est. Product Margin</h3>
         <strong>
-          <em>&asymp;</em>65%
+          <em>&asymp;</em>{v.margin}%
         </strong>
         <div className="fm-split" aria-hidden="true">
           <i style={{ width: `${profitShare}%` }} />
@@ -1311,20 +1329,14 @@ function Ring({ parts, label }: { parts: { name: string; color: string; share: n
 }
 
 // Sales mix in the order of `buyers`: this year to date, then the plan.
-const salesMix = [
-  { period: "2026-27", mix: [30, 0, 70] },
-  { period: "2027-28", mix: [52, 20, 28] },
-  { period: "2028-29", mix: [55, 20, 25] },
-];
+const periods = ["2026-27", "2027-28", "2028-29"];
+const salesMix = () => periods.map((period, i) => ({ period, mix: v.mix[i]! }));
 const buyers = [
   ["Companies", "B2B", "#7d2468"],
   ["Consumers", "B2C", "#b76ba1"],
   ["Government", "B2G", "#ecd3e5"],
 ] as const;
 
-// Break-even plan in lakh rupees: 65% of sales is left as gross profit, and it has to cover
-// 52 of fixed cost, so sales of 80 break even.
-const plan = { thisYear: 22, breakEven: 80, target: 250, nextTarget: 500, fixed: 52, contribution: 0.65 };
 const streams = [
   { name: "Bags & Folders", unit: "", price: [150, 900], margin: [55, 65] },
   { name: "Wearables", unit: "", price: [1299, 2499], margin: [55, 60] },
@@ -1349,7 +1361,8 @@ const totalCost = (sales: number) => plan.fixed + sales * (1 - plan.contribution
 
 /** Sales against total costs. */
 function BreakEvenChart() {
-  const [w, h, left, base, sx, sy] = [540, 316, 70, 270, 1.76, 0.93];
+  // The next year fills the chart: 440 px wide and 232.5 px high.
+  const [w, h, left, base, sx, sy] = [540, 316, 70, 270, 440 / plan.target, 232.5 / plan.target];
   const x = (sales: number) => left + sales * sx;
   const y = (money: number) => base - money * sy;
   const { breakEven: even, target: end, fixed } = plan;
@@ -1372,22 +1385,22 @@ function BreakEvenChart() {
       <path d={`M${x(0)} ${base} L${x(end)} ${y(end)}`} stroke="#a51f86" strokeWidth="3" />
       <circle cx={x(even)} cy={y(even)} r="6.5" fill="#fff" stroke="#7a1263" strokeWidth="3.5" />
       <g fontSize={14} fontWeight="600">
-        <text x={x(205)} y={y(205) - 12} textAnchor="end" fill="#8f1874">
+        <text x={x(end * 0.82)} y={y(end * 0.82) - 12} textAnchor="end" fill="#8f1874">
           Sales
         </text>
-        <text x={x(30)} y={y(totalCost(30)) - 20} fill="#8a5d16">
+        <text x={x(end * 0.12)} y={y(totalCost(end * 0.12)) - 20} fill="#8a5d16">
           Costs
         </text>
                     <text x={x(even) + 14} y={y(even) + 24} fill="#3a0d31">
-              Break-Even, Month 12
+              Break-Even, Month {v.breakMonth}
             </text>
-            <text x={x(end) - 8} y={y(208)} textAnchor="end" fill="#7a1263">
+            <text x={x(end) - 8} y={y(end * 0.832)} textAnchor="end" fill="#7a1263">
               Profit
             </text>
-            <text x={x(end) - 10} y={y(18)} textAnchor="end" fontWeight="500" fill="#79546f">
+            <text x={x(end) - 10} y={y(end * 0.072)} textAnchor="end" fontWeight="500" fill="#79546f">
               Fixed Costs
             </text>
-            <text x={x(end) - 10} y={y(78)} textAnchor="end" fontWeight="500" fill="#8a5d16">
+            <text x={x(end) - 10} y={y(end * 0.312)} textAnchor="end" fontWeight="500" fill="#8a5d16">
               Variable Costs
             </text>
             <g fontSize="12.5" fontWeight="500" fill="#79546f" textAnchor="middle">
@@ -1412,7 +1425,7 @@ function BreakEvenChart() {
 function MixChart() {
   return (
     <svg viewBox="0 0 344 200" role="img" aria-label="Share of sales by buyer, 2026-27 to 2028-29">
-      {salesMix.map(({ period, mix }, c) => (
+      {salesMix().map(({ period, mix }, c) => (
         <g key={period} textAnchor="middle" fontSize="13">
           {mix.map((share, i) => {
             if (!share) return null;
@@ -1494,6 +1507,8 @@ function MarginChart() {
   );
 }
 
+const times = (value: number) => `${Number(value.toFixed(1))}x`;
+
 /** The same number in either currency: these are parts of every 100 earned. */
 function ofHundred(value: number) {
   return (
@@ -1524,9 +1539,9 @@ function HundredNote() {
       </h3>
       <h4>Comes From</h4>
       <ul className="bm-from">
-        {buyers.map(([name], i) => (
-          <li key={name} style={{ width: `${salesMix[1]!.mix[i]}%` }}>
-            <b>{ofHundred(salesMix[1]!.mix[i]!)}</b>
+        {buyers.map(([name], i) => v.mix[1]![i]! > 0 && (
+          <li key={name} style={{ width: `${v.mix[1]![i]}%` }}>
+            <b>{ofHundred(v.mix[1]![i]!)}</b>
             {name}
           </li>
         ))}
@@ -1568,7 +1583,7 @@ function RevenueBars() {
     [268, plan.target, "2027-28", ["+ Wearables", "All India, Online", "Entering Global Markets"]],
     [460, plan.nextTarget, "2028-29", ["+ Co-Products", "Cellulose and Lignin", "Expanding Globally"]],
   ] as const;
-  const height = (sales: number) => Math.round((sales / plan.nextTarget) * 220);
+  const height = (sales: number) => Math.max(6, Math.round((sales / Math.max(plan.thisYear, plan.target, plan.nextTarget)) * 220));
   // Government on top, then consumers, then companies.
   const order = [2, 1, 0] as const;
   return (
@@ -1578,7 +1593,7 @@ function RevenueBars() {
         const tall = height(sales);
         const top = base - tall;
         const left = x - width / 2;
-        const mix = salesMix[i]!.mix;
+        const mix = v.mix[i]!;
         const share = Math.max(...mix);
         const [, type, color] = buyers[mix.indexOf(share)]!;
         let done = 0;
@@ -1624,13 +1639,13 @@ function RevenueBars() {
       })}
       <g textAnchor="middle" fontSize="14.5" fill="#6f5f6b">
         <text x="165" y="206" fontSize="19" fontWeight="600" letterSpacing="-0.6" fill="#8f1874">
-          <tspan data-rupees="" data-round="" data-dollars={raise} />
+          {v.grant ? times(plan.target / plan.thisYear) : <Raised svg round />}
         </text>
         <text x="165" y="242">
-          Pre-Seed
+          {v.grant ? "Growth" : v.stage}
         </text>
         <text x="365" y="206" fontSize="19" fontWeight="600" letterSpacing="-0.6" fill="#8f1874">
-          {plan.nextTarget / plan.target}x
+          {times(plan.nextTarget / plan.target)}
         </text>
         <text x="365" y="242">
           Growth
@@ -1643,7 +1658,7 @@ function RevenueBars() {
         <path className="bm-tip" d="M394 214 L400 220 L394 226" />
       </g>
       <text x="268" y="410" fontSize="14.5" fontWeight="600" textAnchor="middle" fill="#8f1874">
-        Break-Even, Month 12
+        Break-Even, Month {v.breakMonth}
       </text>
     </svg>
   );
@@ -1658,7 +1673,7 @@ const growth = [
 const firstRun = { pieces: 6200, price: 1299 };
 
 function Business() {
-  const mix = salesMix[1]!.mix;
+  const mix = v.mix[1]!;
   const { breakEven, target, fixed, contribution } = plan;
   const rows: { label: string; value: (sales: number) => number; kind?: string }[] = [
     ...buyers.map(([name, type], i) => ({
@@ -1797,8 +1812,7 @@ function Business() {
   );
 }
 
-// The nine planned heads. The rupee plan sets each share; the round itself is fixed in dollars.
-// Each head belongs to one of the five groups shown by default.
+// The nine planned heads, in rupees. They set how each of the five default groups is divided.
 const fundGroups = [
   ["Making the Product", "#8f2440"],
   ["Marketing and Sales", "#d98f92"],
@@ -1817,27 +1831,80 @@ const fundHeads: [group: number, head: string, inr: number, covers: string, inSh
   [3, "Legal and Certifications", 1000000, "Legal and accounting retainers, carbon footprint study, licenses", "Legal, accounting, carbon study, licenses"],
   [4, "Contingency Reserve", 1500000, "R&D delays, raw material price swings, extra stock, unplanned costs", "R&D delays, price swings, extra stock"],
 ];
-const raise = 250000;
-const planned = fundHeads.reduce((total, [, , inr]) => total + inr, 0);
-// Table rows: a subtotal opens every group that has more than one head. `start` is the running total.
-const fundRows = fundGroups.flatMap(([name, color], g) => {
-  const heads = fundHeads.flatMap(([group, head, inr, covers, inShort], n) => {
-    const start = fundHeads.slice(0, n).reduce((sum, [, , before]) => sum + before, 0);
-    return group === g ? [{ head, inr, covers, inShort, start, color, subtotal: false }] : [];
+
+/** An amount of the round. Dollars and rupees follow the switch on the slide; any other currency stays as entered. */
+function Raised({ share = 1, round = false, svg = false, lakh = false }: { share?: number; round?: boolean; svg?: boolean; lakh?: boolean }) {
+  const Tag = svg ? "tspan" : "span";
+  const value = Math.round(v.amount * share * 100) / 100;
+  const inRupees = v.currency === "INR", inDollars = v.currency === "USD";
+  const text = round
+    ? new Intl.NumberFormat("en-US", { style: "currency", currency: v.currency, notation: "compact", maximumFractionDigits: 2 }).format(value)
+    : money(value, v.currency);
+  if (!inDollars && !inRupees) return <Tag>{text}</Tag>;
+  return (
+    <Tag
+      data-rupees={inDollars ? "" : value}
+      data-dollars={inDollars ? value : undefined}
+      // A round entered in rupees opens in rupees.
+      data-own={inRupees ? "INR" : undefined}
+      data-round={round ? "" : undefined}
+      data-lakh={lakh ? "" : undefined}
+    >
+      {text}
+    </Tag>
+  );
+}
+
+// The first five tones belong to the groups of the plan, the rest to allocations added in the editor.
+const fundTones = [...fundGroups.map(([, tone]) => tone), "#b5566a", "#8a6f70", "#e3b0ab", "#73404c", "#cbbab6"];
+// What the usual heads of a grant pay for.
+const grantCovers: Record<string, string> = {
+  "Fiber R&D and Samples": "Fiber extraction and softening, fabric samples",
+  "Machinery and Equipment": "Fiber extraction and softening machines",
+  "Raw Materials": "Pine needles, cotton for blending, supplies",
+  "Lab Testing": "Strength, skin safety, color and wash tests",
+  "Patents and IPR": "Patent filing, trademarks, renewals",
+  "Travel and Events": "Lab visits, exhibitions, buyer meetings",
+  "Contingency": "Price swings, repeat tests, delays",
+  "Marketing and Sales": "Online store, exhibitions, brand content",
+  "Village Collection and Training": "Collection hubs, women’s group training",
+  "Building and Electrical Work": "Unit space, power and safety work",
+  "Mentors and Support Team": "Technical mentors, project staff",
+  "Travel and Overheads": "Lab visits, office and account costs",
+  "Team Salaries": "Textile technologist and lab staff",
+};
+type FundRow = { head: string; share: number; covers: string; inShort: string; start: number; color: string; subtotal: boolean; whole?: boolean };
+/** Table rows. A group of the plan opens with a subtotal and keeps the proportions of its heads. `start` is the running total. */
+function fundRows(): FundRow[] {
+  let start = 0;
+  return (v.grant ? v.grantFunds : v.equityFunds).flatMap(({ label, pct }, i): FundRow[] => {
+    const from = start, color = fundTones[i]!;
+    start += pct;
+    const group = v.grant ? -1 : fundGroups.findIndex(([name]) => name === label);
+    const heads = fundHeads.filter(([g]) => g === group);
+    const whole = heads.reduce((sum, [, , inr]) => sum + inr, 0);
+    if (heads.length < 2) {
+      const [, head = label, , covers = "", inShort = grantCovers[label] ?? ""] = heads[0] ?? [];
+      return [{ head, share: pct, covers, inShort, start: from, color, subtotal: false, whole: !v.grant }];
+    }
+    let at = from;
+    const rows = heads.map(([, head, inr, covers, inShort]) => {
+      const share = (pct * inr) / whole;
+      at += share;
+      return { head, share, covers, inShort, start: at - share, color, subtotal: false };
+    });
+    return [{ head: label, share: pct, covers: "", inShort: "", start: from, color, subtotal: true }, ...rows];
   });
-  if (heads.length === 1) return heads;
-  const inr = heads.reduce((sum, h) => sum + h.inr, 0);
-  const subtotal = { head: name, inr, covers: "", inShort: "", start: heads[0]!.start, color, subtotal: true };
-  return [subtotal, ...heads];
-});
-const fundShare = (inr: number) => Number(((inr / planned) * 100).toFixed(1));
+}
+const oneDecimal = (n: number) => Number(n.toFixed(1));
 
 function Ask() {
-  const groups = fundGroups.map(([name, color], g) => ({
-    name,
-    color,
-    share: fundShare(fundHeads.reduce((sum, [group, , inr]) => sum + (group === g ? inr : 0), 0)),
-  }));
+  const funds = v.grant ? v.grantFunds : v.equityFunds;
+  const groups = funds.map(({ label, pct }, i) => ({ name: label, color: fundTones[i]!, share: pct }));
+  const rows = fundRows();
+  const source = v.grant ? v.grantSource : v.equitySource;
+  // More than five rows sit closer together, so the milestone below keeps its place.
+  const tight = groups.length > 5 ? { fontSize: groups.length > 7 ? 14.5 : 16.5, lineHeight: `${205 / groups.length}px` } : undefined;
   return (
     <section className="seed-page round-page">
       <div className="seed-ask">
@@ -1860,26 +1927,23 @@ function Ask() {
             <div
               className="ak-amount ak-in"
               style={{ animationDelay: ".45s" }}
-              data-rupees=""
-              data-dollars={raise}
-              data-round=""
             >
-              $250K
+              <Raised round />
             </div>
             <div className="ak-rule" />
             <div className="ak-round ak-in" style={{ animationDelay: "1.8s" }}>
-              Pre-Seed Round
+              {v.stage} Round
             </div>
           </div>
 
           <div className="ak-terms ak-in" style={{ animationDelay: "2.1s" }}>
             <div>
-              <span>Equity</span>
-              <b>3%</b>
+              <span>{v.grant ? "Funding Type" : "Equity"}</span>
+              <b>{v.grant ? kindOf(v.scheme) : `${v.equity}%`}</b>
             </div>
             <div>
               <span>Raising From</span>
-              <b>Angels / VC</b>
+              <b style={source.length > 12 ? { fontSize: source.length > 21 ? 15 : 18, lineHeight: 1.2 } : undefined}>{source}</b>
             </div>
           </div>
         </section>
@@ -1888,22 +1952,20 @@ function Ask() {
           <h3>Use of Funds</h3>
           <Ring parts={groups} label="Allocation" />
           {groups.map(({ name, color, share }) => (
-            <div key={name}>
+            <div key={name} style={tight}>
               <i style={{ background: color }} />
-              <p>{name}</p>
-              <span data-rupees="" data-dollars={(raise * share) / 100}>
-                ${((raise * share) / 100).toLocaleString("en-US")}
-              </span>
+              <p style={tight}>{name}</p>
+              <Raised share={share / 100} />
               <b>{share}%</b>
             </div>
           ))}
           <aside className="ak-goal ak-in" style={{ animationDelay: "2.5s" }}>
             <span>Milestone</span>
-            <p>Break-Even in 12 Months</p>
+            <p style={v.milestone.length > 24 ? { fontSize: v.milestone.length > 50 ? 13.5 : 15.5, lineHeight: v.milestone.length > 50 ? "17px" : "20px", textAlign: "left" } : { whiteSpace: "nowrap" }}>{v.milestone}</p>
           </aside>
         </section>
       </div>
-      <CurrencySwitch />
+      {(v.currency === "USD" || v.currency === "INR") && <CurrencySwitch />}
       <details className="ue-details" data-ue-group="funds">
         <summary className="ask-more">
           <span>View Full Breakdown</span>
@@ -1924,39 +1986,39 @@ function Ask() {
               </tr>
             </thead>
             <tbody>
-              {fundRows.map((row, n) => (
-                <tr key={row.head} className={row.subtotal ? "ask-sub" : undefined}>
+              {rows.map((row, n) => (
+                <tr key={row.head} className={row.subtotal ? "ask-sub" : row.whole ? "ask-only" : undefined}>
                   <td>{n + 1}</td>
                   <th scope="row">{row.head}</th>
                   <td title={row.covers || undefined}>{row.inShort}</td>
                   <td>
                     <i
                       style={{
-                        left: `${fundShare(row.start)}%`,
-                        width: `${fundShare(row.inr)}%`,
+                        left: `${oneDecimal(row.start)}%`,
+                        width: `${oneDecimal(row.share)}%`,
                         background: row.color,
                       }}
                     />
                   </td>
-                  <td data-rupees="" data-lakh="" data-dollars={(raise * row.inr) / planned}>
-                    ${((raise * row.inr) / planned).toLocaleString("en-US")}
+                  <td>
+                    <Raised lakh share={row.share / 100} />
                   </td>
-                  <td>{fundShare(row.inr)}%</td>
+                  <td>{oneDecimal(row.share)}%</td>
                 </tr>
               ))}
             </tbody>
             <tfoot>
               <tr>
-                <td>{fundRows.length + 1}</td>
+                <td>{rows.length + 1}</td>
                 <th scope="row">Total Raise</th>
                 <td />
                 <td>
                   <i style={{ left: 0, width: "100%", background: "#4a0f20" }} />
                 </td>
-                <td data-rupees="" data-lakh="" data-dollars={raise}>
-                  $250,000
+                <td>
+                  <Raised lakh />
                 </td>
-                <td>100%</td>
+                <td>{totalPercent(funds)}%</td>
               </tr>
             </tfoot>
           </table>
@@ -1966,9 +2028,12 @@ function Ask() {
   );
 }
 
-export function pitchSlides() {
+/** Draws the deck. Without figures it is the published one. */
+export function pitchSlides(values: Values = defaults) {
+  v = values;
+  plan = planOf(values);
   const pages: Array<[string, ReactElement | null]> = [
-    ["The Intro", <Intro />],
+    ["The Intro", <Intro lead={v.lead} tagline={v.tagline} bold={v.taglineBold} />],
     ["Problem Statement", null],
     ["Proposed Solution", <Solution />],
     ["Why This?", <WhyPine />],
@@ -1990,3 +2055,6 @@ export function pitchSlides() {
     html: element ? renderToStaticMarkup(element).replace(/<link rel="preload"[^>]*>/g, "") : null,
   }));
 }
+
+/** The Problem slide is drawn in the browser. This copy is only compared with the saved PDF. */
+export const problemMarkup = () => renderToStaticMarkup(<Problem />);

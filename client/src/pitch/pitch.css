@@ -3,6 +3,7 @@
 @import "./styles/investor-room.css";
 @import './styles/seed-deck.css';
 @import './styles/pitch-controls.css';
+@import './styles/studio.css';
 @source "./";
 @custom-variant dark (&:is(.dark *));
 @theme inline {

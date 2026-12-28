@@ -2398,13 +2398,15 @@
   display: flex;
   align-items: center;
   gap: 20px;
-  padding: 0 22px;
+  /* The breakdown button stands on the right. */
+  padding: 0 226px 0 22px;
   border-radius: 4px;
   background: white;
   border-left: 3px solid #9c2743;
   box-shadow: 0 16px 36px rgb(72 20 34 / 9%);
 }
 .ak-goal span {
+  flex: none;
   margin-left: 0;
   font:
     600 15px Inter,
@@ -3698,12 +3700,12 @@
 }
 .ask-sheet thead th:nth-child(2),
 .ask-sheet .ask-sub th:nth-child(2),
-.ask-sheet tbody tr:is(:nth-child(8), :last-child) th:nth-child(2),
+.ask-sheet .ask-only th:nth-child(2),
 .ask-sheet tfoot th:nth-child(2) {
   padding-left: 14px;
 }
 /* Team and the reserve are groups of one, so they read as group rows. */
-.ask-sheet tbody tr:is(:nth-child(8), :last-child):not(.ask-sub) :is(th, td:nth-child(n + 5)) {
+.ask-sheet .ask-only :is(th, td:nth-child(n + 5)) {
   font-weight: 700;
 }
 .ask-sheet .ask-sub i {

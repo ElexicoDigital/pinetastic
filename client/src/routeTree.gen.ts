@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CatalogRouteImport } from './routes/catalog'
 import { Route as PitchRouteImport } from './routes/pitch'
+import { Route as PitchDeckRouteImport } from './routes/pitch-deck'
 import { Route as QrRouteImport } from './routes/qr'
 
 const IndexRoute = IndexRouteImport.update({
@@ -29,6 +30,11 @@ const PitchRoute = PitchRouteImport.update({
   path: '/pitch',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PitchDeckRoute = PitchDeckRouteImport.update({
+  id: '/pitch-deck',
+  path: '/pitch-deck',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const QrRoute = QrRouteImport.update({
   id: '/qr',
   path: '/qr',
@@ -39,12 +45,14 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/catalog': typeof CatalogRoute
   '/pitch': typeof PitchRoute
+  '/pitch-deck': typeof PitchDeckRoute
   '/qr': typeof QrRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/catalog': typeof CatalogRoute
   '/pitch': typeof PitchRoute
+  '/pitch-deck': typeof PitchDeckRoute
   '/qr': typeof QrRoute
 }
 export interface FileRoutesById {
@@ -52,20 +60,22 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/catalog': typeof CatalogRoute
   '/pitch': typeof PitchRoute
+  '/pitch-deck': typeof PitchDeckRoute
   '/qr': typeof QrRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/catalog' | '/pitch' | '/qr'
+  fullPaths: '/' | '/catalog' | '/pitch' | '/pitch-deck' | '/qr'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/catalog' | '/pitch' | '/qr'
-  id: '__root__' | '/' | '/catalog' | '/pitch' | '/qr'
+  to: '/' | '/catalog' | '/pitch' | '/pitch-deck' | '/qr'
+  id: '__root__' | '/' | '/catalog' | '/pitch' | '/pitch-deck' | '/qr'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CatalogRoute: typeof CatalogRoute
   PitchRoute: typeof PitchRoute
+  PitchDeckRoute: typeof PitchDeckRoute
   QrRoute: typeof QrRoute
 }
 
@@ -92,6 +102,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PitchRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/pitch-deck': {
+      id: '/pitch-deck'
+      path: '/pitch-deck'
+      fullPath: '/pitch-deck'
+      preLoaderRoute: typeof PitchDeckRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/qr': {
       id: '/qr'
       path: '/qr'
@@ -106,6 +123,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CatalogRoute: CatalogRoute,
   PitchRoute: PitchRoute,
+  PitchDeckRoute: PitchDeckRoute,
   QrRoute: QrRoute,
 }
 export const routeTree = rootRouteImport

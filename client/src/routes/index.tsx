@@ -355,7 +355,7 @@ function Index() {
           <p className="lead" style={{ marginTop: 22 }}>Building a circular future for Himalayan forests and the communities around them.</p>
         </div>
         <div className="founders">
-          <figure className="founder figure wipe"><div className="frame ratio-11"><img src={kritikaAsset} alt="Kritika Sharma" width={500} height={500} loading="eager" decoding="async" /></div><h3>Kritika Sharma</h3><p>Founder</p></figure>
+          <figure className="founder figure wipe"><div className="frame ratio-11"><img src={kritikaAsset} alt="Dr. Kritika Sharma" width={500} height={500} loading="eager" decoding="async" /></div><h3>Dr. Kritika Sharma</h3><p>Founder</p></figure>
           <figure className="founder figure wipe" style={delay(1)}><div className="frame ratio-11"><img src={krishnaAsset} alt="Krishna Sharma" width={500} height={500} loading="eager" decoding="async" /></div><h3>Krishna Sharma</h3><p>Co-founder</p></figure>
         </div>
       </div></section>

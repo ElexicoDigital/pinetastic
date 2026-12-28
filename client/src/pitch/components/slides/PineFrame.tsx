@@ -1,7 +1,7 @@
 import pitchMark from '@/assets/Generated/pinetastic-mark.png';
 import forest from '@/pitch/assets/Background/pine-forest.jpg';
 
-export function PineFrame({ closing = false }: { closing?: boolean }) {
+export function PineFrame({ closing = false, words }: { closing?: boolean; words?: { lead: string; tagline: string; bold: string } }) {
   return (
     <section className="pine-frame" aria-label={closing ? 'Pinetastic closing slide' : 'Pinetastic natural fibers'}>
       <style>{styles}</style>
@@ -9,12 +9,22 @@ export function PineFrame({ closing = false }: { closing?: boolean }) {
       <div className="pf-paper" />
       <div className={closing ? "pf-center pf-close" : "pf-center pf-cover"}>
         <img className="pf-mark" src={pitchMark} alt="" />
-        <div className="pf-kicker">{closing ? 'PINETASTIC' : 'WASTE TO WEALTH'}</div>
-        <h1>{closing ? 'Thank you' : 'PINETASTIC'}</h1>
+        <div className="pf-kicker">{closing ? 'PINETASTIC' : words?.lead}</div>
+        {closing ? <h1>Thank you</h1> : (
+          <h1>
+            {/* Drawn as SVG: a gradient clipped to text leaves a thin box around it in the PDF. */}
+            <svg width="760" height="110" role="img" aria-label="PINETASTIC">
+              <linearGradient id="pf-bronze" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="110">
+                <stop offset=".12" stopColor="#6f431f" /><stop offset=".5" stopColor="#3b2213" /><stop offset=".88" stopColor="#7d5128" />
+              </linearGradient>
+              <text x="384.9" y="84.6" textAnchor="middle" fill="url(#pf-bronze)">PINETASTIC</text>
+            </svg>
+          </h1>
+        )}
         {closing ? (
           <a href="https://www.pinetastic.in/" target="_blank" rel="noopener noreferrer">www.pinetastic.in</a>
         ) : (
-          <p>Forest Biomass Into <strong>Natural Fibers</strong></p>
+          <p>{words?.tagline} <strong>{words?.bold}</strong></p>
         )}
       </div>
       <footer className={closing ? 'pf-closing-footer' : undefined}>
@@ -57,9 +67,12 @@ const styles = `
 .pine-frame p,.pine-frame a {
   margin:0; font:400 26px/1.55 Inter,Arial,sans-serif; color:#60442f;
 }
-.pine-frame .pf-cover h1 { margin:16px 0 20px }
-.pine-frame p { font:400 27px/1.4 'Source Serif 4',Georgia,serif; color:#432917 }
-.pine-frame p strong { color:#805026; font-weight:600 }
+.pine-frame .pf-cover h1 {
+  margin:18px 0 22px; font:500 98px/1.12 Cinzel,'Source Serif 4',Georgia,serif; letter-spacing:.1em; padding:0;
+}
+.pine-frame h1 svg { display:block; max-width:none; overflow:visible }
+.pine-frame p { font:500 35px/1.3 'Cormorant Garamond','Source Serif 4',Georgia,serif; letter-spacing:.02em; color:#432917 }
+.pine-frame p strong { color:#8a5a2b; font-weight:600 }
 .pine-frame a { border-bottom:1px solid #ba8b50; text-decoration:none }
 .pine-frame a:hover { color:#8c541f }
 .pine-frame footer {
