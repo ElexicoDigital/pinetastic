@@ -6,6 +6,7 @@ import type { DeckPage } from './pages';
 import './DeckExport.css';
 
 type Props = {
+  title: string;
   pages: DeckPage[];
   edited: string[];
   prepare: (setup: { details: string[]; buttons: boolean } | null) => void;
@@ -38,7 +39,7 @@ function ProgressView({ done, total, message, file, resolution }: ExportProgress
   );
 }
 
-export function DeckExport({ pages, edited, prepare, source, close }: Props) {
+export function DeckExport({ title, pages, edited, prepare, source, close }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const job = useRef<AbortController | null>(null);
   const all = pages.map(p => p.key);
@@ -72,7 +73,7 @@ export function DeckExport({ pages, edited, prepare, source, close }: Props) {
   };
   const tick = (keys: string[], on: boolean) => setSelected(on ? [...new Set([...selected, ...keys])] : selected.filter(k => !keys.includes(k)));
   const [format, setFormat] = useState<ExportFormat>('pdf');
-  const [filename, setFilename] = useState('Pinetastic Pitch Deck');
+  const [filename, setFilename] = useState(title);
   const [status, setStatus] = useState<ExportProgress | null>(null);
   const [error, setError] = useState('');
   const [limited, setLimited] = useState(false);

@@ -255,7 +255,7 @@ export async function exportSlides({ source, keys, all, edited, buttons, links, 
     context = await createContext(pages[0]!.page, {
       scale: 3, width: 1280, height: 720, backgroundColor: '#fff',
       filter: node => node.nodeName !== 'STYLE',
-      font: { preferredFormat: 'woff2' },
+      // No preferred font format: with one, the library drops every second font, so Inter turned into Arial.
       timeout: 12000,
     });
     const originals = pdf && master ? await pdf.copyPages(master,master.getPageIndices()) : []

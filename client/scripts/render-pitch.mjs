@@ -81,7 +81,7 @@ async function save(file, pages) {
   const { data } = await send('Page.printToPDF', { preferCSSPageSize: true, printBackground: true });
   await send('Emulation.setEmulatedMedia', { media: 'screen' });
   const bytes = Buffer.from(data, 'base64'), made = (await PDFDocument.load(bytes)).getPageCount();
-  if (made !== pages || bytes.length > 25e6) throw new Error(`Expected ${pages} pages below 25 MB, got ${made} pages and ${bytes.length} bytes`);
+  if (made !== pages || bytes.length > 30e6) throw new Error(`Expected ${pages} pages below 30 MB, got ${made} pages and ${bytes.length} bytes`);
   writeFileSync(file, bytes);
   console.log('Saved', file, made, 'pages,', (bytes.length / 1e6).toFixed(1), 'MB');
 }
@@ -108,7 +108,7 @@ try {
   mkdirSync('private', { recursive: true });
   // The first file holds the slides, the second one the slides with their buttons and then every detail page.
   await save('private/Pinetastic.pdf', slides);
-  const counts = { 3: 5, 6: 10, 12: 1, 14: 1 };
+  const counts = { 3: 5, 5: 1, 6: 10, 8: 10, 12: 4, 14: 1 };
   const details = Object.entries(counts).flatMap(([num, n]) => Array.from({ length: n }, (_, i) => `${num}.${i + 1}`));
   await evaluate(`window.dispatchEvent(new CustomEvent('pitch:prepare', { detail: ${JSON.stringify({ details, buttons: true })} }))`);
   await until(`document.querySelectorAll('.pd-print-page').length === ${slides + details.length}`, 'the detail pages');

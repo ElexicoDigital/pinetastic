@@ -119,4 +119,4 @@
 .nf-pages[data-only] { overflow: hidden; }
 .nf-pages[data-only] img { display: none; width: auto; height: 580px; margin: 0 auto; }
 .nf-pages[data-only="1"] img:nth-child(1), .nf-pages[data-only="2"] img:nth-child(2), .nf-pages[data-only="3"] img:nth-child(3),
-.nf-pages[data-only="4"] img:nth-child(4), .nf-pages[data-only="5"] img:nth-child(5) { display: block; }
+.nf-pages[data-only="4"] img:nth-child(4), .nf-pages[data-only="5"] img:nth-child(5), .nf-pages[data-only="6"] img:nth-child(6), .nf-pages[data-only="7"] img:nth-child(7), .nf-pages[data-only="8"] img:nth-child(8), .nf-pages[data-only="9"] img:nth-child(9), .nf-pages[data-only="10"] img:nth-child(10) { display: block; }

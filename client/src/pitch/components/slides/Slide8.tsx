@@ -6,19 +6,22 @@ import sapna from '@/pitch/assets/Team/Sapna.png';
 const founders = [
   {
     name: 'Dr. Kritika Sharma',
-    role: 'Founder',
+    role: 'Founder & CEO',
+    work: 'Materials Research',
     portrait: kritika,
     focus: 'Leads research on natural fibers and develops new materials from fallen needles.',
   },
   {
     name: 'Krishna Sharma',
-    role: 'Co-Founder',
+    role: 'Co-Founder & Director',
+    work: 'Production',
     portrait: krishna,
     focus: 'Coordinates pine needle collection and production with local artisans.',
   },
   {
     name: 'Sapna',
     role: 'Associate Founder',
+    work: 'Business Operations',
     portrait: sapna,
     focus: 'Builds partnerships with buyers and manages orders for bags and conference kits.',
   },
@@ -49,7 +52,7 @@ export default function Team() {
             <div className="tm-info">
               <p className="tm-role">{f.role}</p>
               <h2 className="tm-name">{f.name}</h2>
-              <p className="tm-cred">{['Materials research', 'Production', 'Client partnerships'][i]}</p>
+              <p className="tm-cred">{f.work}</p>
               <div className="tm-mini" />
               <p className="tm-bio">{f.focus}</p>
             </div>
@@ -90,7 +93,7 @@ const css = `
 .tm-frame { position: absolute; inset: 14px; border: 1px solid rgba(214,229,255,.34); opacity: 0; animation: tm-fade 1.4s ease-out calc(var(--d) + 1s) forwards; }
 
 .tm-info { position: absolute; left: 28px; right: 28px; bottom: 25px; color: #fff; opacity: 0; transform: translateY(16px); animation: tm-rise 1.2s var(--ease) calc(var(--d) + .8s) forwards; }
-.tm-role { font-size: 15px; line-height: 22px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--accent-lt); }
+.tm-role { font-size: 15px; line-height: 22px; font-weight: 600; letter-spacing: .12em; white-space: nowrap; text-transform: uppercase; color: var(--accent-lt); }
 .tm-name { margin-top: 3px !important; font-size: 28px; line-height: 36px; font-weight: 500; white-space: nowrap; }
 .tm-mini { width: 48px; height: 1px; margin: 7px 0 !important; background: var(--accent-lt); transform-origin: left; transform: scaleX(0); animation: tm-draw 1.2s var(--ease) calc(var(--d) + 1.3s) forwards; }
 .tm-bio { font-size: 15px; line-height: 20px; min-height: 80px; color: #f1f5fd; }

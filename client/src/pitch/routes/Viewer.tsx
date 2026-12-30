@@ -170,7 +170,8 @@ export function PitchDeck({ slides: originals, published }: { slides: DeckSlide[
   const { slides: drawn, pending, failed, retry } = useDrawn(originals, values);
   const { currency, setCurrency, convert } = useCurrency();
   const slides = useMemo(() => convert(drawn), [convert, drawn]);
-  const pages = useMemo(() => deckPages(originals), [originals]);
+  const pages = useMemo(() => deckPages(slides), [slides]);
+  const preset = values.preset !== 'none';
   function selectCurrency(e: React.MouseEvent) {
     const target = e.target as Element;
     const article = e.currentTarget;
@@ -220,7 +221,9 @@ export function PitchDeck({ slides: originals, published }: { slides: DeckSlide[
     window.location.replace('/');
   };
   const total = slides.length;
-  const [i, setI] = useState(0);
+  const [chosen, setI] = useState(0);
+  // A preset may have fewer slides.
+  const i = Math.min(chosen, total - 1);
   // Preserve position on a browser refresh without changing new visits or shared links.
   useLayoutEffect(() => {
     const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
@@ -257,12 +260,12 @@ export function PitchDeck({ slides: originals, published }: { slides: DeckSlide[
     return () => window.removeEventListener('pitch:prepare', listen);
   }, [prepare]);
   // Pages that no longer look like the saved PDFs are exported as they are on the screen.
-  const changed = useMemo(() => exportOpen ? originals.flatMap((slide, n) => {
+  const changed = useMemo(() => !exportOpen ? [] : preset ? pages.map(p => p.key) : originals.flatMap((slide, n) => {
     const same = slide.saved && !texts[slide.num] && !texts['all'] && (slide.html === null
       || (currencyOf(slides[n]!.html!, currency) === 'USD' && contentOf(inCurrency(slide.html, 'USD', fallbackRate)) === contentOf(slides[n]!.html!))
       || (!slide.html.includes('data-rupees') && slide.html === slides[n]!.html));
     return same ? [] : pages.filter(p => p.num === slide.num).map(p => p.key);
-  }) : [], [exportOpen, originals, slides, texts, currency, pages]);
+  }), [exportOpen, preset, originals, slides, texts, currency, pages]);
 
   const [grid, setGrid] = useState(false);
   const [full, setFull] = useState(false);
@@ -351,7 +354,7 @@ export function PitchDeck({ slides: originals, published }: { slides: DeckSlide[
             <span className="pd-sep" />
             <span className="pd-title">{slide.label}</span>
           </div>
-          <div className="pd-notch"><strong>Pinetastic Pitch Deck</strong><span>Elevator Pitch</span><span className="pd-round">{values.stage} Round</span></div>
+          <div className="pd-notch"><strong>Pinetastic Pitch Deck</strong><span>Elevator Pitch</span><span className="pd-round">{preset ? 'RAFTAAR Seed' : `${values.stage} Round`}</span></div>
           <div className="pd-topbar-right">
             <div className="pd-zoom">
               <button className="pd-icon" aria-label="Zoom out" disabled={zoom <= 50} onClick={() => setZoom(z => z - 10)}><ZoomOut size={13} /></button>
@@ -427,11 +430,11 @@ export function PitchDeck({ slides: originals, published }: { slides: DeckSlide[
 
       {leaving && <Confirm title="Exit" bold="Presentation?" text={'You will need to sign in again to come back.' + (session ? ' Your local edits will be cleared.' : '')}
         no="Stay" yes="Exit" onNo={() => setLeaving(false)} onYes={() => { setLeaving(false); void exit(); }} />}
-      {editing && <DeckEditor allowed={editorAccess} authorize={() => setEditorAccess(true)} key={'editor-' + (session?.id ?? 'default')} slides={originals} convert={convert} initial={i} session={session} save={save} reset={reset} go={go} close={() => setEditing(false)} />}
-      {exportOpen && <DeckExport pages={pages} edited={changed} prepare={prepare} source={exportSource} close={() => setExportOpen(false)} />}
+      {editing && <DeckEditor allowed={editorAccess} authorize={() => setEditorAccess(true)} key={'editor-' + (session?.id ?? 'default')} slides={originals} convert={convert} initial={slide.num} session={session} save={save} reset={reset} go={go} close={() => setEditing(false)} />}
+      {exportOpen && <DeckExport title={preset ? 'Pinetastic RAFTAAR Seed Deck' : 'Pinetastic Pitch Deck'} pages={pages} edited={changed} prepare={prepare} source={exportSource} close={() => setExportOpen(false)} />}
       <div key={'print-' + (session?.id ?? 'default')} ref={exportSource} className="pd-print-all" aria-hidden="true">
         {(copies || exportOpen) && slides.map(s => <div className={`pd-print-page${setup.buttons ? ' pd-buttons' : ''}`} data-page={s.num} key={s.num}><Slide slide={s} texts={texts} /></div>)}
-        {pages.filter(p => setup.details.includes(p.key)).map(p => <div className="pd-print-page pd-detail" data-page={p.key} key={p.key}><Slide slide={slides[p.num - 1]!} texts={texts} view={p.view} /></div>)}
+        {pages.filter(p => setup.details.includes(p.key)).map(p => <div className="pd-print-page pd-detail" data-page={p.key} key={p.key}><Slide slide={slides.find(s => s.num === p.num)!} texts={texts} view={p.view} /></div>)}
       </div>
       {opened !== 'shown' && <DeckLoading ready={opened === 'ready'} failed={failed && opened === 'loading'} retry={retry} done={shown} />}
     </div>

@@ -44,6 +44,8 @@ const meet = (a: DOMRect, b: DOMRect, slack: number) =>
   Math.min(a.right, b.right) - Math.max(a.left, b.left) > slack && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > slack;
 
 function write(run: Run, text: string) {
+  // A detail that was asked for in red is no longer missing.
+  run.parent.closest('.rf-add')?.toggleAttribute('data-filled', true);
   run.nodes.forEach((n, i) => {
     const known = originals.get(n), was = known && known.now === n.nodeValue ? known.was : n.nodeValue ?? '';
     const now = i ? '' : text;
@@ -52,6 +54,7 @@ function write(run: Run, text: string) {
   });
 }
 function putBack(run: Run) {
+  run.parent.closest('.rf-add')?.removeAttribute('data-filled');
   for (const n of run.nodes) {
     const known = originals.get(n);
     if (!known) continue;

@@ -3,6 +3,7 @@ import { ArrowUpRight, ChevronLeft, ChevronRight, Plus, Redo2, RotateCcw, Trash2
 import { amounts, totalPercent, MAX_PARTS, type Fund } from './allocations'
 import { currencies, defaults, granted, money, problem, toRupees, type CardKey, type UnitKey, type Values, type useEdits } from './editModel'
 import { CUSTOM, FOCUS, GROUPS, grantPlan, milestoneFor, SCHEMES, schemeOf, type Focus } from './grants'
+import { evenGoal } from './plan'
 import { detailPages } from './pages'
 import { Slide } from './Slide'
 import { useDrawn, type DeckSlide } from './useDrawn'
@@ -19,7 +20,7 @@ type NumberKey={[K in keyof Values]:Values[K] extends number?K:never}[keyof Valu
 type MoneyKey='previous'|'ytd'|'orderRevenue'|'orderCost'|'scaling'
 type TextKey='lead'|'tagline'|'taglineBold'|'milestone'|'grantSource'|'equitySource'
 const GRANTORS=['HIMCOSTE','Himachal Pradesh University','C-CAMP, Bengaluru','CSK HPKV, Palampur','NIT Hamirpur']
-const YEARS=['2026-27','2027-28','2028-29']
+const YEARS=['2026-27','2027-28','2028-29','2029-30']
 // The products behind the Unit Economics buttons, in their order on the slide. The planters are in pilot and have no figures.
 const PRODUCTS:(UnitKey|null)[]=['laptop','conference','folder','jacket',null,'gift','shawl','stole','cap','lace']
 const CARDS:[CardKey,string][]=[['laptop','Laptop & Gift Bags'],['conference','Conference Totes'],['folder','Degree Folders'],['jacket','Nehru Jackets'],['gift','Gift Totes']]
@@ -53,16 +54,16 @@ const Thumbs=memo(function Thumbs({slides,texts,current,open}:Pick<Props,'slides
    // The editor window opens after its content is ready.
    const frame=requestAnimationFrame(()=>list.current?.querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest',inline:'nearest'}))
    return()=>cancelAnimationFrame(frame)
- },[current])
- return <nav ref={list} className="ps-nav" aria-label="Slides">{slides.map(slide=>{const {label,num}=slide;return <button key={num} type="button" aria-current={current===num} onClick={()=>open(num)}>
-  <small>{num}</small><span className="ps-thumb pd-print-page" inert><span style={{transform:`scale(${THUMB/1280})`}}><Slide slide={slide} texts={texts}/></span></span><em>{label}</em></button>})}</nav>
+ },[current,slides.length])
+ return <nav ref={list} className="ps-nav" aria-label="Slides">{slides.map((slide,i)=>{const {label,num}=slide;return <button key={num} type="button" aria-current={current===num} onClick={()=>open(num)}>
+  <small>{i+1}</small><span className="ps-thumb pd-print-page" inert><span style={{transform:`scale(${THUMB/1280})`}}><Slide slide={slide} texts={texts}/></span></span><em>{label}</em></button>})}</nav>
 })
 
 /** The editor: the real slide on the left, its numbers and words on the right. */
 export function SlideStudio({slides:originals,initial,session,go,close,save,reset,convert}:Props){
  const ref=useRef<HTMLDialogElement>(null),stage=useRef<HTMLDivElement>(null),list=useRef<HTMLDivElement>(null)
- const [n,select]=useState(initial+1)
- const [part,setPart]=useState<string>(String(initial+1))
+ const [n,select]=useState(initial)
+ const [part,setPart]=useState<string>(String(initial))
  const [tab,setTab]=useState<'all'|'specific'>('all')
  const [err,error]=useState('')
  const [start]=useState<Values>(session?.values??defaults)
@@ -72,7 +73,10 @@ export function SlideStudio({slides:originals,initial,session,go,close,save,rese
  const set=(next:Values)=>{
    const now=Date.now()
    if(now-lastEdit.current>700||!past.current.length)past.current.push(v)
-   lastEdit.current=now;future.current=[];put(next)
+   lastEdit.current=now;future.current=[]
+   // The goal names the break-even month, so it moves with the plan unless it was rewritten.
+   const goal=evenGoal(next)
+   put(goal&&next.milestone===evenGoal(v)?{...next,milestone:goal}:next)
  }
  const travel=(from:Values[],to:Values[])=>{
    const next=from.pop()
@@ -95,6 +99,7 @@ export function SlideStudio({slides:originals,initial,session,go,close,save,rese
  // Each kind of funding keeps its own round while the other is open.
  const roundOf=({amount,currency,stage,milestone}:Values)=>({amount,currency,stage,milestone})
  const otherRound=useRef<ReturnType<typeof roundOf>|null>(null)
+ const preset=v.preset!=='none'
  const dirty=JSON.stringify(v)!==JSON.stringify(start)
  const wrong=problem(v)
  // The slide shows the last values that can be drawn.
@@ -107,7 +112,7 @@ export function SlideStudio({slides:originals,initial,session,go,close,save,rese
  const {slides:drawn,pending,failed,retry}=useDrawn(originals,shown,180)
  const slides=useMemo(()=>convert(drawn),[convert,drawn])
  const pictured=useDeferredValue(slides),words=useDeferredValue(shown.texts)
- const slide=slides[n-1]!
+ const index=Math.max(0,slides.findIndex(s=>s.num===n)),slide=slides[index]!
  const openRef=useRef<(num:number)=>void>(()=>{})
  openRef.current=num=>open(num)
  const [openSlide]=useState(()=>(num:number)=>openRef.current(num))
@@ -135,7 +140,7 @@ export function SlideStudio({slides:originals,initial,session,go,close,save,rese
    const watch=new MutationObserver(later)
    watch.observe(slide,{subtree:true,childList:true,characterData:true})
    return()=>{clearTimeout(timer);watch.disconnect()}
- },[part,scale>0])
+ },[part,scale>0,slide.num])
  useEffect(()=>{
    if(picked===null)return
    const input=[...list.current?.querySelectorAll<HTMLElement>('[data-was]')??[]].find(x=>x.dataset['was']===picked)
@@ -179,7 +184,7 @@ export function SlideStudio({slides:originals,initial,session,go,close,save,rese
    const watch=new MutationObserver(later)
    watch.observe(slide,{subtree:true,childList:true,characterData:true})
    return()=>{clearTimeout(timer);clearTimeout(settle);watch.disconnect()}
- },[editing,v,part,scale])
+ },[editing,v,part,scale,slide.num])
  function follow(target:Element){
    clearTimeout(leaving.current)
    const holder=target.closest('[data-was],[data-find],.pe-alloc-row,.pe-band,label')
@@ -221,27 +226,28 @@ export function SlideStudio({slides:originals,initial,session,go,close,save,rese
  const number=(key:NumberKey,label:string,max:number,min=0,step=1,find?:string[])=>input(label,v[key],x=>change(key,x),max,min,step,find&&JSON.stringify(find))
  /** Rupee figures. The slide may show them in dollars. */
  const rupees=(key:MoneyKey,label:string)=>number(key,label+' (₹)',1e10,0,1)
- const year=(key:'thisYear'|'target'|'nextTarget',i:number)=>number(key,`Sales ${YEARS[i]} (₹ Lakh)`,100000,0.01,0.01,['$'+sales(v[key]||0)/1000+'K'])
+ const year=(key:'thisYear'|'target'|'nextTarget'|'lastTarget',i:number)=>number(key,`Sales ${YEARS[i]} (₹ Lakh)`,100000,0.01,0.01,['$'+sales(v[key]||0)/1000+'K'])
  const field=(key:TextKey,label:string,max:number)=><label>{label}<input required maxLength={max} value={v[key]} onChange={e=>change(key,e.target.value)}/></label>
  const round=<Select label="Round" value={v.stage} options={['Pre-Seed','Seed'].map(x=>({value:x,label:x}))} find={JSON.stringify([v.stage+' Round',v.stage])} onChange={x=>changeRound({stage:x as Values['stage']})}/>
- /** The milestone names the break-even month, so both move together unless it was rewritten. */
- const breakMonth=input('Break-Even Month',v.breakMonth,x=>{
-   const own=(m:number)=>`Break-Even in ${m} Months`
-   set({...v,breakMonth:x,milestone:v.milestone===own(v.breakMonth)&&Number.isInteger(x)?own(x):v.milestone});error('');ask(false)
- },60,1,1,JSON.stringify([`Break-Even, Month ${v.breakMonth}`]))
  const mix=(i:number)=><fieldset key={i}><legend>Buyers {YEARS[i]}</legend><div className="pe-pair">{['B2B','B2C','B2G'].map((label,j)=>input(label+' (%)',v.mix[i]![j]!,x=>change('mix',v.mix.map((row,k)=>k===i?row.map((y,m)=>m===j?x:y):row)),100))}</div></fieldset>
  const unitFields=(key:UnitKey)=>{
    const one=(part:keyof Values['units'][UnitKey],label:string)=>input(label,v.units[key][part],x=>change('units',{...v.units,[key]:{...v.units[key],[part]:x}}),1e6,0,0.01)
    return <><div className="pe-pair">{one('price','Selling Price (₹)')}{one('raw','Raw Material (₹)')}{one('mfg','Manufacturing (₹)')}{one('pack','Pack and Ship (₹)')}</div><p>Total cost, profit, margin and the bars follow these figures.</p></>
  }
 
+ /** Turns the whole deck into the template of a grant. The figures stay. */
+ function showPreset(){if(!preset){set({...v,preset:'raftaar'});open(101)}}
  function switchFunding(grant:boolean){
-   if(grant===v.grant)return
-   const saved=otherRound.current
-   otherRound.current=roundOf(v)
-   if(saved)set({...v,...saved,grant})
-   else if(grant)set(withScheme({...v,grant},v.scheme))
-   else set({...v,...roundOf(defaults),grant})
+   if(!preset&&grant===v.grant)return
+   const base:Values={...v,preset:'none'},saved=otherRound.current
+   if(grant===v.grant)set(base)
+   else{
+     otherRound.current=roundOf(v)
+     if(saved)set({...base,...saved,grant})
+     else if(grant)set(withScheme({...base,grant},v.scheme))
+     else set({...base,...roundOf(defaults),grant})
+   }
+   if(preset)open(14)
    error('');ask(false)
  }
  // What the amount and the scheme lead to. Private equity keeps its own split.
@@ -305,8 +311,10 @@ export function SlideStudio({slides:originals,initial,session,go,close,save,rese
     </button>
     {total!==100&&<p role="status">{Number(Math.abs(100-total).toFixed(2))}% {total<100?'remaining':'over budget'}</p>}
   </fieldset></>
+ const won=GRANTORS.map((label,i)=>input(label+' (₹)',v.won[i]!,x=>change('won',v.won.map((y,j)=>i===j?x:y)),1e10))
  // The figures of each page. A page that is missing here has words only.
- const plan=<div className="pe-pair">{year('thisYear',0)}{year('target',1)}{year('nextTarget',2)}{number('fixed','Fixed Cost a Year (₹ Lakh)',100000,0.01,0.01)}{number('margin','Left From Sales (%)',100,1,0.1,[v.margin+'%'])}{breakMonth}</div>
+ const plan=<div className="pe-pair">{year('thisYear',0)}{year('target',1)}{year('nextTarget',2)}{year('lastTarget',3)}{(['fixed','fixedNext','fixedLast'] as const).map((key,i)=>number(key,`Fixed Cost ${YEARS[i+1]} (₹ Lakh)`,100000,0.01,0.01))}{number('margin','Left From Sales (%)',100,1,0.1,[v.margin+'%'])}</div>
+ const kinds=<div className="pe-switch">{['Private Equity','Grants','Preset'].map((label,i)=><button type="button" key={label} aria-pressed={i===2?preset:!preset&&v.grant===!!i} onClick={()=>i===2?showPreset():switchFunding(!!i)}>{label}</button>)}</div>
  const numbers:Record<string,ReactNode>={
   1:<>{field('lead','Opening Words',26)}{field('tagline','Tagline',34)}{field('taglineBold','Tagline in Bold',30)}</>,
   5:<><h4>Wearables, Worldwide</h4><div className="pe-pair">{number('wearBase','2025 (USD Billion)',9999,0.001,0.001)}{number('wearNext','2033 (USD Billion)',9999,0.001,0.001)}</div>
@@ -316,10 +324,11 @@ export function SlideStudio({slides:originals,initial,session,go,close,save,rese
   ...Object.fromEntries(PRODUCTS.flatMap((key,i)=>key?[['6.'+(i+1),unitFields(key)]]:[])),
   11:<><h4>Sales</h4><div className="pe-pair">{rupees('previous','Sales Last Year')}{rupees('ytd','Sales This Year So Far')}{year('thisYear',0)}{year('target',1)}</div>
   <h4>Our Orders</h4><div className="pe-pair">{rupees('orderRevenue','Order Revenue')}{rupees('orderCost','Order Cost')}{number('margin','Left From Sales (%)',100,1,0.1,[v.margin+'%'])}</div>
-  <h4>Grants Won</h4><div className="pe-pair">{GRANTORS.map((label,i)=>input(label+' (₹)',v.won[i]!,x=>change('won',v.won.map((y,j)=>i===j?x:y)),1e10))}{rupees('scaling','Scaling Grant')}</div><p>Growth, profit and every total follow these figures.</p></>,
-  12:<>{plan}<p>The same plan is on Revenue &amp; Growth and in the Detailed Model.</p>{YEARS.map((_,i)=>mix(i))}<h4>The Round</h4>{raise}{round}</>,
-  12.1:<>{plan}{mix(1)}<p>The break-even chart and the sheet follow these figures.</p></>,
-  14:<><div className="pe-switch">{['Private Equity','Grants'].map((label,i)=><button type="button" key={label} aria-pressed={v.grant===!!i} onClick={()=>switchFunding(!!i)}>{label}</button>)}</div>
+  <h4>Grants Won</h4><div className="pe-pair">{won}{rupees('scaling','Scaling Grant')}</div><p>Growth, profit and every total follow these figures.</p></>,
+  12:<>{plan}<p>The break-even month, taxes and the pages behind the buttons follow this plan.</p>{v.mix.map((_,i)=>mix(i))}{!preset&&<><h4>The Round</h4>{raise}{round}</>}</>,
+  5.1:<>{plan}</>,
+  12.1:<>{plan}{mix(1)}{mix(2)}</>,12.2:<>{plan}{mix(1)}</>,12.3:<>{plan}{!preset&&raise}</>,12.4:<>{plan}{v.mix.map((_,i)=>mix(i))}</>,
+  14:<>{kinds}
   {v.grant&&grantPicker}
   {raise}<div className="pe-pair">{round}{!v.grant&&number('equity','Equity (%)',100,0,0.01,[v.equity+'%'])}</div>
   <h4>Source and Goal</h4>
@@ -328,6 +337,10 @@ export function SlideStudio({slides:originals,initial,session,go,close,save,rese
   {funds}</>,
   14.1:<>{raise}{funds}</>,
  }
+ const sofar=<div className="pe-pair">{rupees('previous','Sales Last Year')}{rupees('ytd','Sales This Year So Far')}</div>
+ const own:Record<number,ReactNode>={106:<>{sofar}{year('thisYear',0)}</>,107:v.mix.map((_,i)=>mix(i)),108:<>{plan}{sofar}</>,110:<div className="pe-pair">{won}</div>}
+ const panel=preset?<>{kinds}<Select label="Choose a Preset" value={v.preset} options={[{value:'raftaar',label:'RAFTAAR Seed',sub:'RKVY Agri Startups',end:'₹25 Lakh'}]} onChange={()=>{/* One preset so far. */}}/>
+  <p>This deck follows the RAFTAAR template, with customers, field work and news added. Red words are details to fill in: click one on the slide and type. Private Equity or Grants brings the pitch deck back.</p>{own[n]}</>:numbers[part]
  return <dialog ref={ref} className="ps" onKeyDown={e=>{
    if(!(e.ctrlKey||e.metaKey)||e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement)return
    const back=e.key.toLowerCase()==='z'&&!e.shiftKey,again=e.key.toLowerCase()==='y'||(e.key.toLowerCase()==='z'&&e.shiftKey)
@@ -351,7 +364,7 @@ export function SlideStudio({slides:originals,initial,session,go,close,save,rese
    if(e.currentTarget.querySelector(':invalid')&&wrong===undefined&&!e.currentTarget.reportValidity())return
    const message=save(v,minutes)
    if(message){error(message);return}
-   ref.current?.close();go(n-1);close()
+   ref.current?.close();go(index);close()
  }}>
   <header className="ps-bar">
    <div className="ps-name"><h2>Slide Editor</h2><span data-dirty={dirty}>{dirty?'Unsaved Changes':!session?'Original Slides':session.expires?'Saved Until '+new Date(session.expires).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'Saved Until Refresh'}</span></div>
@@ -371,17 +384,17 @@ export function SlideStudio({slides:originals,initial,session,go,close,save,rese
   <div className="ps-pages">{pages.length>0&&[{key:String(n),label:'Main Slide'},...pages].map(p=><button type="button" key={p.key} aria-pressed={part===p.key} onClick={()=>open(n,p.key)}><small>{p.key}</small>{p.label}</button>)}</div>
   <div className="ps-status">
    <p role="status">{failed?<>The slide could not be updated. <button type="button" className="ps-retry" onClick={retry}>Try Again</button></>:pending?'Updating the slide':'Click any text on the slide to edit it'}</p>
-   <button type="button" aria-label="Previous slide" disabled={n===1} onClick={()=>open(n-1)}><ChevronLeft size={16}/></button>
-   <span>Slide {n} of {slides.length}</span>
-   <button type="button" aria-label="Next slide" disabled={n===slides.length} onClick={()=>open(n+1)}><ChevronRight size={16}/></button>
+   <button type="button" aria-label="Previous slide" disabled={index===0} onClick={()=>open(slides[index-1]!.num)}><ChevronLeft size={16}/></button>
+   <span>Slide {index+1} of {slides.length}</span>
+   <button type="button" aria-label="Next slide" disabled={index===slides.length-1} onClick={()=>open(slides[index+1]!.num)}><ChevronRight size={16}/></button>
    <span className="ps-zoom">{Math.round(scale*100)}%</span>
   </div>
   <div className="ps-side" ref={list} onFocus={e=>follow(e.target)} onBlur={()=>{clearTimeout(leaving.current);leaving.current=window.setTimeout(()=>setEditing(null),120)}}>
-   <h3>{pages.find(p=>p.key===part)?.label??slides[n-1]?.label}</h3>
+   <h3>{pages.find(p=>p.key===part)?.label??slide.label}</h3>
    <div className="ps-tabs">{([['all','All Data'],['specific','Specific']] as const).map(([key,label])=><button type="button" key={key} aria-pressed={tab===key} onClick={()=>setTab(key)}>{label}</button>)}</div>
    {/* Only the page that is open on the left is listed. */}
-   {numbers[part]??(tab==='specific'&&<p>This page has text only. Open All Data, or click any text on the slide.</p>)}
-   {tab==='all'&&<div className="ps-words">{numbers[part]&&<h4>Every Text on This Page</h4>}
+   {panel??(tab==='specific'&&<p>This page has text only. Open All Data, or click any text on the slide.</p>)}
+   {tab==='all'&&<div className="ps-words">{panel&&<h4>Every Text on This Page</h4>}
     {found.map(was=>{
       const text=changedText(v.texts,n,was),everywhere=v.texts['all']?.[was]!==undefined
       return <div key={was} data-was={was} data-changed={text!==undefined} data-picked={picked===was}>
@@ -390,7 +403,7 @@ export function SlideStudio({slides:originals,initial,session,go,close,save,rese
          onChange={e=>setText(was,e.target.value.replace(/\n/g,' '),everywhere)}/>
        {text!==undefined&&<p><label className="pe-check"><input type="checkbox" checked={everywhere} onChange={e=>setText(was,text,e.target.checked)}/>On every slide</label><button type="button" onClick={()=>setText(was,was,false)}><RotateCcw size={13}/>Restore</button></p>}
        {text!==undefined&&tight.includes(was)&&<p data-bad>Too long for this space. Use fewer words.</p>}
-       {/\d/.test(was)&&(text!==undefined||picked===was)&&numbers[part]&&<p>Changes this figure only. <button type="button" onClick={()=>{setTab('specific');pick(null)}}>Recalculate in Specific</button></p>}
+       {/\d/.test(was)&&(text!==undefined||picked===was)&&panel&&<p>Changes this figure only. <button type="button" onClick={()=>{setTab('specific');pick(null)}}>Recalculate in Specific</button></p>}
       </div>
     })}
    </div>}

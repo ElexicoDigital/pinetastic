@@ -17,7 +17,7 @@
 .pe-pair,.pe-switch,.pe-band{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
 .pe-pair label{min-width:0;margin:7px 0}
 .pe-band{grid-template-columns:1.4fr 1fr 1fr;align-items:center;margin:7px 0;font-size:13px}
-.pe-switch{background:#f7f2ea;padding:4px;border-radius:9px;gap:4px;margin-bottom:12px}
+.pe-switch{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr;background:#f7f2ea;padding:4px;border-radius:9px;gap:4px;margin-bottom:12px}
 .pe-switch button{padding:8px;border-radius:6px}
 .pe-switch [aria-pressed=true]{background:white;box-shadow:0 1px 6px #36121b20;color:#6b3f1f;font-weight:600}
 .pe label.pe-check{display:flex;align-items:center;gap:9px}

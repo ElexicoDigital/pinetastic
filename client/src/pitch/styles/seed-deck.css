@@ -1038,6 +1038,13 @@
   max-width: none;
   border-radius: 0;
 }
+/* Eleven names stand in rows of six and five. */
+.seed-customers section + section li {
+  width: 193px;
+}
+.seed-customers li[data-client^="Sardar"] {
+  --mark-width: 60px;
+}
 .viu {
   font: 700 40px Georgia;
   letter-spacing: 1px;
@@ -1440,7 +1447,13 @@
   object-position: left center;
 }
 
-/* Circles */
+.seed-page :is(.cp-brand, .cp-us) {
+  color: inherit;
+  text-decoration: none;
+}
+.seed-page .cp-heelium img {
+  height: 38px;
+}
 /* Circles */
 .cp-venn {
   position: absolute;
@@ -1517,7 +1530,7 @@
 }
 .cp-a-both {
   left: 145px;
-  top: 299px;
+  top: 294px;
   width: 130px;
 }
 .seed-page .cp-area .cp-wordmark img {
@@ -1528,6 +1541,13 @@
 /* These two sit where their circles narrow. */
 .seed-page .cp-area .cp-hemporio img {
   width: 90px;
+}
+.seed-page .cp-area .cp-heelium img {
+  width: 64px;
+  height: 32px;
+}
+.cp-a-both > div {
+  gap: 3px;
 }
 .seed-page .cp-area .cp-doodlage img {
   width: 82px;
@@ -1573,7 +1593,7 @@
   background: none;
 }
 .seed-page .cp-work :is(th, td) {
-  height: 50px;
+  height: 45px;
   padding: 0;
   border: 0;
   border-bottom: 1px solid #efe8db;
@@ -1590,7 +1610,7 @@
   white-space: nowrap;
 }
 .seed-page .cp-work thead th {
-  height: 48px;
+  height: 42px;
   border-bottom-color: #ddd0ba;
   background: #faf5eb;
   font-weight: 600;
@@ -1617,7 +1637,7 @@
   background: #b9aa98;
 }
 .seed-page .cp-work .cp-row-us > * {
-  height: 70px;
+  height: 62px;
   border: 0;
   border-top: 1px solid #cda45c;
   font-weight: 600;
@@ -2153,6 +2173,18 @@
   justify-content: space-between;
   margin-top: 22px;
 }
+.why-pine footer strong,
+.market-sources strong {
+  font:
+    600 12px/24px Inter,
+    sans-serif;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #97451e;
+}
+.market-page .market-sources strong {
+  color: #166534;
+}
 .why-pine footer a {
   display: flex;
   gap: 7px;
@@ -2559,10 +2591,22 @@
   align-items: center;
   gap: 12px;
 }
+.nf-summary .nf-ministry-logo {
+  display: block;
+  width: 158px;
+  height: 78px;
+  margin-left: 6px;
+  opacity: 0.62;
+  object-fit: contain;
+  border-radius: 0;
+  flex: none;
+}
 .nf-summary .nf-nitra-logo {
   display: block;
-  width: 52px;
-  height: 52px;
+  width: 104px;
+  height: 104px;
+  margin: -12px 0;
+  opacity: 0.68;
   object-fit: contain;
   border-radius: 0;
   flex: none;
@@ -3810,128 +3854,136 @@
   font-weight: 300;
   color: #a51f86;
 }
-.bm-note {
+.bm-notes {
+  position: absolute;
   left: 60px;
-  width: 570px;
+  top: 154px;
 }
-.bm-page .bm-note h4 {
-  margin: 12px 0 2px;
-  font:
-    600 15px/20px Inter,
-    Arial,
-    sans-serif;
+.hn {
+  width: 564px;
+}
+.hn + .hn {
+  margin-top: 16px;
+}
+.hn h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+  font: 600 24px/32px Inter, Arial, sans-serif;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  color: #2a1226;
+}
+.hn h3 em {
+  font-style: normal;
+  font-weight: 300;
   color: #a51f86;
 }
-.bm-page .bm-note h4:last-child {
-  position: absolute;
-  bottom: 60px;
-  left: 0;
-  margin: 0;
-}
-.bm-page .bm-from {
+/* Who pays the hundred. */
+.hn h3 small {
   display: flex;
-  margin: 0;
+  gap: 14px;
+  margin-left: auto;
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: #6f5f6b;
+}
+.hn h3 small b {
+  font-weight: 700;
+  color: #8f1874;
+}
+.hn > ul {
+  display: flex;
+  gap: 6px;
+  margin: 6px 0 0;
   padding: 0;
   list-style: none;
 }
-.bm-from li {
-  text-align: center;
+/* A piece of the note, with its amount and name in the open middle. */
+.hn li {
   position: relative;
-  padding-bottom: 20px;
-  font-size: 15px;
-  line-height: 20px;
-  white-space: nowrap;
-  color: #6f5f6b;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 158px;
+  padding: 0 6px;
+  overflow: hidden;
+  font: 500 15px/18px Inter, Arial, sans-serif;
+  text-align: center;
+  color: #553049;
 }
-.bm-from li::after {
-  content: "";
+.hn li:first-child {
+  padding-left: 22px;
+}
+.hn li:last-child {
+  padding-right: 22px;
+}
+.hn li img {
   position: absolute;
-  right: 6px;
-  bottom: 6px;
-  left: 0;
-  height: 7px;
-  border: solid #a51f86;
-  border-width: 1.5px 1.5px 0;
+  top: 0;
+  max-width: none;
+  height: 158px;
+  border-radius: 0;
 }
-.bm-from li:last-child::after {
-  right: 0;
-}
-.bm-note :is(li, figcaption) b {
-  display: block;
-  font-size: 30px;
-  line-height: 36px;
-  font-weight: 600;
-  letter-spacing: -0.045em;
+.hn li > b {
+  position: relative;
+  margin-bottom: 3px;
+  font: 600 33px/38px Inter, Arial, sans-serif;
+  letter-spacing: -0.05em;
   color: #2a1226;
 }
-.bm-pieces {
-  display: flex;
-  gap: 24px;
-}
-.bm-pieces figure {
-  flex: none;
-  margin: 0;
-}
-.bm-pieces figure > span {
+.hn li > span {
   position: relative;
-  display: block;
-  height: 232px;
-  overflow: hidden;
 }
-.bm-pieces img {
-  position: absolute;
-  top: 0;
-  width: 546px;
-  max-width: none;
-  height: 232px;
+.hn li[data-tone],
+.hn li[data-tone] > b {
+  color: #7a1263;
 }
-.bm-pieces strong {
-  position: absolute;
-  top: 91px;
-  left: 87px;
-  width: 120px;
-  font:
-    700 48px/56px "Times New Roman",
-    Georgia,
-    serif;
-  text-align: center;
-  color: #8f1874;
+.hn li[data-tone="ours"],
+.hn li[data-tone="ours"] > b {
+  color: #97207b;
 }
-.bm-pieces figcaption {
-  text-align: center;
-  position: relative;
-  margin-top: 6px;
-  padding-top: 34px;
-  font-size: 15px;
-  line-height: 20px;
-  white-space: nowrap;
-  color: #6f5f6b;
+.hn li[data-tone="ours"] {
+  font-size: 18px;
+  line-height: 24px;
 }
-.bm-pieces figcaption::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  height: 7px;
-  border: solid #a51f86;
+.hn li[data-tone="ours"] > b {
+  font-size: 60px;
+  line-height: 64px;
+}
+/* What a product leaves after its own cost: all the pieces but the first. */
+.hn > p,
+.bm-page .hn > p {
+  box-sizing: border-box;
+  height: 26px;
+  margin: 5px 0 0 auto;
+  padding-top: 3px;
+  border: solid #c98bb9;
   border-width: 0 1.5px 1.5px;
-}
-.bm-pieces figure:last-child figcaption,
-.bm-pieces figure:last-child b {
-  font-weight: 600;
+  font-size: 15px;
+  line-height: 19px;
+  text-align: center;
   color: #8f1874;
+}
+.hn > p b {
+  font-weight: 700;
 }
 .bm-grow {
   left: 690px;
+  margin-top: 0;
   width: 530px;
 }
 .bm-grow::before {
   content: "";
   position: absolute;
   top: 4px;
-  left: -30px;
-  height: 460px;
+  left: -33px;
+  height: 470px;
   border-left: 1px solid #ecd6e5;
 }
 .bm-bars {
@@ -3939,20 +3991,11 @@
   overflow: visible;
   width: 530px;
   height: 420px;
-  margin-top: 36px;
+  margin-top: 40px;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .pd-frame .bm-pieces figure + figure {
-    animation: bm-cut 0.7s cubic-bezier(0.3, 0.7, 0.2, 1) 0.6s backwards;
-  }
-  .pd-frame .bm-pieces figure:last-child {
-    --bm-join: -24px;
-  }
-  .pd-frame .bm-pieces img + img {
-    animation: fm-fade 0.6s ease-out 1.1s backwards;
-  }
-  .pd-frame .bm-pieces figcaption {
-    animation: fm-fade 0.4s ease-out 1.2s backwards;
+  .pd-frame .hn li + li {
+    animation: hn-cut 0.7s cubic-bezier(0.3, 0.7, 0.2, 1) 0.5s backwards;
   }
   .pd-frame .bm-bar {
     transform-box: fill-box;
@@ -3966,20 +4009,24 @@
     animation: fm-fade 0.2s ease-out 1.2s backwards;
   }
 }
-@keyframes bm-cut {
+@keyframes hn-cut {
   from {
-    transform: translateX(var(--bm-join, -24px));
+    transform: translateX(-8px);
   }
 }
+/* In the flow, so an open sheet is placed on the slide and not on this row. */
+.bm-tabs {
+  display: flex;
+  justify-content: flex-end;
+  gap: 22px;
+  margin-top: 556px;
+}
 .bm-more {
-  position: absolute;
-  top: 668px;
-  right: 60px;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   font:
-    600 16px/24px Inter,
+    600 15px/24px Inter,
     Arial,
     sans-serif;
   letter-spacing: -0.01em;
@@ -3999,7 +4046,7 @@
   z-index: 46;
 }
 
-/* The model sheet: a worksheet on the left, charts around it. */
+/* The pages of the business model: ruled tables and charts, one subject on each. */
 .bm-sheet {
   position: absolute;
   inset: 0;
@@ -4011,170 +4058,440 @@
   color: #a51f86;
 }
 .bm-sheet h3 {
-  margin: 2px 0 14px;
+  margin: 2px 0 16px;
   font:
     600 36px/42px Inter,
     Arial,
     sans-serif;
   letter-spacing: -0.035em;
 }
-.bm-top {
-  display: grid;
-  grid-template-columns: 604px 540px;
-  justify-content: space-between;
-}
-.bm-page .bm-fx {
-  display: grid;
-  grid-template-columns: 68px 34px 1fr;
-  height: 30px;
-  margin: 0 0 6px;
-  border: 1px solid #ead9e5;
-  background: #fff;
-  font-size: 13.5px;
-  line-height: 28px;
-}
-.bm-fx b {
-  border-right: 1px solid #ead9e5;
-  font-weight: 500;
-  text-align: center;
-}
-.bm-fx i {
-  font-family: Georgia, serif;
-  color: #79546f;
-  text-align: center;
-}
 .bm-sheet table {
-  width: 604px;
+  width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
+  border: 1px solid #e3c9dc;
   background: #fff;
-  font-size: 14px;
-  line-height: 18px;
   font-variant-numeric: tabular-nums;
 }
 .bm-sheet :is(th, td) {
   position: relative;
-  height: 31px;
-  padding: 0 11px;
-  border: 1px solid #ead9e5;
+  height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-bottom: 1px solid #f1e4ed;
   box-sizing: border-box;
   vertical-align: middle;
   text-align: right;
   white-space: nowrap;
+  font-size: 15.5px;
+  line-height: 20px;
+  letter-spacing: 0;
   font-weight: 400;
+  text-transform: none;
   color: #3a0d31;
 }
-.bm-sheet tr > :nth-child(2) {
+.bm-sheet tr > :first-child {
   text-align: left;
 }
-.bm-sheet tr > :first-child,
-.bm-sheet .bm-letters td {
-  width: 32px;
-  padding: 0;
-  background: #f8eff5;
-  font-size: 12px;
-  text-align: center;
+.bm-sheet th small {
+  margin-left: 6px;
+  font-size: 13px;
   color: #79546f;
-}
-.bm-sheet .bm-letters td {
-  height: 21px;
-}
-.bm-sheet .bm-letters td:nth-child(3) {
-  width: 122px;
-}
-.bm-sheet .bm-letters td:nth-child(n + 4) {
-  width: 108px;
 }
 .bm-sheet thead th {
   background: #8f1874;
-  font-size: 14px;
-  line-height: 18px;
-  letter-spacing: 0;
   font-weight: 600;
   color: #fff;
-}
-.bm-sheet td > i {
-  position: absolute;
-  top: 5px;
-  bottom: 5px;
-  left: 0;
-}
-.bm-sheet td > span {
-  position: relative;
 }
 .bm-sheet .bm-minus {
   color: #a3261c;
 }
-.bm-sheet .bm-total > :nth-child(n + 2) {
-  border-top: 1px solid #3a0d31;
+.bm-sheet .bm-total > * {
+  background: #fcf4f9;
   font-weight: 600;
 }
-.bm-sheet .bm-profit > :nth-child(n + 2) {
-  border-top: 1px solid #3a0d31;
-  border-bottom: 3px double #3a0d31;
-  background: #eef7f1;
+.bm-sheet .bm-profit > * {
+  border-top: 1px solid #1f7a4d;
+  background: #eaf6ef;
   font-weight: 700;
   color: #17633d;
 }
-.bm-sheet .bm-profit > :last-child {
-  outline: 2px solid #1f7a4d;
-  outline-offset: -1px;
+.bm-sheet tfoot :is(th, td) {
+  border-top: 1px solid #e3c9dc;
+  color: #79546f;
+}
+.bm-forecast {
+  display: grid;
+  grid-template-columns: 710px 430px;
+  justify-content: space-between;
+}
+.bm-forecast tr > :first-child {
+  width: 274px;
+}
+.bm-page .bm-small {
+  margin: 12px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: #79546f;
 }
 .bm-sheet figure {
   margin: 0;
   padding: 11px 14px 0;
-  border: 1px solid #ead9e5;
+  border: 1px solid #e3c9dc;
   background: #fff;
 }
 .bm-sheet figcaption {
-  font-size: 15px;
-  line-height: 20px;
+  font-size: 16px;
+  line-height: 22px;
   font-weight: 600;
   color: #3a0d31;
 }
-.bm-sheet svg {
+.bm-sheet svg:not(.lucide) {
   display: block;
   width: 100%;
 }
-.bm-top svg {
-  height: 294px;
+.bm-sheet .bm-steps :is(th, td) {
+  height: 48px;
+  font-size: 16px;
 }
-.bm-charts {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  margin-top: 16px;
+.bm-steps tr > :nth-child(1) {
+  width: 220px;
 }
-.bm-charts figure {
-  height: 242px;
-  box-sizing: border-box;
+.bm-steps tr > :nth-child(2) {
+  width: 368px;
 }
-.bm-charts svg {
-  height: 200px;
-  margin-top: 4px;
+.bm-steps tr > :nth-child(n + 4) {
+  width: 122px;
 }
-.bm-sheet .bm-drivers {
-  width: 100%;
-  margin-top: 12px;
-  font-size: 13px;
-}
-.bm-sheet .bm-drivers :is(th, td) {
-  width: auto;
-  height: 32px;
-  padding: 0 7px;
-  background: none;
-  font-size: 13px;
+.bm-sheet .bm-steps tr > :nth-child(-n + 3) {
   text-align: left;
 }
-.bm-sheet .bm-drivers thead :is(th, td) {
-  background: #8f1874;
-  color: #fff;
+.bm-sheet .bm-steps tbody td:nth-child(2) {
+  font-size: 15px;
+  font-weight: 400;
+  color: #6f5f6b;
+}
+.bm-steps td > i {
+  position: absolute;
+  top: 13px;
+  bottom: 13px;
+}
+.bm-when {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0 0 18px;
+}
+.bm-when > div {
+  padding-left: 22px;
+  border-left: 3px solid #a51f86;
+}
+.bm-when dt {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  color: #a51f86;
+}
+.bm-when dd {
+  margin: 0;
+  font-size: 15px;
+  line-height: 20px;
+  color: #6f5f6b;
+}
+.bm-when dt + dd {
+  font-size: 36px;
+  line-height: 44px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  color: #2a1226;
+}
+.bm-pair {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+.bm-pair svg:not(.lucide) {
+  height: 330px;
+  margin-top: 6px;
+}
+.bm-drivers + .bm-pair svg:not(.lucide) {
+  height: 250px;
+}
+.bm-sheet .bm-drivers {
+  margin-bottom: 18px;
+}
+.bm-sheet .bm-drivers :is(th, td) {
+  text-align: left;
 }
 .bm-sheet .bm-drivers tbody :is(th, tr:last-child td) {
   font-weight: 600;
-  color: #3a0d31;
 }
-.bm-page .bm-drivers + p {
-  margin: 11px 0 0;
-  font-size: 13.5px;
+
+/* Market expansion: India opening from Himachal, the world beside it, one step a year below. */
+.mp-open {
+  position: absolute;
+  top: 68px;
+  right: 232px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 15px;
+  border: 1px solid #0b6b4b40;
+  border-radius: 9px;
+  background: #ffffffd9;
+  box-sizing: border-box;
+  font:
+    600 14px/20px Inter,
+    Arial,
+    sans-serif;
+  color: #065637;
+  cursor: pointer;
+  list-style: none;
+}
+.mp-open::-webkit-details-marker {
+  display: none;
+}
+.mp-open:hover {
+  background: #065637;
+  color: #fff;
+}
+.market-page:has(.ue-details[open]) .rev-switch {
+  top: 42px;
+  right: 174px;
+  z-index: 46;
+}
+.mp-sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  padding: 40px 60px 0;
+  background: linear-gradient(135deg, #fbfefc, #edf7f1);
+}
+.market-page .mp-sheet p {
+  margin: 0;
+}
+.market-page .mp-sheet .ue-kicker {
+  color: #166534;
+}
+.mp-sheet h3 {
+  margin: 4px 0 0;
+  font:
+    300 42px/52px Inter,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.04em;
+  color: #052e16;
+}
+.mp-sheet h3 em {
+  font-style: normal;
+  font-weight: 600;
+  color: #066644;
+}
+.mp-india {
+  position: absolute;
+  left: 60px;
+  top: 142px;
+  width: 316px;
+  height: 355px;
+}
+.mp-india > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+.mp-world {
+  position: absolute;
+  left: 410px;
+  top: 172px;
+  width: 812px;
+  height: 291px;
+  overflow: visible;
+}
+.mp-sheet .mp-years {
+  position: absolute;
+  left: 60px;
+  right: 60px;
+  top: 522px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mp-years li {
+  padding-top: 12px;
+  border-top: 3px solid;
+}
+.mp-years :is(small, strong, span, b) {
+  display: block;
+  white-space: nowrap;
+}
+.mp-years small {
+  font-size: 14px;
+  line-height: 20px;
+  color: #5b7568;
+}
+.mp-years strong {
+  font-size: 23px;
+  line-height: 30px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: #0c3a29;
+}
+.mp-years span {
+  font-size: 14px;
+  line-height: 20px;
+  color: #45634f;
+}
+.mp-years b > span,
+.mp-years b {
+  font-size: 27px;
+  line-height: 38px;
+  font-weight: 300;
+  letter-spacing: -0.04em;
+  color: #0b6b4b;
+}
+.market-page .mp-sheet .mp-note {
+  position: absolute;
+  left: 60px;
+  bottom: 20px;
+  font-size: 13px;
   line-height: 18px;
+  color: #5b7568;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pd-frame .mp-wave {
+    animation: mp-late 1.1s ease-out var(--t) backwards;
+  }
+  .pd-frame :is(.mp-late, .mp-years li) {
+    animation: mp-late 0.55s ease-out var(--t) backwards;
+  }
+  .pd-frame .mp-draw {
+    stroke-dasharray: 1 1.1;
+    animation: mp-draw 0.8s ease-in-out var(--t) backwards;
+  }
+  .pd-frame .mp-ping {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: mp-ping 3.2s ease-out infinite;
+  }
+}
+@keyframes mp-late {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes mp-draw {
+  from {
+    stroke-dashoffset: 1.05;
+  }
+}
+@keyframes mp-ping {
+  from {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 0;
+    transform: scale(4);
+  }
+}
+/* The signed agreement, opened from a slide. */
+.mou > summary {
+  position: absolute;
+  z-index: 3;
+  right: 465px;
+  top: 317px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 9px;
+  border: 1px solid #cfa98f;
+  border-radius: 5px;
+  background: transparent;
+  font: 600 14px/24px Inter, Arial, sans-serif;
+  list-style: none;
+  cursor: pointer;
+  color: #97451e;
+}
+.mou > summary:hover {
+  background: #f7ebdf;
+}
+.mou[open] > summary {
+  z-index: 22;
+  right: 45px;
+  top: 37px;
+  height: 42px;
+  padding: 0 14px;
+  background: #97451e;
+  font-size: 15px;
+  color: #fff;
+}
+.mou[open] > summary > * {
+  display: none;
+}
+.mou[open] > summary::after {
+  content: "Close MoU ×";
+}
+.mou .nf-report {
+  background: #fdfaf3;
+  padding: 34px 46px 0;
+}
+.mou .nf-report > header {
+  font: 600 15px/20px Inter, Arial, sans-serif;
+  color: #97451e;
+}
+.mou .nf-report h3 {
+  margin-top: 4px;
+  font: 600 34px/40px Inter, Arial, sans-serif;
+  letter-spacing: -0.04em;
+  color: #3a2315;
+}
+.mou .nf-report h3 em {
+  color: #97451e;
+}
+.mou .nf-report nav div + div {
+  margin-top: 20px;
+}
+.mou .nf-report nav button {
+  gap: 12px;
+  height: 38px;
+  border-color: #ead9b8;
+  font-size: 15px;
+  color: #3a2315;
+}
+.mou .nf-report nav button:first-child {
+  display: block;
+  height: 62px;
+  border-top: 2px solid #c99a4a;
+  font-size: 14px;
+  color: #745238;
+}
+.mou .nf-report nav button b {
+  margin: 0;
+  font-size: 18px;
+  line-height: 25px;
+  color: #3a2315;
+}
+.mou .nf-report nav button:hover,
+.mou .nf-report nav button:hover b {
+  color: #97451e;
+}
+.mou .nf-report nav button i {
+  width: 18px;
+  height: auto;
+  border: 0;
+  font-style: normal;
+  font-weight: 600;
+  color: #97451e;
+}
+.mou .nf-pages img,
+.mou .nf-zoom {
+  border-color: #dcc494;
+}
+.mou .nf-zoom button {
+  color: #3a2315;
 }

@@ -11,7 +11,6 @@ const rupees = z.number().min(0).max(1e10)
 /** Yearly plan figures, in lakh rupees. */
 const lakh = z.number().positive().max(100000)
 const billion = z.number().positive().max(9999)
-const months = z.number().int().min(1).max(60)
 export const currencies = ['USD', 'INR', 'EUR', 'GBP', 'AED', 'SGD', 'CAD', 'AUD', 'JPY'] as const
 
 const unit = z.object({ price: z.number().positive().max(1e6), raw: rupees, mfg: rupees, pack: rupees })
@@ -33,11 +32,15 @@ export const schema = z.object({
   units: each(unitKeys, unit), cards: each(cardKeys, z.array(z.number().positive().max(1e6)).length(2)),
   previous: rupees.min(1), ytd: rupees, orderRevenue: rupees.min(1), orderCost: rupees,
   won: z.array(rupees).length(5), scaling: rupees,
-  thisYear: lakh, target: lakh, nextTarget: lakh, fixed: lakh, margin: pct.min(1), breakMonth: months,
+  thisYear: lakh, target: lakh, nextTarget: lakh, lastTarget: lakh, margin: pct.min(1),
+  // Team, rent, marketing and other costs of each year that do not grow with every sale.
+  fixed: lakh, fixedNext: lakh, fixedLast: lakh,
   mix: z.array(shares).length(3),
   stage: z.enum(['Pre-Seed', 'Seed']), amount: z.number().int().min(1).max(9999999999), currency: z.enum(currencies),
   grant: z.boolean(), equity: pct, milestone: text(68), grantSource: text(32), equitySource: text(32),
   equityFunds: allocationSchema, grantFunds: allocationSchema,
+  // A whole deck in the pattern of one grant. "none" is our own pitch deck.
+  preset: z.enum(['none', 'raftaar']),
   scheme: z.string().max(20), focus: z.enum(['prototype', 'research', 'testing', 'market']),
 })
 export type Values = z.infer<typeof schema>

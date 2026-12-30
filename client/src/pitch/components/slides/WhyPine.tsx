@@ -63,13 +63,14 @@ export default function WhyPine() {
       </div>
       <footer>
         <div>
-          {sources.map(([label, href]) => (
+          <strong>Sources</strong>
+          {sources.map(([label, href], i) => (
             <a key={label} target="_blank" rel="noreferrer" href={href}>
-              {label} <ExternalLink size={14} />
+              {i + 1}. {label} <ExternalLink size={14} />
             </a>
           ))}
         </div>
-        <span>NITRA Fabric Tests, 2026 (60% Pine Fiber)</span>
+        <span>NITRA Test of Pinetastic Pine Fiber Fabric</span>
       </footer>
     </section>
   );

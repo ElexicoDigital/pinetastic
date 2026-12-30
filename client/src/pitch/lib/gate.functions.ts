@@ -47,14 +47,15 @@ export const getPitchSlides = createServerFn({ method: 'GET' }).handler(async ()
   return { slides: publishedSlides(), published };
 });
 
-/** Draws the slides with an editor's own figures. Only the slides that change are sent back. Nothing is stored. */
+/** Draws the slides with an editor's own figures. Of the pitch deck only the slides that change are sent back; a preset is a whole deck. Nothing is stored. */
 export const renderDeck = createServerFn({ method: 'POST' })
   .inputValidator(z.object({ values: schema }))
   .handler(async ({ data }) => {
     if (!(await signedIn())) return null;
     const { pitchSlides } = await import('./investor/seedDeck.server.tsx');
+    if (data.values.preset !== 'none') return { whole: true, slides: pitchSlides(data.values) };
     const published = pitchSlides();
-    return pitchSlides(data.values).flatMap(({ num, html }, i) => html !== null && html !== published[i]!.html ? [{ num, html }] : []);
+    return { whole: false, slides: pitchSlides(data.values).filter(({ html }, i) => html !== null && html !== published[i]!.html) };
   });
 
 const CODE = /^\d{1,128}$/;

@@ -19,6 +19,50 @@ const reports = [
   ["/pine/reports/nitra-5-0617173acb.webp", "Wash Shrinkage and Odor", "3.9% and 1.4%, Weak Odor"],
 ];
 
+/** A button that opens the scanned lab reports over the slide. */
+export function ReportSheet({ className }: { className?: string }) {
+  return (
+    <details className={className} data-ue-group="nitra">
+      <summary>
+        <span>View All 8 Tests</span>
+      </summary>
+      <section className="nf-report">
+        <header>NITRA, Linked to Ministry of Textiles, Government of India</header>
+        <h3>
+          Test <em>Reports</em>
+        </h3>
+        <nav aria-label="Report pages">
+          {reports.map(([, title, result], i) => (
+            <button type="button" key={title} data-report-page={i}>
+              <i style={{ backgroundImage: "url(/pine/reports/thumbs-d7d7083fc6.webp)", backgroundPositionX: i * 25 + "%" }} />
+              <span>
+                <b>{title}</b>
+                {result}
+              </span>
+            </button>
+          ))}
+        </nav>
+        <div className="nf-zoom">
+          <button type="button" data-report-zoom="-25" aria-label="Zoom Out">
+            <Minus size={18} strokeWidth={2} />
+          </button>
+          <button type="button" data-report-zoom="0" title="Reset Zoom">
+            100%
+          </button>
+          <button type="button" data-report-zoom="25" aria-label="Zoom In">
+            <Plus size={18} strokeWidth={2} />
+          </button>
+        </div>
+        <div className="nf-pages">
+          {reports.map(([src, title]) => (
+            <img key={title} src={src} alt={`NITRA test report: ${title}`} width="1240" height="1785" loading="lazy" />
+          ))}
+        </div>
+      </section>
+    </details>
+  );
+}
+
 export default function Solution() {
   return (
     <section className="seed-page pine-solution needle-flow">
@@ -54,54 +98,14 @@ export default function Solution() {
           <b>2 Patents Filed</b>
         </div>
         <div className="nf-nitra">
-          <img
-            className="nf-nitra-logo"
-            src="/pine/nitra-logo.webp"
-            alt="NITRA logo"
-          />
+          <img className="nf-nitra-logo" src="/pine/nitra-logo.webp" alt="NITRA logo" />
           <div>
             <small>Tested By NITRA, Ghaziabad</small>
             <b>Linked to Ministry of Textiles</b>
           </div>
+          <img className="nf-ministry-logo" src="/pine/ministry-textiles.svg" alt="Ministry of Textiles, Government of India" />
         </div>
-        <details data-ue-group="nitra">
-          <summary>
-            <span>View All 8 Tests</span>
-          </summary>
-          <section className="nf-report">
-            <header>NITRA, Linked to Ministry of Textiles, Government of India</header>
-            <h3>
-              Test <em>Reports</em>
-            </h3>
-            <nav aria-label="Report pages">
-              {reports.map(([, title, result], i) => (
-                <button type="button" key={title} data-report-page={i}>
-                  <i style={{ backgroundImage: "url(/pine/reports/thumbs-d7d7083fc6.webp)", backgroundPositionX: i * 25 + "%" }} />
-                  <span>
-                    <b>{title}</b>
-                    {result}
-                  </span>
-                </button>
-              ))}
-            </nav>
-            <div className="nf-zoom">
-              <button type="button" data-report-zoom="-25" aria-label="Zoom Out">
-                <Minus size={18} strokeWidth={2} />
-              </button>
-              <button type="button" data-report-zoom="0" title="Reset Zoom">
-                100%
-              </button>
-              <button type="button" data-report-zoom="25" aria-label="Zoom In">
-                <Plus size={18} strokeWidth={2} />
-              </button>
-            </div>
-            <div className="nf-pages">
-              {reports.map(([src, title]) => (
-                <img key={title} src={src} alt={`NITRA test report: ${title}`} width="1240" height="1785" loading="lazy" />
-              ))}
-            </div>
-          </section>
-        </details>
+        <ReportSheet />
       </aside>
     </section>
   );

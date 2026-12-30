@@ -3,12 +3,12 @@ import { getPitchSlides, renderDeck } from '@/pitch/lib/gate.functions';
 import { defaults, type Values } from './editModel';
 
 export type DeckSlide = NonNullable<Awaited<ReturnType<typeof getPitchSlides>>>['slides'][number];
-type Changed = Map<number, string>;
+type Drawn = NonNullable<Awaited<ReturnType<typeof renderDeck>>>;
 // Words are changed in the browser, so they never need a new drawing.
 const keyOf = (values: Values) => JSON.stringify({ ...values, texts: {} });
 // The editor and the deck share what has been drawn, so saving shows at once.
-const drawings = new Map<string, Changed>();
-const nothing: Changed = new Map();
+const drawings = new Map<string, Drawn>();
+const nothing: Drawn = { whole: false, slides: [] };
 const drawingOf = (key: string) => key === keyOf(defaults) ? nothing : drawings.get(key);
 
 /** The slides with an editor's own figures, drawn by the server. The last drawing stays until the next one arrives. */
@@ -23,10 +23,9 @@ export function useDrawn(originals: DeckSlide[], values: Values, delay = 0) {
     if (ready) { setLast(ready); setFailed(null); return }
     let active = true;
     const timer = window.setTimeout(() => {
-      renderDeck({ data: { values: { ...values, texts: {} } } }).then(slides => {
-        if (!slides) throw new Error('Signed out');
+      renderDeck({ data: { values: { ...values, texts: {} } } }).then(next => {
+        if (!next) throw new Error('Signed out');
         if (drawings.size > 40) for (const old of [...drawings.keys()].slice(0, 20)) drawings.delete(old);
-        const next = new Map(slides.map(({ num, html }) => [num, html]));
         drawings.set(key, next);
         if (active) { setLast(next); setFailed(null) }
       }).catch(() => { if (active) setFailed(key) });
@@ -34,8 +33,11 @@ export function useDrawn(originals: DeckSlide[], values: Values, delay = 0) {
     return () => { active = false; window.clearTimeout(timer) };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the key stands for the values
   }, [key, ready, attempt]);
-  const slides = useMemo(() => changed.size
-    ? originals.map(slide => changed.has(slide.num) ? { ...slide, html: changed.get(slide.num)! } : slide)
-    : originals, [originals, changed]);
+  const slides = useMemo((): DeckSlide[] => {
+    if (changed.whole) return changed.slides.map(slide => ({ ...slide, saved: false }));
+    if (!changed.slides.length) return originals;
+    const html = new Map(changed.slides.map(slide => [slide.num, slide.html]));
+    return originals.map(slide => html.has(slide.num) ? { ...slide, html: html.get(slide.num)! } : slide);
+  }, [originals, changed]);
   return { slides, pending: !ready, failed: failed === key, retry: () => { setFailed(null); setAttempt(n => n + 1) } };
 }

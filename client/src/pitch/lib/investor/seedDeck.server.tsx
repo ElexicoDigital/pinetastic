@@ -1,5 +1,4 @@
-import noteSvg from "@/pitch/assets/Note/note.svg?raw";
-import profitSvg from "@/pitch/assets/Note/profit.svg?raw";
+import mark from "@/assets/Generated/pinetastic-mark.png";
 import WhyPine from "@/pitch/components/slides/WhyPine";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { ReactElement, ReactNode } from "react";
@@ -7,10 +6,14 @@ import Intro from "@/pitch/components/slides/Slide1";
 import Solution from "@/pitch/components/slides/Slide3";
 import Team from "@/pitch/components/slides/Slide8";
 import Closing from "@/pitch/components/slides/Slide11";
+import { Expansion } from "./Expansion.server";
+import { MouSheet } from "./MouSheet.server";
+import { raftaarSlides } from "./Raftaar.server";
 import MediaCoverage from "./MediaCoverage.server.tsx";
 import Problem from "@/pitch/components/slides/Slide2";
 import { money, type CardKey, type UnitKey, type Values } from "@/pitch/components/editModel";
 import { defaults } from "./deckValues.server";
+import { forecast, gst, incomeTax, invested, milestones, months, planRate, uses } from "@/pitch/components/plan";
 import { totalPercent } from "@/pitch/components/allocations";
 import { kindOf } from "@/pitch/components/grants";
 import { ExternalLink, Folders, ArrowLeft, ArrowRight } from "lucide-react";
@@ -27,6 +30,7 @@ import hpuLogo from "@/pitch/assets/Product/15-ClzF92Fv.jpg";
 
 // The figures of the deck being drawn. Drawing is one synchronous step, so two visitors never share them.
 let v: Values = defaults;
+export const deckValues = () => v;
 /** The plan in lakh rupees: what is left of sales after making and delivery has to cover the fixed cost. */
 let plan = planOf(defaults);
 function planOf(x: Values) {
@@ -72,7 +76,7 @@ function Link({ href, children }: { href: string; children: ReactNode }) {
   );
 }
 
-function CurrencySwitch({ showRate = true }: { showRate?: boolean }) {
+export function CurrencySwitch({ showRate = true }: { showRate?: boolean }) {
   return (
     <div className="rev-switch" role="group" aria-label="Display currency">
       {showRate && <small data-fx-label="" />}
@@ -111,6 +115,7 @@ function Market() {
       </Tag>
     );
   };
+  let source = 0;
   const rings = [
     ["TAM", usd(tam, true), "Global · 2025", "Apparel & Eco Bags"],
     ["SAM", usd(sam, true), "India + Europe · 2025", "Apparel & Eco Bags"],
@@ -136,7 +141,7 @@ function Market() {
             ] as const
           ).map(([name, href]) => (
             <a key={name} href={href} target="_blank" rel="noopener noreferrer">
-              {name}
+              {name.startsWith("©") ? name : `${++source}. ${name}`} <ExternalLink size={13} />
             </a>
           ))}
         </div>
@@ -272,6 +277,7 @@ function Market() {
           </div>
         </figure>
       </div>
+      <Expansion />
     </Page>
   );
 }
@@ -559,6 +565,35 @@ function priced(id: string): UnitEcon {
   return { ...base, ...now, cogs, profit, margin: `${Math.round((profit / now.price) * 100)}%` };
 }
 
+/** Steps through the sheets of one group, naming the ones on either side. */
+function StepNav({ label, names, index }: { label: string; names: readonly string[]; index: number }) {
+  return (
+    <nav className="ue-nav" aria-label={label}>
+      <button type="button" data-ue-step="-1">
+        <span>
+          <small>Previous</small>
+          {names[(index + names.length - 1) % names.length]}
+        </span>
+        <i>
+          <ArrowLeft size={18} strokeWidth={1.7} aria-hidden="true" />
+        </i>
+      </button>
+      <p>
+        <b>{index + 1}</b> / {names.length}
+      </p>
+      <button type="button" data-ue-step="1">
+        <i>
+          <ArrowRight size={18} strokeWidth={1.7} aria-hidden="true" />
+        </i>
+        <span>
+          <small>Next</small>
+          {names[(index + 1) % names.length]}
+        </span>
+      </button>
+    </nav>
+  );
+}
+
 function UnitEconModal({
   ue,
   trigger,
@@ -673,29 +708,7 @@ function UnitEconModal({
             {ue.note && <p className="ue-note">{ue.note}</p>}
           </div>
         )}
-        <nav className="ue-nav" aria-label="Products">
-          <button type="button" data-ue-step="-1">
-            <span>
-              <small>Previous</small>
-              {names[(index + names.length - 1) % names.length]}
-            </span>
-            <i>
-              <ArrowLeft size={18} strokeWidth={1.7} aria-hidden="true" />
-            </i>
-          </button>
-          <p>
-            <b>{index + 1}</b> / {names.length}
-          </p>
-          <button type="button" data-ue-step="1">
-            <i>
-              <ArrowRight size={18} strokeWidth={1.7} aria-hidden="true" />
-            </i>
-            <span>
-              <small>Next</small>
-              {names[(index + 1) % names.length]}
-            </span>
-          </button>
-        </nav>
+        <StepNav label="Products" names={names} index={index} />
       </div>
     </details>
   );
@@ -747,7 +760,7 @@ const products = [
   },
 ] as const;
 
-function Products() {
+export function Products() {
   const extras = [
     ["Shawls", "shawl"],
     ["Stoles", "stole"],
@@ -886,7 +899,13 @@ const companies: Customer[] = [
   { name: "MAHLE ANAND Filter\nSystems Pvt. Ltd.", logo: "/pine/mahle.png", mark: "MAHLE" },
   { name: "Gabriel India Limited", logo: "/pine/Gabriel.png" },
   { name: "Vardhman Ispat Udyog" },
+  { name: "APG University,\nShimla", logo: "/pine/apg.png", mark: "Alakh Prakash Goyal Shimla University" },
+  { name: "Sardar Patel University,\nMandi", logo: "/pine/spu.png" },
 ];
+
+/** The customers with a logo that reads well in a small row. */
+export const clients = [...institutions, ...companies].filter(({ logo }) => logo && ![himLogo, "/pine/hp.png", "/pine/hipa.png", "/pine/prabal.png", "/pine/sukhjit.png", "/pine/apg.png", "/pine/spu.png", biozenta].includes(logo));
+export const clientCount = institutions.length + companies.length;
 
 function ClientList({
   code,
@@ -924,17 +943,17 @@ function ClientList({
   );
 }
 
-function Customers() {
+export function Customers() {
   return (
     <Page
       className="customer-page"
       section="Our Customers"
-      title={institutions.length + companies.length + " Clients in"}
+      title={clientCount + " Clients in"}
       accent="Himachal Pradesh"
     >
       <div className="seed-customers">
         <ClientList code="B2G" title="Government Departments & Institutions" clients={institutions} />
-        <ClientList code="B2B" title="Private Companies & Corporates" clients={companies} />
+        <ClientList code="B2B" title="Private Companies, Corporates & Institutes" clients={companies} />
       </div>
     </Page>
   );
@@ -942,14 +961,14 @@ function Customers() {
 
 const events = [
   [catalyst, "IIT Mandi Catalyst", "Custom Conference Bags"],
-  [hpu, "Himachal Pradesh University", "Memorandum of Agreement (MoA)"],
+  [hpu, "Himachal Pradesh University", "Memorandum of Understanding (MoU)"],
   ["/pine/marathon.jpg", "Mashobra Marathon", "Bags for Runners"],
   [festival, "HIM MSME Fest", "Textile Demonstration"],
   ["/pine/nit-certificate.jpg", "NIT Hamirpur", "Uttishthati Foundation · MoA"],
   [showcase, "Pinetastic Exhibition", "Visitors Explore the Collection"],
 ];
 
-function Highlights() {
+export function Highlights() {
   return (
     <Page
       className="field-page"
@@ -984,67 +1003,59 @@ function Highlights() {
           </figure>
         ))}
       </div>
+      <MouSheet />
     </Page>
   );
 }
 
 function Competition() {
   const brands = {
-    himgra: { name: "HimGra", logo: "/pine/competitors/himgra.webp", wordmark: true },
-    doodlage: { name: "Doodlage", logo: "/pine/competitors/doodlage.png", wordmark: true },
-    hemporio: { name: "Hemporio", logo: "/pine/competitors/hemporio.png", wordmark: true },
-    ecoright: { name: "EcoRight", logo: "/pine/competitors/ecoright.png", wordmark: true },
-    pirul: { name: "PIRUL", logo: "/pine/competitors/pirul.png", wordmark: false },
-    ours: { name: "Pinetastic", logo: "/pinetastic.png", wordmark: false },
+    himgra: { name: "HimGra", logo: "/pine/competitors/himgra.webp", wordmark: true, site: "https://himgra.com" },
+    doodlage: { name: "Doodlage", logo: "/pine/competitors/doodlage.png", wordmark: true, site: "https://doodlage.in" },
+    hemporio: { name: "Hemporio", logo: "/pine/competitors/hemporio.png", wordmark: true, site: "https://hemporio.in" },
+    heelium: { name: "Heelium", logo: "/pine/competitors/heelium.png", wordmark: true, site: "https://heelium.in" },
+    ecoright: { name: "EcoRight", logo: "/pine/competitors/ecoright.png", wordmark: true, site: "https://ecoright.com" },
+    // PIRUL Handicrafts has no website of its own, so its logo opens a news story about it.
+    pirul: { name: "PIRUL", logo: "/pine/competitors/pirul.png", wordmark: false, site: "https://yourstory.com/herstory/2024/04/uttarakhand-startup-pirul-handicrafts-pine-trees-needles-upcycling" },
+    ours: { name: "Pinetastic", logo: "/pinetastic.png", wordmark: false, site: "https://www.pinetastic.in" },
   } as const;
   type BrandId = keyof typeof brands;
 
   // Wordmark logos already spell the name; symbol logos need it beside them.
   const brand = (id: BrandId) => {
-    const { name, logo, wordmark } = brands[id];
+    const { name, logo, wordmark, site } = brands[id];
     return (
-      <span className={`cp-brand cp-${id}${wordmark ? " cp-wordmark" : ""}`}>
+      <a className={`cp-brand cp-${id}${wordmark ? " cp-wordmark" : ""}`} href={site} target="_blank" rel="noopener noreferrer" title={`Open ${name}`}>
         <img src={logo} alt={wordmark ? name : ""} />
         {!wordmark && <b>{name}</b>}
-      </span>
+      </a>
     );
   };
 
-  // Brands selling both women's clothing and other textiles sit where those circles overlap.
+  // Brands selling both wearables and other textiles sit where those circles overlap.
   const areas: { area: string; label?: ReactNode; ids: BrandId[] }[] = [
     { area: "pine", label: "Pine Needles", ids: ["pirul"] },
     {
       area: "wear",
-      label: (
-        <>
-          Women&rsquo;s
-          <br />
-          Clothing
-        </>
-      ),
+      label: "Wearables",
       ids: ["hemporio"],
     },
     {
       area: "nonwear",
-      label: (
-        <>
-          Non-Wearable
-          <br />
-          Textiles
-        </>
-      ),
+      label: "Non-Wearables",
       ids: ["ecoright"],
     },
-    { area: "both", ids: ["himgra", "doodlage"] },
+    { area: "both", ids: ["himgra", "heelium", "doodlage"] },
   ];
 
   const work: [BrandId, string, string | null, string | null][] = [
     ["himgra", "Himalayan Grass", "Dresses & Jackets", "Home Textiles"],
     ["doodlage", "Fabric Waste", "Dresses & Saris", "Bags & Home Textiles"],
+    ["heelium", "Bamboo", "Socks & Innerwear", "Towels"],
     ["hemporio", "Hemp", "Dresses & Shirts", null],
     ["ecoright", "Cotton & rPET", null, "Bags"],
     ["pirul", "Pine Needles", null, "Home Decor"],
-    ["ours", "Pine Needles", "Women’s Clothing*", "Bags & Folders"],
+    ["ours", "Pine Needles", "Women’s Clothing", "Bags & Folders"],
   ];
 
   const core =
@@ -1063,7 +1074,7 @@ function Competition() {
       section="Competition"
       title="Where Pinetastic"
       accent="Competes"
-      source="*Planned range. Comparison covers featured product lines only. PIRUL Handicrafts shown as PIRUL. HimGra garments are made by partner labels. Logos belong to their respective owners."
+      source="Women’s clothing starts in 2027-28. Comparison covers featured product lines only. HimGra garments are made by partner labels. Logos belong to their respective owners."
     >
       <div className="cp-venn">
         <svg viewBox="0 0 420 406" aria-hidden="true">
@@ -1088,10 +1099,10 @@ function Competition() {
             </div>
           </div>
         ))}
-        <div className="cp-us">
+        <a className="cp-us" href={brands.ours.site} target="_blank" rel="noopener noreferrer" title="Open Pinetastic">
           <img src="/pinetastic.png" alt="" />
           <b>Pinetastic</b>
-        </div>
+        </a>
       </div>
 
       <table className="cp-work">
@@ -1188,7 +1199,7 @@ function Financials() {
       accent="& Growth"
       source={
         <>
-          Eco Thrive Innovations LLP. FY 2024-25 and FY 2025-26 sales audited. Other figures:
+          Eco Thrive Innovations Private Limited. FY 2024-25 and FY 2025-26 sales audited. Other figures:
           management. COGS excludes &#8377;72,552 Pahari lace stock. FY 2027-28 bar is not to scale.
           <br />
           Grants: {amount(scaling)} to the company for scaling, {amount(total - scaling)} to
@@ -1233,7 +1244,7 @@ function Financials() {
       </section>
 
       <section className="fm-margin">
-        <h3>Est. Product Margin</h3>
+        <h3>Average Product Margin</h3>
         <strong>
           <em>&asymp;</em>{v.margin}%
         </strong>
@@ -1245,12 +1256,12 @@ function Financials() {
           <span className="fm-profit">
             <b>{amount(orderProfit)}</b>
             <i className="fm-key-profit" />
-            Gross Profit &middot; {profitShare.toFixed(1)}%
+            Profit on Orders &middot; {profitShare.toFixed(1)}%
           </span>
           <span>
             <b>{amount(orderCost)}</b>
             <i className="fm-key-cost" />
-            Invested (COGS)
+            Product Cost
           </span>
           <span>
             <b>{amount(orderRev)}</b>
@@ -1332,9 +1343,9 @@ function Ring({ parts, label }: { parts: { name: string; color: string; share: n
 const periods = ["2026-27", "2027-28", "2028-29"];
 const salesMix = () => periods.map((period, i) => ({ period, mix: v.mix[i]! }));
 const buyers = [
-  ["Companies", "B2B", "#7d2468"],
-  ["Consumers", "B2C", "#b76ba1"],
-  ["Government", "B2G", "#ecd3e5"],
+  ["B2B", "Companies and Institutes", "#7d2468"],
+  ["B2C", "Online Buyers", "#b76ba1"],
+  ["B2G", "Government", "#ecd3e5"],
 ] as const;
 
 const streams = [
@@ -1344,15 +1355,12 @@ const streams = [
   { name: "Cellulose", unit: "", price: null, margin: [60, 60] },
 ] as const;
 
-// Plan figures are fixed in both currencies: ₹2.5 crore is shown as $270K whatever the day’s rate.
-const planRate = 1080;
-
-function lakhs(value: number, svg = false) {
+export function lakhs(value: number, svg = false) {
   const Tag = svg ? "tspan" : "span";
   if (Math.abs(value) < 0.001) return "0";
   return (
     <Tag data-rupees={value * 100000} data-dollars={Math.round(value * planRate)} data-market="">
-      {value >= 100 ? `₹${value / 100} Cr` : `₹${value} L`}
+      {value >= 100 ? `₹${Number((value / 100).toFixed(2))} Cr` : `₹${Number(value.toFixed(2))} L`}
     </Tag>
   );
 }
@@ -1392,7 +1400,7 @@ function BreakEvenChart() {
           Costs
         </text>
                     <text x={x(even) + 14} y={y(even) + 24} fill="#3a0d31">
-              Break-Even, Month {v.breakMonth}
+              Costs of the Year Covered
             </text>
             <text x={x(end) - 8} y={y(end * 0.832)} textAnchor="end" fill="#7a1263">
               Profit
@@ -1410,7 +1418,7 @@ function BreakEvenChart() {
               <text x={x(even)} y={base + 20}>
                 {lakhs(even, true)}
               </text>
-              <text x={x(end) - 14} y={base + 20}>
+              <text x={x(end) - 32} y={base + 20}>
                 2027-28 {lakhs(end, true)}
               </text>
               <text x={x(end / 2)} y={base + 41}>
@@ -1518,62 +1526,61 @@ function ofHundred(value: number) {
   );
 }
 
-// The artwork travels inside the slide, so no separate file can be missing or out of date.
-const inlineSvg = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`;
-const noteArt = inlineSvg(noteSvg);
-const profitArt = inlineSvg(profitSvg);
+const evenLabel = () => {
+  const { afterTax: even } = milestones(v);
+  return even ? `Break-Even, Month ${even}` : "Break-Even After Month 36";
+};
 
-/** Every 100 earned in 2027-28 as one engraved note: who it comes from above, where it goes below. */
-function HundredNote() {
-  const cost = Math.round((1 - plan.contribution) * 100);
-  const uses = [
-    ["Making and Delivery", cost],
-    ["Gross Profit", 100 - cost],
-  ] as const;
-  // The pieces share the note's 546 px, with a 24 px cut between them.
-  const width = (percent: number) => percent * 5.46;
+// Our own engraved note: light pieces for costs, a pink one for the investment and a richer pink one for profit.
+// Files in public/ are cached by name, so a changed note needs a new name.
+const notes = { cost: "/pine/note-cost-d16f918f.svg", back: "/pine/note-back-b25ca7fc.svg", profit: "/pine/note-profit-8b8fab85.svg" };
+
+/**
+ * Every 100 earned in a year: who pays it, and where it goes, as one bank note cut into pieces.
+ * The first year shows every cost, so what is left is the real sum that pays the round back.
+ * After that it shows the profit on the products, and says that team, marketing and tax are not off it yet.
+ */
+export function HundredNote({ index, paysBack = true }: { index: number; paysBack?: boolean }) {
+  const { year, sales, making, fixed, back, ours, mix } = uses(v)[index]!;
+  const share = (value: number) => Math.round((100 * value) / sales);
+  const cost = share(making), team = share(fixed), left = share(back + ours), taxed = 100 - cost - team - left;
+  const full = index === 0 && left >= 12;
+  const parts: { name: string; value: number; tone?: string }[] = full
+    ? [
+        { name: "Product Cost", value: cost },
+        ...(taxed >= 8
+          ? [{ name: "Team and Marketing", value: team }, { name: "Income Tax", value: taxed }]
+          : [{ name: "Team, Marketing, Tax", value: team + taxed }]),
+        { name: paysBack ? "Investment Paid Back" : "Our Net Profit", value: left, tone: "back" },
+      ]
+    : [
+        { name: "Product Cost", value: cost },
+        { name: "Our Product Profit", value: 100 - cost, tone: "ours" },
+      ];
+  // Every note is 564 px wide, with a 6 px cut between its pieces.
+  const width = (percent: number) => (percent * (564 - 6 * (parts.length - 1))) / 100;
   return (
-    <section className="bm-note">
+    <section className="hn">
       <h3>
-        Every {ofHundred(100)} <em>in 2027-28</em>
+        Every {ofHundred(100)} <em>in {year}</em>
+        <small>From{buyers.map(([type], i) => mix[i]! > 0 && <span key={type}>{type} <b>{mix[i]}%</b></span>)}</small>
       </h3>
-      <h4>Comes From</h4>
-      <ul className="bm-from">
-        {buyers.map(([name], i) => v.mix[1]![i]! > 0 && (
-          <li key={name} style={{ width: `${v.mix[1]![i]}%` }}>
-            <b>{ofHundred(v.mix[1]![i]!)}</b>
-            {name}
+      <ul>
+        {parts.map(({ name, value, tone }, i) => (
+          <li key={name} data-tone={tone} style={{ width: width(value) }}>
+            <img src={tone === "ours" ? notes.profit : tone ? notes.back : notes.cost} alt="" decoding="sync" style={{ width: width(100), left: -width(parts.slice(0, i).reduce((sum, part) => sum + part.value, 0)) }} />
+            <b>{ofHundred(value)}</b>
+            <span>{name}</span>
           </li>
         ))}
       </ul>
-      <div className="bm-pieces">
-        {uses.map(([name, percent], i) => (
-          <figure key={name} style={{ width: width(percent) }}>
-            <span>
-              {(i ? [noteArt, profitArt] : [noteArt]).map((src) => (
-                <img
-                  key={src}
-                  src={src}
-                  alt=""
-                  decoding="sync"
-                  style={{ left: -width(uses.slice(0, i).reduce((sum, [, part]) => sum + part, 0)) }}
-                />
-              ))}
-              {i === 1 && <strong>{ofHundred(100)}</strong>}
-            </span>
-            <figcaption>
-              <b>{ofHundred(Math.round(percent))}</b>
-              {name}
-            </figcaption>
-          </figure>
-        ))}
-      </div>
-      <h4>Goes To</h4>
+      <p style={{ width: width(100 - cost) + (parts.length - 2) * 6 }}>
+        {full ? <>Product Profit <b>{ofHundred(100 - cost)}</b></> : "Before Team, Marketing and Tax"}
+      </p>
     </section>
   );
 }
 
-/** Diagonal stripes for a planned bar, cut to its edges so no shared pattern id is needed. */
 /** Revenue bars on one scale, split by buyer, naming the biggest one and what moves each year to the next. */
 function RevenueBars() {
   const base = 302;
@@ -1595,7 +1602,7 @@ function RevenueBars() {
         const left = x - width / 2;
         const mix = v.mix[i]!;
         const share = Math.max(...mix);
-        const [, type, color] = buyers[mix.indexOf(share)]!;
+        const [type, , color] = buyers[mix.indexOf(share)]!;
         let done = 0;
         return (
           <g key={year} textAnchor="middle" fill="#2a1226">
@@ -1657,36 +1664,150 @@ function RevenueBars() {
         <path className="bm-arrow" pathLength="1" d="M330 220 H400" />
         <path className="bm-tip" d="M394 214 L400 220 L394 226" />
       </g>
-      <text x="268" y="410" fontSize="14.5" fontWeight="600" textAnchor="middle" fill="#8f1874">
-        Break-Even, Month {v.breakMonth}
+      <text x={(milestones(v).afterTax ?? 0) > 12 ? 460 : 268} y="410" fontSize="14.5" fontWeight="600" textAnchor="middle" fill="#8f1874">
+        {evenLabel()}
       </text>
     </svg>
   );
 }
 
-// What each step adds, and the first production run that carries the break-even year.
+// What each step adds.
 const growth = [
   ["Market", "Himachal", "India, Global", "+ Countries"],
   ["Products", "Non-Wearables", "+ Wearables", "+ Cellulose"],
   ["Channel", "Offline", "+ Online", "+ Brands"],
 ] as const;
-const firstRun = { pieces: 6200, price: 1299 };
+/** Sales and what is left of them, side by side for each of the three years. */
+function ForecastChart() {
+  const years = forecast(v);
+  const peak = Math.max(...years.map(({ sales }) => sales));
+  const tall = (value: number) => Math.max(2, (Math.max(0, value) / peak) * 290);
+  return (
+    <svg viewBox="0 0 400 420" role="img" aria-label="Sales and net profit of each year">
+      {years.map(({ year, sales, net }, i) => (
+        <g key={year} textAnchor="middle" fontSize="14.5" fontWeight="600">
+          {([[sales, "#a51f86", "#8f1874"], [net, "#2e8b5c", "#17633d"]] as const).map(([value, fill, ink], k) => (
+            <g key={fill}>
+              <rect x={12 + i * 134 + k * 57} y={372 - tall(value)} width="50" height={tall(value)} fill={fill} />
+              <text x={37 + i * 134 + k * 57} y={364 - tall(value)} fill={ink}>
+                {lakhs(value, true)}
+              </text>
+            </g>
+          ))}
+          <text x={65 + i * 134} y="396" fontSize="15" fill="#3a0d31">
+            {year}
+          </text>
+        </g>
+      ))}
+      <path d="M0 372.5 H400" stroke="#cfaac4" />
+      <g fontSize="14" fill="#3a0d31">
+        <rect x="12" y="14" width="12" height="12" fill="#a51f86" />
+        <text x="31" y="25">Sales</text>
+        <rect x="88" y="14" width="12" height="12" fill="#2e8b5c" />
+        <text x="107" y="25">Net Profit</text>
+      </g>
+    </svg>
+  );
+}
+
+/** The round is spent first and then earned back by profit, month by month over two years. */
+function PaybackChart() {
+  const list = months(v).slice(0, 24);
+  const points = [-invested(v), ...list.map((month) => month.after)];
+  const [low, high] = [Math.min(...points), Math.max(...points, 1)];
+  const x = (month: number) => 74 + month * 19.4;
+  const y = (value: number) => 24 + ((high - value) / (high - low)) * 236;
+  const line = points.map((value, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(value).toFixed(1)}`).join(" ");
+  const { afterTax: even } = milestones(v);
+  const cross = even && even <= 24 ? even - 1 + points[even - 1]! / (points[even - 1]! - points[even]!) : null;
+  return (
+    <svg viewBox="0 0 560 316" role="img" aria-label="Money still to be earned back, month by month">
+      {cross !== null && (
+        <>
+          <path d={`M${x(0)} ${y(0)} ${line.slice(1, line.indexOf(`L${x(even!).toFixed(1)} `)).replace(/^/, "L")} L${x(cross)} ${y(0)} Z`} fill="#fdf0dc" />
+          <path d={`M${x(cross)} ${y(0)} ${line.slice(line.indexOf(`L${x(even!).toFixed(1)} `))} L${x(24)} ${y(0)} Z`} fill="#dff0e6" />
+        </>
+      )}
+      <g fontSize="12.5" fill="#79546f" textAnchor="end">
+        <text x="64" y={y(high) + 4}>{lakhs(high, true)}</text>
+        <text x="64" y={y(0) + 4}>0</text>
+        <text x="64" y={y(points[0]!) + 4}>&minus;<Raised svg round /></text>
+      </g>
+      <path d={`M${x(0)} ${y(0)} H${x(24)}`} stroke="#cfaac4" />
+      <path d={line} fill="none" stroke="#a51f86" strokeWidth="3" strokeLinejoin="round" />
+      {cross !== null && (
+        <>
+          <circle cx={x(cross)} cy={y(0)} r="6.5" fill="#fff" stroke="#7a1263" strokeWidth="3.5" />
+          <text x={x(cross) - 12} y={y(0) - 14} textAnchor="end" fontSize="14" fontWeight="600" fill="#3a0d31">
+            Break-Even, Month {even}
+          </text>
+        </>
+      )}
+      <g fontSize="12.5" fontWeight="500" fill="#79546f" textAnchor="middle">
+        {[6, 12, 18, 24].map((month) => (
+          <text key={month} x={x(month)} y="284">
+            {month}
+          </text>
+        ))}
+        <text x={x(0)} y="284">Start</text>
+        <text x={x(12)} y="305">Months After Funding</text>
+      </g>
+    </svg>
+  );
+}
+
+const modelPages = ["3-Year Forecast", "Costs and Tax", "Break-Even", "Growth and Margins"] as const;
+const monthOf = (month: number | null) => (month ? `Month ${month}` : "After Month 36");
+const taxPercent = Number((incomeTax * 100).toFixed(2));
+
+function ModelSheet({ index, children }: { index: number; children: ReactNode }) {
+  return (
+    <details className="ue-details" data-ue-group="model">
+      <summary className="bm-more">
+        <span>{modelPages[index]}</span>
+        <ExternalLink size={14} strokeWidth={2} aria-hidden="true" />
+      </summary>
+      <div className="bm-sheet" role="dialog" aria-label={modelPages[index]}>
+        <p className="ue-kicker">Business Model</p>
+        <h3>{modelPages[index]}</h3>
+        {children}
+        <StepNav label="Business model pages" names={modelPages} index={index} />
+      </div>
+    </details>
+  );
+}
 
 function Business() {
-  const mix = v.mix[1]!;
-  const { breakEven, target, fixed, contribution } = plan;
-  const rows: { label: string; value: (sales: number) => number; kind?: string }[] = [
-    ...buyers.map(([name, type], i) => ({
-      label: `${name} (${type})`,
-      value: (sales: number) => (sales * mix[i]!) / 100,
-    })),
-    { label: "Total Sales", value: (sales) => sales, kind: "bm-total" },
-    { label: "Making, Delivery, Commissions", value: (sales) => -sales * (1 - contribution) },
-    { label: "Gross Profit", value: (sales) => sales * contribution, kind: "bm-total" },
-    { label: "Team, Rent and Fixed Costs", value: () => -fixed },
-    { label: "Operating Profit", value: (sales) => sales - totalCost(sales), kind: "bm-profit" },
-  ];
+  const years = forecast(v);
+  type Year = (typeof years)[number];
   const cell = (value: number) => (value < 0 ? <>({lakhs(-value)})</> : lakhs(value));
+  const rows: { label: ReactNode; value: (year: Year) => number; kind?: string }[] = [
+    ...buyers.map(([type, name], i) => ({
+      label: <>{type} <small>{name}</small></>,
+      value: ({ sales, mix }: Year) => (sales * mix[i]!) / 100,
+    })),
+    { label: "Total Sales", value: (y) => y.sales, kind: "bm-total" },
+    { label: "Making, Delivery, Commissions", value: (y) => -y.making },
+    { label: "Product Profit", value: (y) => y.gross, kind: "bm-total" },
+    { label: "Team, Rent and Marketing", value: (y) => -y.fixed },
+    { label: "Profit Before Tax", value: (y) => y.profit, kind: "bm-total" },
+    { label: "Income Tax", value: (y) => -y.tax },
+    { label: "Net Profit", value: (y) => y.net, kind: "bm-profit" },
+  ];
+  // Each step takes a part of what the customer pays; the bars show what is left after it.
+  const [first, second] = [years[0]!, years[1]!];
+  const steps: { label: string; means: string; value: (year: Year) => number; left: (year: Year) => number; kind?: string }[] = [
+    { label: "Customers Pay", means: `The full bill, with ${gst}% GST`, value: (y) => y.sales + y.gst, left: () => 0, kind: "bm-total" },
+    { label: "GST", means: "Handed to the government", value: (y) => -y.gst, left: (y) => y.sales },
+    { label: "Our Sales", means: buyers.map(([type], i) => `${type} ${first.mix[i]}%`).join(", "), value: (y) => y.sales, left: () => 0, kind: "bm-total" },
+    { label: "Making and Delivery", means: "Fiber, weaving, stitching, packing, commissions", value: (y) => -y.making, left: (y) => y.gross },
+    { label: "Product Profit", means: `${v.margin}%, the average of our products`, value: (y) => y.gross, left: () => 0, kind: "bm-total" },
+    { label: "Team, Rent, Marketing", means: "Paid every month, even with few sales", value: (y) => -y.fixed, left: (y) => Math.max(0, y.profit) },
+    { label: "Profit Before Tax", means: "What the year has earned", value: (y) => y.profit, left: () => 0, kind: "bm-total" },
+    { label: "Income Tax", means: `${taxPercent}% of this profit`, value: (y) => -y.tax, left: (y) => Math.max(0, y.net) },
+    { label: "Net Profit", means: "Stays in the company", value: (y) => y.net, left: () => 0, kind: "bm-profit" },
+  ];
+  const { profit, even, afterTax } = milestones(v);
   return (
     <Page
       className="bm-page"
@@ -1695,124 +1816,166 @@ function Business() {
       accent="Model"
     >
       <CurrencySwitch showRate={false} />
-      <HundredNote />
+      <div className="bm-notes">
+        <HundredNote index={0} />
+        <HundredNote index={1} />
+      </div>
       <section className="bm-grow">
         <h3>
           Our Revenue <em>Streams</em>
         </h3>
         <RevenueBars />
       </section>
-      <details className="ue-details" data-ue-group="model">
-        <summary className="bm-more">
-          <span>Detailed Model</span>
-          <ExternalLink size={15} strokeWidth={2} aria-hidden="true" />
-        </summary>
-        <div className="bm-sheet" role="dialog" aria-label="Detailed model">
-          <p className="ue-kicker">Business Model</p>
-          <h3>Detailed Model</h3>
-          <div className="bm-top">
-            <div>
-              <p className="bm-fx">
-                <b>D9</b>
-                <i>fx</i>
-                <span>= D7 + D8</span>
-              </p>
-              <table>
-                <thead>
-                  <tr className="bm-letters" aria-hidden="true">
-                    <td />
-                    <td>A</td>
-                    <td>B</td>
-                    <td>C</td>
-                    <td>D</td>
+      <nav className="bm-tabs" aria-label="Business model pages">
+        <ModelSheet index={0}>
+          <div className="bm-forecast">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Yearly Plan</th>
+                  {years.map(({ year }) => (
+                    <th scope="col" key={year}>{year}</th>
+                  ))}
+                  <th scope="col">Share</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map(({ label, value, kind }, i) => (
+                  <tr key={i} className={kind}>
+                    <th scope="row">{label}</th>
+                    {years.map((year) => (
+                      <td key={year.year} className={value(year) < 0 ? "bm-minus" : undefined}>{cell(value(year))}</td>
+                    ))}
+                    <td>{Number(Math.abs((value(first) / first.sales) * 100).toFixed(1))}%</td>
                   </tr>
-                  <tr>
-                    <td aria-hidden="true">1</td>
-                    <th scope="col">Yearly Plan</th>
-                    <th scope="col">% of Sales</th>
-                    <th scope="col">Break-Even</th>
-                    <th scope="col">2027-28</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map(({ label, value, kind }, i) => {
-                    const share = (value(target) / target) * 100;
-                    return (
-                      <tr key={label} className={kind}>
-                        <td aria-hidden="true">{i + 2}</td>
-                        <th scope="row">{label}</th>
-                        <td>
-                          <i
-                            style={{
-                              width: `${Math.abs(share)}%`,
-                              background: share < 0 ? "#f0dfc0" : kind === "bm-profit" ? "#bfe0cd" : "#f4cfe8",
-                            }}
-                          />
-                          <span>{Number(Math.abs(share).toFixed(1))}%</span>
-                        </td>
-                        <td className={value(breakEven) < 0 ? "bm-minus" : undefined}>{cell(value(breakEven))}</td>
-                        <td className={value(target) < 0 ? "bm-minus" : undefined}>{cell(value(target))}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th scope="row">GST <small>Paid by customers, passed on</small></th>
+                  {years.map((year) => (
+                    <td key={year.year}>{lakhs(year.gst)}</td>
+                  ))}
+                  <td>{gst}%</td>
+                </tr>
+              </tfoot>
+            </table>
             <figure>
-              <figcaption>Sales Against Costs</figcaption>
+              <figcaption>Sales and Net Profit</figcaption>
+              <ForecastChart />
+            </figure>
+          </div>
+          <p className="bm-small">Planned figures, rounded. Share is of 2027-28 sales. Income tax at {taxPercent}% of profit. GST is added to the bill, so it is not our income.</p>
+        </ModelSheet>
+        <ModelSheet index={1}>
+          <table className="bm-steps">
+            <thead>
+              <tr>
+                <th scope="col">Step</th>
+                <th scope="col">What It Means</th>
+                <th scope="col">Share of the Bill, 2027-28</th>
+                <th scope="col">2027-28</th>
+                <th scope="col">2028-29</th>
+              </tr>
+            </thead>
+            <tbody>
+              {steps.map(({ label, means, value, left, kind }) => {
+                const bill = first.sales + first.gst;
+                return (
+                  <tr key={label} className={kind}>
+                    <th scope="row">{label}</th>
+                    <td>{means}</td>
+                    <td>
+                      <i
+                        style={{
+                          left: `${(100 * left(first)) / bill}%`,
+                          width: `${(100 * Math.abs(value(first))) / bill}%`,
+                          background: value(first) < 0 ? "#e9b25f" : kind === "bm-profit" ? "#2e8b5c" : "#c469ac",
+                        }}
+                      />
+                    </td>
+                    {[first, second].map((year) => (
+                      <td key={year.year} className={value(year) < 0 ? "bm-minus" : undefined}>{cell(value(year))}</td>
+                    ))}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </ModelSheet>
+        <ModelSheet index={2}>
+          <dl className="bm-when">
+            <div>
+              <dt>Profit Starts</dt>
+              <dd>{monthOf(profit)}</dd>
+              <dd>Sales cover the costs of the month</dd>
+            </div>
+            <div>
+              <dt>Before Income Tax</dt>
+              <dd>{monthOf(even)}</dd>
+              <dd>Profit has earned back the <Raised round /></dd>
+            </div>
+            <div>
+              <dt>Break-Even</dt>
+              <dd>{monthOf(afterTax)}</dd>
+              <dd>The <Raised round /> is back with tax paid</dd>
+            </div>
+          </dl>
+          <div className="bm-pair">
+            <figure>
+              <figcaption>Earning Back the Investment</figcaption>
+              <PaybackChart />
+            </figure>
+            <figure>
+              <figcaption>Yearly Sales Against Costs</figcaption>
               <BreakEvenChart />
             </figure>
           </div>
-          <div className="bm-charts">
-            <figure>
-              <figcaption>What Drives the Growth</figcaption>
-              <table className="bm-drivers">
-                <thead>
-                  <tr>
-                    <td />
-                    <th scope="col">2026-27</th>
-                    <th scope="col">2027-28</th>
-                    <th scope="col">2028-29</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {growth.map(([label, ...cells]) => (
-                    <tr key={label}>
-                      <th scope="row">{label}</th>
-                      {cells.map((text) => (
-                        <td key={text}>{text}</td>
-                      ))}
-                    </tr>
+        </ModelSheet>
+        <ModelSheet index={3}>
+          <table className="bm-drivers">
+            <thead>
+              <tr>
+                <th scope="col">What Changes</th>
+                <th scope="col">2026-27</th>
+                <th scope="col">2027-28</th>
+                <th scope="col">2028-29</th>
+              </tr>
+            </thead>
+            <tbody>
+              {growth.map(([label, ...cells]) => (
+                <tr key={label}>
+                  <th scope="row">{label}</th>
+                  {cells.map((text) => (
+                    <td key={text}>{text}</td>
                   ))}
-                  <tr>
-                    <th scope="row">Sales</th>
-                    <td>{lakhs(plan.thisYear)}</td>
-                    <td>{lakhs(target)}</td>
-                    <td>{lakhs(plan.nextTarget)}</td>
-                  </tr>
-                </tbody>
-              </table>
-              <p>
-                {firstRun.pieces.toLocaleString("en-US")} clothes at {unitMoney(firstRun.price)} reach
-                break-even.
-              </p>
-            </figure>
+                </tr>
+              ))}
+              <tr>
+                <th scope="row">Sales</th>
+                <td>{lakhs(plan.thisYear)}</td>
+                <td>{lakhs(plan.target)}</td>
+                <td>{lakhs(plan.nextTarget)}</td>
+              </tr>
+            </tbody>
+          </table>
+          <div className="bm-pair">
             <figure>
               <figcaption>Share of Sales by Buyer</figcaption>
               <MixChart />
             </figure>
             <figure>
-              <figcaption>Gross Margin by Revenue Stream</figcaption>
+              <figcaption>Product Margin by Revenue Stream</figcaption>
               <MarginChart />
             </figure>
           </div>
-        </div>
-      </details>
+        </ModelSheet>
+      </nav>
     </Page>
   );
 }
 
-// The nine planned heads, in rupees. They set how each of the five default groups is divided.
+// The nine planned heads, in rupees of the first plan. They set how each of the five default groups is divided.
 const fundGroups = [
   ["Making the Product", "#8f2440"],
   ["Marketing and Sales", "#d98f92"],
@@ -1822,18 +1985,18 @@ const fundGroups = [
 ] as const;
 const fundHeads: [group: number, head: string, inr: number, covers: string, inShort: string][] = [
   [0, "Product R&D and Fiber Development", 3500000, "Fiber extraction and softening, pilot equipment, prototypes, lab tests, patents and trademarks", "Fiber R&D, pilot equipment, lab tests, patents"],
-  [0, "Manufacturing and First Inventory", 5500000, "Machinery, lease, contract spinning and weaving, first 8,000–10,000 units, eco packaging, quality control", "Machinery, first 8–10k units, packaging, QC"],
+  [0, "Manufacturing and First Inventory", 5500000, "Machinery, lease, contract spinning and weaving, first 3,000–4,000 units, eco packaging, quality control", "Machinery, first 3–4k units, packaging, QC"],
   [0, "Pine Needle Supply Chain", 1300000, "Village collection hubs, training for women’s self-help groups, raw material advances, transport", "Village hubs, women’s group training, transport"],
   [1, "Brand and Marketing", 5000000, "Brand identity, content and film, digital ads, influencers, launch and PR, pop-ups, free samples", "Brand film, digital ads, influencers, pop-ups"],
   [1, "Sales and Distribution", 2500000, "Online marketplaces, retail tie-ups, corporate and B2B sales, delivery and returns", "Marketplaces, retail, B2B, delivery, returns"],
-  [2, "Team and Salaries", 3500000, "Textile technologist, design lead, marketing manager, operations executive, 4 unit staff, statutory costs", "4 key hires and 4 unit staff, 12 months"],
+  [2, "Team and Salaries", 3500000, "Textile technologist, design lead, 2 unit staff, statutory costs", "2 key hires and 2 unit staff, 12 months"],
   [3, "Technology and Operations", 1200000, "Online store, inventory software, QR traceability, office setup", "Online store, inventory, QR tracing, office"],
   [3, "Legal and Certifications", 1000000, "Legal and accounting retainers, carbon footprint study, licenses", "Legal, accounting, carbon study, licenses"],
   [4, "Contingency Reserve", 1500000, "R&D delays, raw material price swings, extra stock, unplanned costs", "R&D delays, price swings, extra stock"],
 ];
 
 /** An amount of the round. Dollars and rupees follow the switch on the slide; any other currency stays as entered. */
-function Raised({ share = 1, round = false, svg = false, lakh = false }: { share?: number; round?: boolean; svg?: boolean; lakh?: boolean }) {
+export function Raised({ share = 1, round = false, svg = false, lakh = false }: { share?: number; round?: boolean; svg?: boolean; lakh?: boolean }) {
   const Tag = svg ? "tspan" : "span";
   const value = Math.round(v.amount * share * 100) / 100;
   const inRupees = v.currency === "INR", inDollars = v.currency === "USD";
@@ -2028,10 +2191,13 @@ function Ask() {
   );
 }
 
+export const markup = (element: ReactElement) => renderToStaticMarkup(element).replace(/<link rel="preload"[^>]*>/g, "");
+
 /** Draws the deck. Without figures it is the published one. */
 export function pitchSlides(values: Values = defaults) {
   v = values;
-  plan = planOf(values);
+  if (values.preset === "raftaar") return raftaarSlides(values);
+  plan = planOf(v);
   const pages: Array<[string, ReactElement | null]> = [
     ["The Intro", <Intro lead={v.lead} tagline={v.tagline} bold={v.taglineBold} />],
     ["Problem Statement", null],
@@ -2049,11 +2215,7 @@ export function pitchSlides(values: Values = defaults) {
     ["The Ask", <Ask />],
     ["Thank You", <Closing />],
   ];
-  return pages.map(([label, element], i) => ({
-    num: i + 1,
-    label,
-    html: element ? renderToStaticMarkup(element).replace(/<link rel="preload"[^>]*>/g, "") : null,
-  }));
+  return pages.map(([label, element], i) => ({ num: i + 1, label, html: element && markup(element) }));
 }
 
 /** The Problem slide is drawn in the browser. This copy is only compared with the saved PDF. */
