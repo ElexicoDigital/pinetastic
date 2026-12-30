@@ -1,6 +1,6 @@
 const NITRA = ['Wear Test Report', 'Heat Test Report', 'Antibacterial Report', 'Soil Burial Report', 'Wash Test Report'];
 const MOU = ['HPU MoU: Stamp Paper', 'HPU MoU: Purpose', 'HPU MoU: Collaboration', 'HPU MoU: Terms', 'HPU MoU: Signatures', 'APG MoU: Purpose', 'APG MoU: Student Programs', 'APG MoU: Research', 'APG MoU: Terms', 'APG MoU: Signatures'];
-const PRODUCTS = ['Laptop & Gift Bags', 'Conference Totes', 'Degree Folders', 'Nehru Jackets', 'Pine Planters', 'Gift Totes', 'Shawls', 'Stoles', 'Himachali Caps', 'Pahari Lace'];
+const PRODUCTS = ['Laptop & Gift Bags', 'Conference Totes', 'Degree Folders', 'Nehru Jackets', 'Pine Planters', 'HIM GI Gift Kit', 'Shawls', 'Stoles', 'Himachali Caps', 'Pahari Lace'];
 /** Sheets that open from a button on a slide, in the order they stand on it. The key is the slide number and a running part number, such as "6.1". */
 const DETAILS: Record<number, string[]> = {
   3: NITRA,

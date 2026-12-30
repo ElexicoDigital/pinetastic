@@ -9,7 +9,7 @@ import Closing from '@/pitch/components/slides/Slide11'
 import { ReportSheet } from '@/pitch/components/slides/Slide3'
 import Team from '@/pitch/components/slides/Slide8'
 import MediaCoverage from './MediaCoverage.server'
-import { clientCount, Customers, Highlights, HundredNote, markup, Products } from './seedDeck.server'
+import { clientCount, Customers, Highlights, HundredNote, markup, NextYears, Products } from './seedDeck.server'
 
 // The seed deck for the RKVY RAFTAAR agri incubators, in as few slides as their template allows.
 // The order and the headings are theirs. The content is the pitch deck's: its own slide where one fits, else drawn here.
@@ -143,7 +143,7 @@ const Marketing = ({ v }: { v: Values }) => {
   )
 }
 
-/** What the template asks on two pages: the revenue model as two notes, and five years of revenue. */
+/** What the template asks on two pages: the revenue model as a note, and five years of revenue. */
 const Revenue = ({ v }: { v: Values }) => {
   const bars: { year: string; note: string; value: number }[] = [
     { year: '2025-26', note: 'Actual', value: v.previous / 1e5 },
@@ -153,12 +153,12 @@ const Revenue = ({ v }: { v: Values }) => {
   const peak = Math.max(...bars.map(b => b.value)), tall = (n: number) => Math.max(5, n / peak * 340), x = (i: number) => 50 + i * 108
   return (
     <Sheet kicker="Revenue Model: Product Sales" title="Revenue" accent="and Projection" className="rf-revenue">
-      <div className="rf-notes" data-own="INR"><HundredNote index={0} paysBack={false}/><HundredNote index={1} paysBack={false}/></div>
+      <div className="rf-notes" data-own="INR"><HundredNote paysBack={false}/><NextYears/></div>
       <section>
         <h3>Our <em>Revenue</em></h3>
         <svg viewBox="0 0 530 440" role="img" aria-label="Revenue of 2025-26, 2026-27 till date and the next three years" textAnchor="middle">
           {bars.map(({ year, note, value }, i) => <g key={year}>
-            <rect className="rf-tall" style={at(i * .12)} x={x(i) - 36} y={390 - tall(value)} width="72" height={tall(value)} fill={i < 2 ? '#d9a9cc' : '#7d2466'}/>
+            <rect className="rf-tall" style={at(i * .12)} x={x(i) - 36} y={390 - tall(value)} width="72" height={tall(value)} fill={i < 2 ? '#e6c3da' : '#8f3a7b'}/>
             <text x={x(i)} y={377 - tall(value)} fontSize="23" fontWeight="600" letterSpacing="-0.9" fill={NIGHT}>{inr(value)}</text>
             <text x={x(i)} y="414" fontSize="17" fontWeight="600" letterSpacing="-0.3" fill={NIGHT}>{year}</text><text x={x(i)} y="434" fontSize="14.500" fill="#6f5f6b">{note}</text>
           </g>)}

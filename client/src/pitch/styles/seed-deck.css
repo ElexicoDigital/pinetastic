@@ -2243,19 +2243,18 @@
   left: 50%;
   top: 50%;
   border-radius: 50%;
-  border: 1px solid rgba(240, 200, 184, 0.17);
-  animation: ak-spin 30s linear infinite;
+  border: 1px solid rgba(240, 200, 184, 0.1);
+  animation: ak-spin 90s linear infinite;
 }
 .ak-orbits i::after {
   content: "";
   position: absolute;
   left: 50%;
-  top: -3px;
-  width: 6px;
-  height: 6px;
+  top: -2px;
+  width: 3px;
+  height: 3px;
   border-radius: 50%;
-  background: #ffe9e2;
-  box-shadow: 0 0 14px 4px rgba(240, 170, 160, 0.6);
+  background: rgba(240, 200, 184, 0.45);
 }
 .ak-orbits i:nth-child(1) {
   width: 480px;
@@ -2266,14 +2265,14 @@
   width: 610px;
   height: 610px;
   margin: -305px 0 0 -305px;
-  animation-duration: 46s;
+  animation-duration: 120s;
   animation-direction: reverse;
 }
 .ak-orbits i:nth-child(3) {
   width: 760px;
   height: 760px;
   margin: -380px 0 0 -380px;
-  animation-duration: 64s;
+  animation-duration: 150s;
 }
 .ak-frame {
   position: absolute;
@@ -2316,7 +2315,7 @@
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  text-shadow: 0 0 44px rgba(240, 170, 160, 0.32);
+  text-shadow: 0 0 44px rgba(240, 170, 160, 0.12);
 }
 .ak-rule {
   width: 120px;
@@ -3860,19 +3859,30 @@
   top: 154px;
 }
 .hn {
-  width: 564px;
-}
-.hn + .hn {
-  margin-top: 16px;
+  width: 544px;
 }
 .hn h3 {
   display: flex;
   align-items: baseline;
   gap: 6px;
   margin: 0;
-  font: 600 24px/32px Inter, Arial, sans-serif;
-  letter-spacing: -0.035em;
   white-space: nowrap;
+  font: 600 23px/32px Inter, Arial, sans-serif;
+  letter-spacing: -0.035em;
+  color: #2a1226;
+}
+/* Who pays the hundred. */
+.hn h3 small {
+  display: flex;
+  gap: 14px;
+  margin-left: auto;
+  font-size: 14.5px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: #857681;
+}
+.hn h3 small b {
+  font-weight: 600;
   color: #2a1226;
 }
 .hn h3 em {
@@ -3880,133 +3890,355 @@
   font-weight: 300;
   color: #a51f86;
 }
-/* Who pays the hundred. */
-.hn h3 small {
-  display: flex;
-  gap: 14px;
-  margin-left: auto;
-  font-size: 15px;
-  font-weight: 400;
-  letter-spacing: 0;
-  color: #6f5f6b;
-}
-.hn h3 small b {
-  font-weight: 700;
-  color: #8f1874;
-}
-.hn > ul {
+.hn > .hn-note {
   display: flex;
   gap: 6px;
-  margin: 6px 0 0;
+  margin: 8px 0 0;
   padding: 0;
   list-style: none;
 }
-/* A piece of the note, with its amount and name in the open middle. */
-.hn li {
-  position: relative;
+/* Who pays the hundred: a line above the note shows how much of it comes from each buyer. */
+.hn-from {
   display: flex;
-  flex: none;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  height: 158px;
-  padding: 0 6px;
-  overflow: hidden;
-  font: 500 15px/18px Inter, Arial, sans-serif;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hn-from li {
+  flex: 0 0 0;
+  min-width: 0;
+  font: 400 14.5px/20px Inter, Arial, sans-serif;
   text-align: center;
-  color: #553049;
+  white-space: nowrap;
+  color: #6f5f6b;
 }
-.hn li:first-child {
-  padding-left: 22px;
+.hn-from li b {
+  font-weight: 600;
+  color: #2a1226;
 }
-.hn li:last-child {
-  padding-right: 22px;
+.hn-from li::after {
+  content: "";
+  display: block;
+  height: 7px;
+  margin: 3px 1px 0;
+  border: solid #dfb9d3;
+  border-width: 1px 1px 0;
 }
-.hn li img {
+/* A piece of the note carries only its amount. A line below shows how far it reaches, and its name. */
+.hn-note li {
+  flex: none;
+  font: 400 15.5px/22px Inter, Arial, sans-serif;
+  text-align: center;
+  white-space: nowrap;
+  color: #5e4a58;
+}
+.hn-note li > div {
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  height: 124px;
+  padding-top: 32px;
+  overflow: hidden;
+  box-shadow: 0 12px 20px -16px #6d1a5e80;
+}
+.hn-note li img {
   position: absolute;
   top: 0;
   max-width: none;
-  height: 158px;
+  height: 124px;
   border-radius: 0;
 }
-.hn li > b {
+.hn-note li b {
   position: relative;
-  margin-bottom: 3px;
-  font: 600 33px/38px Inter, Arial, sans-serif;
-  letter-spacing: -0.05em;
-  color: #2a1226;
+  font: 400 50px/58px "Source Serif 4", Georgia, serif;
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.03em;
+  color: #3b1a33;
 }
-.hn li > span {
-  position: relative;
+.hn-note li > span::before,
+.hn > p::before {
+  content: "";
+  display: block;
+  height: 8px;
+  margin: 7px 1px 4px;
+  border: solid #dfb9d3;
+  border-width: 0 1px 1px;
 }
-.hn li[data-tone],
-.hn li[data-tone] > b {
-  color: #7a1263;
+.hn-note li[data-last],
+.hn-note li[data-last] b {
+  font-weight: 500;
+  color: #8f1874;
 }
-.hn li[data-tone="ours"],
-.hn li[data-tone="ours"] > b {
-  color: #97207b;
-}
-.hn li[data-tone="ours"] {
-  font-size: 18px;
-  line-height: 24px;
-}
-.hn li[data-tone="ours"] > b {
-  font-size: 60px;
-  line-height: 64px;
-}
-/* What a product leaves after its own cost: all the pieces but the first. */
 .hn > p,
 .bm-page .hn > p {
-  box-sizing: border-box;
-  height: 26px;
-  margin: 5px 0 0 auto;
-  padding-top: 3px;
-  border: solid #c98bb9;
-  border-width: 0 1.5px 1.5px;
-  font-size: 15px;
-  line-height: 19px;
+  margin: 0 0 0 auto;
+  font: 400 15.5px/22px Inter, Arial, sans-serif;
   text-align: center;
   color: #8f1874;
 }
 .hn > p b {
   font-weight: 700;
 }
-.bm-grow {
-  left: 690px;
-  margin-top: 0;
-  width: 530px;
+/* The years after the note: open rows, and a soft band under what is left. */
+:is(.bm-notes, .rf-notes) .hn-years {
+  width: 544px;
+  margin-top: 26px;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  font: 400 19px/24px Inter, Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: #2a1226;
 }
-.bm-grow::before {
+.seed-page .bm-notes .hn-years thead {
+  background: none;
+}
+:is(.bm-notes, .rf-notes) .hn-years :is(th, td) {
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 400;
+  text-align: right;
+  text-transform: none;
+  letter-spacing: -0.02em;
+  color: inherit;
+}
+:is(.bm-notes, .rf-notes) .hn-years th:first-child {
+  width: 186px;
+  padding-left: 16px;
+  font-size: 16px;
+  letter-spacing: 0;
+  text-align: left;
+  color: #6f5f6b;
+}
+:is(.bm-notes, .rf-notes) .hn-years :is(th, td):last-child {
+  width: 130px;
+  padding-right: 16px;
+}
+:is(.bm-notes, .rf-notes) .hn-years thead th {
+  height: 34px;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: #a51f86;
+}
+:is(.bm-notes, .rf-notes) .hn-years thead th:first-child {
+  color: #a51f86;
+}
+:is(.bm-notes, .rf-notes) .hn-years tbody tr:last-child > * {
+  height: 46px;
+  background: #fbf0f7;
+  font-weight: 600;
+  color: #8f1874;
+}
+:is(.bm-notes, .rf-notes) .hn-years tbody tr:last-child > :first-child {
+  border-radius: 8px 0 0 8px;
+}
+:is(.bm-notes, .rf-notes) .hn-years tbody tr:last-child > :last-child {
+  border-radius: 0 8px 8px 0;
+}
+/* Four parts on one grid: heading, one line that explains it, chart. Charts in a row start and end together. */
+.seed-page.bm-page {
+  background:
+    radial-gradient(60% 80% at 100% 100%, #fbeef6, #fbeef600),
+    #fffdfe;
+}
+.bm-parts {
+  position: absolute;
+  top: 124px;
+  left: 60px;
+  display: grid;
+  grid-template: 292px auto / 528px 528px;
+  column-gap: 104px;
+}
+.bm-parts::before,
+.bm-parts::after {
   content: "";
   position: absolute;
-  top: 4px;
-  left: -33px;
-  height: 470px;
-  border-left: 1px solid #ecd6e5;
+  background: #f0dfea;
 }
-.bm-bars {
+.bm-parts::before {
+  top: 280px;
+  left: 0;
+  width: 1160px;
+  height: 1px;
+}
+.bm-parts::after {
+  top: 4px;
+  left: 580px;
+  width: 1px;
+  height: 530px;
+}
+.bm-parts .hn {
+  width: 528px;
+}
+.bm-parts .hn h3 {
+  flex-wrap: nowrap;
+  row-gap: 0;
+}
+.bm-page .bm-parts .hn h3 small {
+  margin: 0 0 0 auto;
+  font: 400 14.5px/22px Inter, Arial, sans-serif;
+}
+.bm-parts .hn > .hn-note {
+  margin-top: 6px;
+}
+.bm-page .bm-parts .hn h3 {
+  font-size: 22px;
+  line-height: 30px;
+}
+.bm-parts :is(ul, ol) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bm-page .bm-part h3 {
+  margin: 0;
+  font: 600 22px/30px Inter, Arial, sans-serif;
+  letter-spacing: -0.03em;
+  color: #2a1226;
+}
+.bm-page .bm-part h3 em {
+  font-style: normal;
+  font-weight: 300;
+  color: #a51f86;
+}
+.bm-buyers {
+  display: grid;
+  grid-template-columns: repeat(3, 134px);
+}
+.bm-buyers .bm-bar {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+  width: 84px;
+  height: 160px;
+  margin: 0 auto;
+}
+.bm-buyers span {
+  position: relative;
+  display: grid;
+  flex: 0 0 0;
+  place-items: center;
+  min-height: 0;
+  font: 500 16px/20px Inter, Arial, sans-serif;
+}
+.bm-parts .bm-key {
+  position: absolute;
+  top: 84px;
+  right: 0;
+  display: grid;
+  gap: 16px;
+  width: 124px;
+}
+.bm-key li {
+  position: relative;
+  padding-left: 26px;
+  font: 400 14.5px/18px Inter, Arial, sans-serif;
+  white-space: nowrap;
+  color: #6f5f6b;
+}
+.bm-key i {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  width: 15px;
+  height: 15px;
+}
+.bm-key b {
   display: block;
-  overflow: visible;
-  width: 530px;
-  height: 420px;
-  margin-top: 40px;
+  font-size: 15.5px;
+  line-height: 19px;
+  font-weight: 600;
+  color: #2a1226;
+}
+/* Two small words that say what the lines above and below the note mean. */
+.bm-page .bm-parts .hn .hn-says {
+  font: 500 14.5px/20px Inter, Arial, sans-serif;
+  letter-spacing: 0;
+  color: #a51f86;
+}
+.hn > .hn-says {
+  float: left;
+  margin-top: 15px;
+}
+.bm-parts .bm-says {
+  display: flex;
+  gap: 22px;
+  margin: 0 0 10px;
+  font: 400 14.5px/22px Inter, Arial, sans-serif;
+  color: #6f5f6b;
+}
+.bm-steps-up {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  text-align: center;
+}
+.bm-plot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 124px;
+  border-bottom: 1px solid #dfc3d6;
+}
+.bm-plot strong {
+  margin-bottom: 6px;
+  font: 500 24px/26px Inter, Arial, sans-serif;
+  letter-spacing: -0.04em;
+  color: #2a1226;
+}
+.bm-plot > i {
+  width: 72px;
+}
+/* What takes one year to the next stands between their bars. */
+.bm-plot small {
+  position: absolute;
+  bottom: 8px;
+  left: -44px;
+  width: 88px;
+  font: 400 14px/20px Inter, Arial, sans-serif;
+  color: #857681;
+}
+.bm-plot small b {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #8f1874;
+}
+.bm-page .bm-part h4 {
+  margin: 8px 0 2px;
+  font: 600 15px/22px Inter, Arial, sans-serif;
+  text-align: center;
+  color: #2a1226;
+}
+.bm-page .bm-steps-up p {
+  margin: 0;
+  font: 400 14px/19px Inter, Arial, sans-serif;
+  white-space: nowrap;
+  color: #857681;
+}
+.bm-page .bm-steps-up h4 + p {
+  font-weight: 500;
+  color: #8f1874;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .pd-frame .hn li + li {
+  .pd-frame .hn-note li + li {
     animation: hn-cut 0.7s cubic-bezier(0.3, 0.7, 0.2, 1) 0.5s backwards;
   }
   .pd-frame .bm-bar {
-    transform-box: fill-box;
     transform-origin: bottom;
-    animation: fm-grow 0.7s cubic-bezier(0.22, 0.68, 0.22, 1) backwards;
+    animation: bm-tall 0.7s cubic-bezier(0.22, 0.68, 0.22, 1) backwards;
   }
-  .pd-frame .bm-bars .bm-arrow {
-    animation: fm-draw 0.7s ease-in-out 0.6s backwards;
-  }
-  .pd-frame .bm-bars .bm-tip {
-    animation: fm-fade 0.2s ease-out 1.2s backwards;
+}
+@keyframes bm-tall {
+  from {
+    transform: scaleY(0);
   }
 }
 @keyframes hn-cut {

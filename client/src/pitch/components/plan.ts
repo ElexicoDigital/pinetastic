@@ -19,6 +19,14 @@ export function forecast(x: Values) {
   })
 }
 
+/** One year more than the plan holds: sales and fixed costs both grow by this much after its last year. */
+const later = 1.5
+/** The three years after the investment is paid back, in lakh rupees. The last one is worked out from the year before it. */
+export function laterYears(x: Values) {
+  const [, second, third] = forecast(x) as [unknown, ReturnType<typeof forecast>[number], ReturnType<typeof forecast>[number]]
+  return [second, third, { ...third, year: '2030-31', sales: third.sales * later, gross: third.gross * later, net: third.net * later }].map(({ year, sales, gross, net }) => ({ year, sales, gross, net }))
+}
+
 /** Month by month: sales climb in a straight line within each year and add up to its target. `left` is the money still to be earned back. */
 export function months(x: Values) {
   let rate = x.thisYear / 12, before = -invested(x), after = before

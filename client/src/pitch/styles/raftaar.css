@@ -130,8 +130,8 @@
 
 /* The two notes of the Business Model slide, and five years of revenue. */
 .rf-notes { position: absolute; left: 60px; top: 154px; }
-.rf-revenue .hn h3 { font-size: 24px; line-height: 32px; letter-spacing: -.035em; }
-.rf-revenue .hn h3 small { font-size: 15px; }
+.rf-revenue .hn h3 { font-size: 23px; line-height: 32px; letter-spacing: -.035em; }
+.rf-revenue .hn h3 small { font-size: 14.5px; letter-spacing: 0; }
 .rf-revenue > section { position: absolute; left: 690px; top: 154px; width: 530px; }
 .rf-revenue > section h3 { font-size: 26px; line-height: 34px; letter-spacing: -.035em; }
 .rf-revenue h3 em { font-style: normal; font-weight: 300; color: #a51f86; }

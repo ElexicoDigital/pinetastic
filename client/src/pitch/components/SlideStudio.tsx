@@ -23,7 +23,7 @@ const GRANTORS=['HIMCOSTE','Himachal Pradesh University','C-CAMP, Bengaluru','CS
 const YEARS=['2026-27','2027-28','2028-29','2029-30']
 // The products behind the Unit Economics buttons, in their order on the slide. The planters are in pilot and have no figures.
 const PRODUCTS:(UnitKey|null)[]=['laptop','conference','folder','jacket',null,'gift','shawl','stole','cap','lace']
-const CARDS:[CardKey,string][]=[['laptop','Laptop & Gift Bags'],['conference','Conference Totes'],['folder','Degree Folders'],['jacket','Nehru Jackets'],['gift','Gift Totes']]
+const CARDS:[CardKey,string][]=[['laptop','Laptop & Gift Bags'],['conference','Conference Totes'],['folder','Degree Folders'],['jacket','Nehru Jackets'],['gift','HIM GI Gift Kit']]
 type Box={left:number;top:number;width:number;height:number}
 /** The field being edited: `was` for a text, `at` and `base` for the values and words before the change. */
 type Editing={holder:Element;was:string|undefined;at:Values;base:string[]}

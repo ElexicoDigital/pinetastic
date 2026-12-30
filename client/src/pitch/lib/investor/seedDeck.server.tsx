@@ -13,7 +13,7 @@ import MediaCoverage from "./MediaCoverage.server.tsx";
 import Problem from "@/pitch/components/slides/Slide2";
 import { money, type CardKey, type UnitKey, type Values } from "@/pitch/components/editModel";
 import { defaults } from "./deckValues.server";
-import { forecast, gst, incomeTax, invested, milestones, months, planRate, uses } from "@/pitch/components/plan";
+import { forecast, laterYears, gst, incomeTax, invested, milestones, months, planRate, uses } from "@/pitch/components/plan";
 import { totalPercent } from "@/pitch/components/allocations";
 import { kindOf } from "@/pitch/components/grants";
 import { ExternalLink, Folders, ArrowLeft, ArrowRight } from "lucide-react";
@@ -403,9 +403,9 @@ const unitEconomics: Record<string, UnitEcon> = {
   },
   gift: {
     id: "gift",
-    name: "Gift Tote (Benchmark: 14×12×5 in)",
+    name: "HIM GI Gift Kit (Bag: 14×12×5 in)",
     subtitle: "Reusable pine-fiber carry bag",
-    img: "/pine/776.png",
+    img: "/pine/gift-kit-et01.webp",
     blend: "60% pine · 40% cotton",
     fabricG: 150,
     pineG: 90,
@@ -528,7 +528,7 @@ const photoCrops: Record<string, [number, number, number, number, number, number
   "/pine/degree.png": [38, 57, 1019, 1336, 1098, 1433],
   "/pine/869.png": [14, 20, 658, 481, 692, 538],
   "/pine/787.png": [19, 229, 635, 408, 667, 687],
-  "/pine/776.png": [80, 42, 272, 471, 432, 592],
+  "/pine/gift-kit-et01.webp": [0, 0, 600, 1089, 600, 1089],
 };
 
 /** Files that show several pieces: the card uses one, the unit-economics sheet shows them all. */
@@ -752,8 +752,8 @@ const products = [
     ueKey: "planter",
   },
   {
-    src: "/pine/776.png",
-    name: "Gift Totes",
+    src: "/pine/gift-kit-et01.webp",
+    name: "HIM GI Gift Kit",
     unitsSold: "Bulk Orders",
     margin: "53% est.",
     ueKey: "gift",
@@ -1343,9 +1343,9 @@ function Ring({ parts, label }: { parts: { name: string; color: string; share: n
 const periods = ["2026-27", "2027-28", "2028-29"];
 const salesMix = () => periods.map((period, i) => ({ period, mix: v.mix[i]! }));
 const buyers = [
-  ["B2B", "Companies and Institutes", "#7d2468"],
-  ["B2C", "Online Buyers", "#b76ba1"],
-  ["B2G", "Government", "#ecd3e5"],
+  ["B2B", "Companies and Institutes", "#8f3a7b"],
+  ["B2C", "Online Buyers", "#d59ac5"],
+  ["B2G", "Government", "#f2deec"],
 ] as const;
 
 const streams = [
@@ -1451,7 +1451,7 @@ function MixChart() {
                   x={35 + c * 78}
                   y={172 - (below + share / 2) * 1.62 + 3.5}
                   fontWeight="600"
-                  fill={i === 2 ? "#3a0d31" : "#fff"}
+                  fill={i ? "#3a0d31" : "#fff"}
                 >
                   {share}%
                 </text>
@@ -1526,148 +1526,192 @@ function ofHundred(value: number) {
   );
 }
 
-const evenLabel = () => {
-  const { afterTax: even } = milestones(v);
-  return even ? `Break-Even, Month ${even}` : "Break-Even After Month 36";
-};
-
-// Our own engraved note: light pieces for costs, a pink one for the investment and a richer pink one for profit.
+// Our own engraved note: light paper for costs and a pink one for what is left.
 // Files in public/ are cached by name, so a changed note needs a new name.
-const notes = { cost: "/pine/note-cost-d16f918f.svg", back: "/pine/note-back-b25ca7fc.svg", profit: "/pine/note-profit-8b8fab85.svg" };
+const notes = { cost: "/pine/note-cost-aad30f96.svg", back: "/pine/note-back-72be50ec.svg" };
 
 /**
- * Every 100 earned in a year: who pays it, and where it goes, as one bank note cut into pieces.
- * The first year shows every cost, so what is left is the real sum that pays the round back.
- * After that it shows the profit on the products, and says that team, marketing and tax are not off it yet.
+ * Every 100 earned in 2027-28 as one bank note: who pays it stands above, where it goes is marked below, piece by piece.
+ * Every cost is taken off, so the last piece is the real sum that pays the round back.
  */
-export function HundredNote({ index, paysBack = true }: { index: number; paysBack?: boolean }) {
-  const { year, sales, making, fixed, back, ours, mix } = uses(v)[index]!;
+export function HundredNote({ paysBack = true, wide = 544, income }: { paysBack?: boolean; wide?: number; income?: boolean }) {
+  const { year, sales, making, back, ours, mix } = uses(v)[0]!;
   const share = (value: number) => Math.round((100 * value) / sales);
-  const cost = share(making), team = share(fixed), left = share(back + ours), taxed = 100 - cost - team - left;
-  const full = index === 0 && left >= 12;
-  const parts: { name: string; value: number; tone?: string }[] = full
-    ? [
-        { name: "Product Cost", value: cost },
-        ...(taxed >= 8
-          ? [{ name: "Team and Marketing", value: team }, { name: "Income Tax", value: taxed }]
-          : [{ name: "Team, Marketing, Tax", value: team + taxed }]),
-        { name: paysBack ? "Investment Paid Back" : "Our Net Profit", value: left, tone: "back" },
-      ]
-    : [
-        { name: "Product Cost", value: cost },
-        { name: "Our Product Profit", value: 100 - cost, tone: "ours" },
-      ];
-  // Every note is 564 px wide, with a 6 px cut between its pieces.
-  const width = (percent: number) => (percent * (564 - 6 * (parts.length - 1))) / 100;
+  const cost = share(making), left = Math.max(0, share(back + ours));
+  const parts = [
+    { name: "Product Cost", value: cost },
+    { name: "Team, Marketing, Tax", value: 100 - cost - left },
+    { name: paysBack ? "Investment Paid Back" : income ? "Net Profit" : "Our Net Profit", value: left, last: true },
+  ].filter(({ value }) => value > 0);
+  // The note is `wide` px wide, with a 6 px cut between its pieces.
+  const width = (percent: number) => (percent * (wide - 6 * (parts.length - 1))) / 100;
   return (
     <section className="hn">
       <h3>
         Every {ofHundred(100)} <em>in {year}</em>
-        <small>From{buyers.map(([type], i) => mix[i]! > 0 && <span key={type}>{type} <b>{mix[i]}%</b></span>)}</small>
+        {income ? <small className="hn-says">Who Pays Us</small> : <small>
+          From
+          {buyers.map(([type], i) => mix[i]! > 0 && (
+            <span key={type}>
+              {type} <b>{ofHundred(mix[i]!)}</b>
+            </span>
+          ))}
+        </small>}
       </h3>
-      <ul>
-        {parts.map(({ name, value, tone }, i) => (
-          <li key={name} data-tone={tone} style={{ width: width(value) }}>
-            <img src={tone === "ours" ? notes.profit : tone ? notes.back : notes.cost} alt="" decoding="sync" style={{ width: width(100), left: -width(parts.slice(0, i).reduce((sum, part) => sum + part.value, 0)) }} />
-            <b>{ofHundred(value)}</b>
+      {income && (
+        <ul className="hn-from">
+          {buyers.map(([type], i) => mix[i]! > 0 && (
+            <li key={type} style={{ flexGrow: mix[i] }}>
+              {["Companies", "Online", "Government"][i]} <b>{ofHundred(mix[i]!)}</b>
+            </li>
+          ))}
+        </ul>
+      )}
+      <ul className="hn-note">
+        {parts.map(({ name, value, last }, i) => (
+          <li key={name} data-last={last} style={{ width: width(value) }}>
+            <div>
+              <img src={last ? notes.back : notes.cost} alt="" decoding="sync" style={{ width: width(100), left: -width(parts.slice(0, i).reduce((sum, part) => sum + part.value, 0)) }} />
+              <b>{ofHundred(value)}</b>
+            </div>
             <span>{name}</span>
           </li>
         ))}
       </ul>
-      <p style={{ width: width(100 - cost) + (parts.length - 2) * 6 }}>
-        {full ? <>Product Profit <b>{ofHundred(100 - cost)}</b></> : "Before Team, Marketing and Tax"}
+      {income && <small className="hn-says">Where It Goes</small>}
+      <p style={{ width: wide - width(cost) - 6 }}>
+        Product Profit <b>{ofHundred(100 - cost)}</b>
       </p>
     </section>
   );
 }
 
-/** Revenue bars on one scale, split by buyer, naming the biggest one and what moves each year to the next. */
-function RevenueBars() {
-  const base = 302;
-  const width = 76;
-  const steps = [
-    [59, plan.thisYear, "2026-27", ["Non-Wearables", "Offline Deals", "Only in Himachal"]],
-    [268, plan.target, "2027-28", ["+ Wearables", "All India, Online", "Entering Global Markets"]],
-    [460, plan.nextTarget, "2028-29", ["+ Co-Products", "Cellulose and Lignin", "Expanding Globally"]],
+/** The three years after that. */
+export function NextYears() {
+  const years = laterYears(v);
+  const rows = [
+    ["Revenue", "sales"],
+    [`Product Profit (${v.margin}%)`, "gross"],
+    ["Net Profit", "net"],
   ] as const;
-  const height = (sales: number) => Math.max(6, Math.round((sales / Math.max(plan.thisYear, plan.target, plan.nextTarget)) * 220));
-  // Government on top, then consumers, then companies.
-  const order = [2, 1, 0] as const;
   return (
-    <svg className="bm-bars" viewBox="0 0 530 420" role="img" aria-label="Revenue in 2026-27, 2027-28 and 2028-29, with the biggest buyer">
-      <path d="M0 302.5 H530" stroke="#dcbfd4" />
-      {steps.map(([x, sales, year, notes], i) => {
-        const tall = height(sales);
-        const top = base - tall;
-        const left = x - width / 2;
-        const mix = v.mix[i]!;
-        const share = Math.max(...mix);
-        const [type, , color] = buyers[mix.indexOf(share)]!;
-        let done = 0;
-        return (
-          <g key={year} textAnchor="middle" fill="#2a1226">
-            <g className="bm-bar">
-              {order.map((k) => {
-                const from = done / 100;
-                const part = mix[k]! / 100;
-                done += mix[k]!;
-                // The first bar is too low to stack, so its parts stand side by side.
-                return i ? (
-                  <rect key={k} x={left} y={top + from * tall} width={width} height={part * tall} fill={buyers[k][2]} />
-                ) : (
-                  <rect key={k} x={left + from * width} y={top} width={part * width} height={tall} fill={buyers[k][2]} />
-                );
-              })}
-            </g>
-            <text x={x} y={top - 32} fontSize="26" fontWeight="600" letterSpacing="-0.9">
-              {lakhs(sales, true)}
-            </text>
-            <rect x={x - 41} y={top - 21.5} width="10" height="10" fill={color} />
-            <text x={x + 8} y={top - 11} fontSize="15" fill="#6f5f6b">
-              {share}% {type}
-            </text>
-            <text x={x} y="329" fontSize="18" fontWeight="600" letterSpacing="-0.3">
-              {year}
-            </text>
-            {notes.map((note, line) => (
-              <text
-                key={note}
-                x={x}
-                y={351 + line * 19}
-                fontSize="14.5"
-                fontWeight={line ? 400 : 600}
-                fill={line ? "#6f5f6b" : "#2a1226"}
-              >
-                {note}
-              </text>
+    <table className="hn-years">
+      <thead>
+        <tr>
+          <th scope="col">Next Three Years</th>
+          {years.map(({ year }) => (
+            <th scope="col" key={year}>{year}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(([name, key]) => (
+          <tr key={key}>
+            <th scope="row">{name}</th>
+            {years.map((year) => (
+              <td key={year.year}>{lakhs(year[key], true)}</td>
             ))}
-          </g>
-        );
-      })}
-      <g textAnchor="middle" fontSize="14.5" fill="#6f5f6b">
-        <text x="165" y="206" fontSize="19" fontWeight="600" letterSpacing="-0.6" fill="#8f1874">
-          {v.grant ? times(plan.target / plan.thisYear) : <Raised svg round />}
-        </text>
-        <text x="165" y="242">
-          {v.grant ? "Growth" : v.stage}
-        </text>
-        <text x="365" y="206" fontSize="19" fontWeight="600" letterSpacing="-0.6" fill="#8f1874">
-          {times(plan.nextTarget / plan.target)}
-        </text>
-        <text x="365" y="242">
-          Growth
-        </text>
-      </g>
-      <g fill="none" stroke="#b978a8" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <path className="bm-arrow" pathLength="1" d="M130 220 H200" />
-        <path className="bm-tip" d="M194 214 L200 220 L194 226" />
-        <path className="bm-arrow" pathLength="1" d="M330 220 H400" />
-        <path className="bm-tip" d="M394 214 L400 220 L394 226" />
-      </g>
-      <text x={(milestones(v).afterTax ?? 0) > 12 ? 460 : 268} y="410" fontSize="14.5" fontWeight="600" textAnchor="middle" fill="#8f1874">
-        {evenLabel()}
-      </text>
-    </svg>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+// Graded plum shades, deepest first: the main one, the second and the palest.
+const shades = [
+  ["#6d1a5e", "#b3549a"],
+  ["#c57fb2", "#dfaed0"],
+  ["#ead2e2", "#f3e3ed"],
+] as const;
+const graded = (i: 0 | 1 | 2) => `linear-gradient(to top, ${shades[i][0]}, ${shades[i][1]})`;
+
+/** Who buys, year by year. Every column is the whole year; the key stands beside them in the same order. */
+function BuyerMix() {
+  const years = salesMix();
+  return (
+    <section className="bm-part">
+      <h3>
+        Revenue <em>Channels</em>
+      </h3>
+      <p className="bm-says">Who Buys from Us</p>
+      <ol className="bm-buyers">
+        {years.map(({ period, mix }) => (
+          <li key={period}>
+            <div className="bm-bar">
+              {buyers.map(([type], i) => mix[i]! > 0 && (
+                <span key={type} style={{ flexGrow: mix[i], background: graded(i as 0 | 1 | 2), color: i ? "#4a1c40" : "#fff" }}>
+                  {mix[i]}%
+                </span>
+              ))}
+            </div>
+            <h4>{period}</h4>
+          </li>
+        ))}
+      </ol>
+      <ul className="bm-key">
+        {[...buyers].reverse().map(([type, name], i) => (
+          <li key={type}>
+            <i style={{ background: graded((2 - i) as 0 | 1 | 2) }} />
+            <b>{type}</b>
+            {name.split(" and ")[0]}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** One measure over three years, drawn to scale, with a word or two under each year. */
+function YearBars({ steps, shade }: { steps: { year: string; value: number; push?: React.ReactNode; notes: string[] }[]; shade: 0 | 1 }) {
+  const peak = Math.max(...steps.map(({ value }) => value));
+  return (
+    <ol className="bm-steps-up">
+      {steps.map(({ year, value, push, notes }) => (
+        <li key={year}>
+          <div className="bm-plot">
+            {push && <small>{push}</small>}
+            <strong>{lakhs(value)}</strong>
+            <i className="bm-bar" style={{ height: Math.max(3, (value / peak) * 88), background: graded(shade) }} />
+          </div>
+          <h4>{year}</h4>
+          {notes.map((note) => (
+            <p key={note}>{note}</p>
+          ))}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function GrowthSteps() {
+  return (
+    <section className="bm-part">
+      <h3>
+        Revenue <em>Growth</em>
+      </h3>
+      <p className="bm-says">Total Sales Each Year</p>
+      <YearBars
+        shade={0}
+        steps={[
+          { year: "2026-27", value: plan.thisYear, notes: ["Non-Wearables", "Only in Himachal"] },
+          { year: "2027-28", value: plan.target, push: <><b>{v.grant ? times(plan.target / plan.thisYear) : <Raised round />}</b>{v.grant ? "Growth" : v.stage}</>, notes: ["+ Wearables", "All India, Online"] },
+          { year: "2028-29", value: plan.nextTarget, push: <><b>{times(plan.nextTarget / plan.target)}</b>Growth</>, notes: ["+ Co-Products", "Expanding Globally"] },
+        ]}
+      />
+    </section>
+  );
+}
+
+function YearsAhead() {
+  return (
+    <section className="bm-part">
+      <h3>
+        Net <em>Profit</em>
+      </h3>
+      <p className="bm-says">What Is Left After All Costs and Tax</p>
+      <YearBars shade={1} steps={forecast(v).map(({ year, sales, net }) => ({ year, value: net, notes: [`${Math.round((100 * net) / sales)}% of Revenue`] }))} />
+    </section>
   );
 }
 
@@ -1816,16 +1860,12 @@ function Business() {
       accent="Model"
     >
       <CurrencySwitch showRate={false} />
-      <div className="bm-notes">
-        <HundredNote index={0} />
-        <HundredNote index={1} />
+      <div className="bm-parts">
+        <HundredNote wide={528} income paysBack={false} />
+        <BuyerMix />
+        <GrowthSteps />
+        <YearsAhead />
       </div>
-      <section className="bm-grow">
-        <h3>
-          Our Revenue <em>Streams</em>
-        </h3>
-        <RevenueBars />
-      </section>
       <nav className="bm-tabs" aria-label="Business model pages">
         <ModelSheet index={0}>
           <div className="bm-forecast">
