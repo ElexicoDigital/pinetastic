@@ -988,12 +988,12 @@ function Partners() {
         <ArrowRight size={18} strokeWidth={2} aria-hidden="true" />
       </summary>
       <div className="pt-sheet" role="dialog" aria-label="MoA and Partnerships">
-        <p className="pt-kicker">MoA and Partnerships</p>
+        <p className="pt-kicker">Partners in Himachal Pradesh</p>
         <h2>
-          {governmentPartners.length + privatePartners.length} Partners in <em>Himachal Pradesh</em>
+          MoA and <em>Partnerships</em>
         </h2>
         <div className="seed-customers">
-          {([["Government Institutions", governmentPartners], ["Private Institutions", privatePartners]] as const).map(([title, partners]) => (
+          {([["Government Departments & Institutions", governmentPartners], ["Private Institutions & Corporates", privatePartners]] as const).map(([title, partners]) => (
             <section key={title}>
               <h3>
                 {title}
