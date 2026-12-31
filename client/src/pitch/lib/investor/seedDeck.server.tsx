@@ -959,6 +959,69 @@ export function Customers() {
   );
 }
 
+// Everyone we have an agreement or a partnership with. `page` is the first page of the signed agreement in MouSheet.
+type Partner = Customer & { page?: number };
+const governmentPartners: Partner[] = [
+  { name: "Himachal Pradesh\nUniversity", logo: hpuLogo, page: 0 },
+  { name: "CSK Himachal Pradesh\nKrishi Vishvavidyalaya", logo: "/pine/raftaar/csk-logo.webp" },
+  { name: "Uttishthati Foundation\nITBI, NIT Hamirpur", logo: nitLogo },
+  { name: "Department of Industries\nof Himachal Pradesh", logo: "/pine/hp.png", mark: "Government of Himachal Pradesh" },
+  { name: "IIM Sirmaur", logo: "/pine/iim.png" },
+  { name: "HIMUDA", logo: "/pine/himuda.png" },
+  { name: "HIPA, Shimla", logo: "/pine/hipa.png", mark: "Government of Himachal Pradesh" },
+  { name: "Himachal Pradesh\nNational Law University", logo: "/pine/hpnlu.png" },
+];
+const privatePartners: Partner[] = [
+  { name: "APG University,\nShimla", logo: "/pine/apg.png", mark: "Alakh Prakash Goyal Shimla University", page: 5 },
+  { name: "Sri Sai University,\nPalampur", logo: "/pine/sri-sai.webp" },
+  { name: "Career Point University,\nHamirpur", logo: "/pine/career-point.webp" },
+  { name: "Jaypee University (JUIT),\nWaknaghat", logo: "/pine/juit.webp" },
+  { name: "Run and Thrive\nPvt. Ltd.", logo: "/pine/run-thrive.webp" },
+];
+
+/** A quiet link at the foot of the slide. It opens a full page with every partner, and the signed agreements from there. */
+function Partners() {
+  return (
+    <details className="ue-details pt" data-ue-group="partners">
+      <summary className="pt-more">
+        <span>MoA and Partnerships</span>
+        <ArrowRight size={18} strokeWidth={2} aria-hidden="true" />
+      </summary>
+      <div className="pt-sheet" role="dialog" aria-label="MoA and Partnerships">
+        <p className="pt-kicker">MoA and Partnerships</p>
+        <h2>
+          {governmentPartners.length + privatePartners.length} Partners in <em>Himachal Pradesh</em>
+        </h2>
+        <div className="seed-customers">
+          {([["Government Institutions", governmentPartners], ["Private Institutions", privatePartners]] as const).map(([title, partners]) => (
+            <section key={title}>
+              <h3>
+                {title}
+                <span>{partners.length}</span>
+              </h3>
+              <ul>
+                {partners.map(({ name, logo, mark, page }) => (
+                  <li key={name} data-client={name.replace("\n", " ")}>
+                    <div className="client-mark">
+                      <img src={logo} alt={mark ?? ""} />
+                    </div>
+                    <span>{name}</span>
+                    {page !== undefined && (
+                      <button type="button" className="pt-view" data-agreement={page}>
+                        View MoA <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </div>
+    </details>
+  );
+}
+
 const events = [
   [catalyst, "IIT Mandi Catalyst", "Custom Conference Bags"],
   [hpu, "Himachal Pradesh University", "Memorandum of Understanding (MoU)"],
@@ -1003,6 +1066,7 @@ export function Highlights() {
           </figure>
         ))}
       </div>
+      <Partners />
       <MouSheet />
     </Page>
   );

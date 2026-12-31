@@ -4727,3 +4727,95 @@
 .mou .nf-zoom button {
   color: #3a2315;
 }
+.mou-scans:not([open]) > summary {
+  display: none;
+}
+.mou-scans[open] > summary::after {
+  content: "← Back to Partners";
+}
+/* The figures stand closer together, so the partners link has the right end to itself. */
+.field-page .field-impact {
+  grid-template-columns: 300px 250px 300px;
+}
+/* Partners: a quiet link at the foot of the field slide opens a page like the customers one. */
+.pt:not([open]) > .pt-more {
+  position: absolute;
+  z-index: 3;
+  right: 60px;
+  bottom: 52px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 17px/24px Inter, Arial, sans-serif;
+  letter-spacing: -0.01em;
+  list-style: none;
+  cursor: pointer;
+  color: #954320;
+}
+.pt-more::-webkit-details-marker {
+  display: none;
+}
+.pt[open] > .pt-more {
+  display: flex;
+  align-items: center;
+  font: 600 15px/20px Inter, Arial, sans-serif;
+  list-style: none;
+  cursor: pointer;
+}
+.mou-scans .nf-zoom {
+  right: 232px;
+}
+.pt-more svg {
+  transition: transform 0.2s;
+}
+.pt-more:hover svg {
+  transform: translateX(4px);
+}
+.pt-sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  box-sizing: border-box;
+  padding: 40px 60px 0;
+  background: #fffefa;
+}
+.field-page .pt-kicker {
+  margin: 0;
+  font: 600 13.5px/18px Inter, Arial, sans-serif;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #954320;
+}
+.pt-sheet .seed-customers {
+  top: 142px;
+}
+.pt-sheet .seed-customers section + section {
+  margin-top: 24px;
+}
+.pt-sheet .seed-customers ul {
+  gap: 20px 0;
+}
+.pt-sheet .seed-customers section:first-child li {
+  width: 290px;
+}
+.pt-sheet .seed-customers section + section li {
+  width: 232px;
+}
+.pt-sheet .seed-customers li:is([data-client^="Career"], [data-client^="Run"]) {
+  --mark-width: 116px;
+}
+.pt-view {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 600 14px/20px Inter, Arial, sans-serif;
+  cursor: pointer;
+  color: #a24520;
+}
+.pt-view:hover {
+  text-decoration: underline;
+}

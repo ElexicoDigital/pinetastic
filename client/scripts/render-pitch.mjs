@@ -108,7 +108,7 @@ try {
   mkdirSync('private', { recursive: true });
   // The first file holds the slides, the second one the slides with their buttons and then every detail page.
   await save('private/Pinetastic.pdf', slides);
-  const counts = { 3: 5, 5: 1, 6: 10, 8: 10, 12: 4, 14: 1 };
+  const counts = { 3: 5, 5: 1, 6: 10, 8: 11, 12: 4, 14: 1 };
   const details = Object.entries(counts).flatMap(([num, n]) => Array.from({ length: n }, (_, i) => `${num}.${i + 1}`));
   await evaluate(`window.dispatchEvent(new CustomEvent('pitch:prepare', { detail: ${JSON.stringify({ details, buttons: true })} }))`);
   await until(`document.querySelectorAll('.pd-print-page').length === ${slides + details.length}`, 'the detail pages');

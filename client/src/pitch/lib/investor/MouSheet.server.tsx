@@ -19,9 +19,9 @@ const agreements: { name: string; when: string; pages: [src: string, title: stri
   ] },
 ]
 
-/** A button that opens the scanned agreements over the slide. */
+/** The scanned agreements over the slide. The partners page opens them, so this has no button of its own while closed. */
 export const MouSheet = () => (
-  <details className="mou" data-ue-group="mou">
+  <details className="mou mou-scans" data-ue-group="mou">
     <summary><FileText size={14}/><span>View MoUs</span></summary>
     <section className="nf-report">
       <header>Signed With Two Universities</header>

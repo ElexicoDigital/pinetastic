@@ -189,6 +189,18 @@ export function PitchDeck({ slides: originals, published }: { slides: DeckSlide[
       stepSheet(current, Number(by)).querySelector<HTMLElement>(`[data-ue-step="${by}"]`)?.focus({ preventScroll: true });
       return;
     }
+    // The partners page and the signed agreements take each other's place.
+    const agreement = target.closest<HTMLElement>('[data-agreement]');
+    const scans = article.querySelector<HTMLDetailsElement>('.mou-scans');
+    const partners = article.querySelector<HTMLDetailsElement>('.pt');
+    if (scans && partners && (agreement || (scans.open && target.closest('.mou-scans > summary')))) {
+      e.preventDefault();
+      partners.open = !agreement;
+      scans.open = !!agreement;
+      const page = agreement && scans.querySelector('.nf-pages')?.children[Number(agreement.dataset['agreement'])];
+      if (page) page.parentElement!.scrollTop = (page as HTMLElement).offsetTop;
+      return;
+    }
     const zoomButton = target.closest<HTMLElement>('[data-report-zoom]');
     if (zoomButton) {
       zoomReport(zoomButton);
