@@ -7,7 +7,7 @@ const DETAILS: Record<number, string[]> = {
   5: ['Expansion Plan'],
   6: PRODUCTS,
   8: MOU,
-  12: ['3-Year Forecast', 'Costs and Tax', 'Break-Even', 'Growth and Margins'],
+  12: ['3-Year Forecast', 'Costs and Profit', 'Break-Even', 'Growth and Margins'],
   14: ['Full Breakdown'],
   105: NITRA,
   121: PRODUCTS,

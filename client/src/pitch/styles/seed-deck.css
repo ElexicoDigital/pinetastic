@@ -3971,6 +3971,20 @@
   font-weight: 500;
   color: #8f1874;
 }
+/* Keeps the number clear of the gold thread. */
+.hn-note li[data-last]:not(:last-child) > div {
+  padding-left: 72px;
+}
+.hn-note li[data-slim] b {
+  font-size: 24px;
+}
+.hn-note li[data-slim] > span {
+  display: block;
+  margin: 0 -6px;
+}
+.hn-note li[data-slim] > span::before {
+  margin-inline: 7px;
+}
 .hn > p,
 .bm-page .hn > p {
   margin: 0 0 0 auto;

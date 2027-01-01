@@ -13,7 +13,7 @@ import MediaCoverage from "./MediaCoverage.server.tsx";
 import Problem from "@/pitch/components/slides/Slide2";
 import { money, type CardKey, type UnitKey, type Values } from "@/pitch/components/editModel";
 import { defaults } from "./deckValues.server";
-import { forecast, laterYears, gst, incomeTax, invested, milestones, months, planRate, uses } from "@/pitch/components/plan";
+import { forecast, laterYears, gst, invested, milestones, months, planRate, uses } from "@/pitch/components/plan";
 import { totalPercent } from "@/pitch/components/allocations";
 import { kindOf } from "@/pitch/components/grants";
 import { ExternalLink, Folders, ArrowLeft, ArrowRight } from "lucide-react";
@@ -1596,16 +1596,18 @@ const notes = { cost: "/pine/note-cost-aad30f96.svg", back: "/pine/note-back-72b
 
 /**
  * Every 100 earned in 2027-28 as one bank note: who pays it stands above, where it goes is marked below, piece by piece.
- * Every cost is taken off, so the last piece is the real sum that pays the round back.
+ * What is left is the profit before income tax. In the investor deck a part of it is the payback of the round: the round as a share of the sales.
  */
 export function HundredNote({ paysBack = true, wide = 544, income }: { paysBack?: boolean; wide?: number; income?: boolean }) {
   const { year, sales, making, back, ours, mix } = uses(v)[0]!;
   const share = (value: number) => Math.round((100 * value) / sales);
   const cost = share(making), left = Math.max(0, share(back + ours));
+  const recovered = paysBack ? Math.min(left, share(back)) : 0;
   const parts = [
     { name: "Product Cost", value: cost },
-    { name: "Team, Marketing, Tax", value: 100 - cost - left },
-    { name: paysBack ? "Investment Paid Back" : income ? "Net Profit" : "Our Net Profit", value: left, last: true },
+    { name: "Running Costs", value: 100 - cost - left },
+    { name: "Payback", value: recovered, last: true },
+    { name: recovered ? "Profit" : "Profit Before Tax", value: left - recovered, last: true },
   ].filter(({ value }) => value > 0);
   // The note is `wide` px wide, with a 6 px cut between its pieces.
   const width = (percent: number) => (percent * (wide - 6 * (parts.length - 1))) / 100;
@@ -1626,14 +1628,14 @@ export function HundredNote({ paysBack = true, wide = 544, income }: { paysBack?
         <ul className="hn-from">
           {buyers.map(([type], i) => mix[i]! > 0 && (
             <li key={type} style={{ flexGrow: mix[i] }}>
-              {["Companies", "Online", "Government"][i]} <b>{ofHundred(mix[i]!)}</b>
+              {type} <b>{ofHundred(mix[i]!)}</b>
             </li>
           ))}
         </ul>
       )}
       <ul className="hn-note">
         {parts.map(({ name, value, last }, i) => (
-          <li key={name} data-last={last} style={{ width: width(value) }}>
+          <li key={name} data-last={last} data-slim={value < 12 || undefined} style={{ width: width(value) }}>
             <div>
               <img src={last ? notes.back : notes.cost} alt="" decoding="sync" style={{ width: width(100), left: -width(parts.slice(0, i).reduce((sum, part) => sum + part.value, 0)) }} />
               <b>{ofHundred(value)}</b>
@@ -1644,7 +1646,7 @@ export function HundredNote({ paysBack = true, wide = 544, income }: { paysBack?
       </ul>
       {income && <small className="hn-says">Where It Goes</small>}
       <p style={{ width: wide - width(cost) - 6 }}>
-        Product Profit <b>{ofHundred(100 - cost)}</b>
+        Gross Profit <b>{ofHundred(100 - cost)}</b>
       </p>
     </section>
   );
@@ -1655,8 +1657,8 @@ export function NextYears() {
   const years = laterYears(v);
   const rows = [
     ["Revenue", "sales"],
-    [`Product Profit (${v.margin}%)`, "gross"],
-    ["Net Profit", "net"],
+    [`Gross Profit (${v.margin}%)`, "gross"],
+    ["Profit Before Tax", "profit"],
   ] as const;
   return (
     <table className="hn-years">
@@ -1768,13 +1770,14 @@ function GrowthSteps() {
 }
 
 function YearsAhead() {
+  const { even } = milestones(v);
   return (
     <section className="bm-part">
       <h3>
-        Net <em>Profit</em>
+        Profit <em>Before Tax</em>
       </h3>
-      <p className="bm-says">What Is Left After All Costs and Tax</p>
-      <YearBars shade={1} steps={forecast(v).map(({ year, sales, net }) => ({ year, value: net, notes: [`${Math.round((100 * net) / sales)}% of Revenue`] }))} />
+      <p className="bm-says">What Is Left After All Costs</p>
+      <YearBars shade={1} steps={forecast(v).map(({ year, sales, profit }, i) => ({ year, value: profit, notes: [`${Math.round((100 * profit) / sales)}% of Revenue`, ...(i || v.grant ? [] : [even ? `${even}-Month Payback` : "Payback"])] }))} />
     </section>
   );
 }
@@ -1791,10 +1794,10 @@ function ForecastChart() {
   const peak = Math.max(...years.map(({ sales }) => sales));
   const tall = (value: number) => Math.max(2, (Math.max(0, value) / peak) * 290);
   return (
-    <svg viewBox="0 0 400 420" role="img" aria-label="Sales and net profit of each year">
-      {years.map(({ year, sales, net }, i) => (
+    <svg viewBox="0 0 400 420" role="img" aria-label="Sales and profit before tax of each year">
+      {years.map(({ year, sales, profit }, i) => (
         <g key={year} textAnchor="middle" fontSize="14.5" fontWeight="600">
-          {([[sales, "#a51f86", "#8f1874"], [net, "#2e8b5c", "#17633d"]] as const).map(([value, fill, ink], k) => (
+          {([[sales, "#a51f86", "#8f1874"], [profit, "#2e8b5c", "#17633d"]] as const).map(([value, fill, ink], k) => (
             <g key={fill}>
               <rect x={12 + i * 134 + k * 57} y={372 - tall(value)} width="50" height={tall(value)} fill={fill} />
               <text x={37 + i * 134 + k * 57} y={364 - tall(value)} fill={ink}>
@@ -1812,7 +1815,7 @@ function ForecastChart() {
         <rect x="12" y="14" width="12" height="12" fill="#a51f86" />
         <text x="31" y="25">Sales</text>
         <rect x="88" y="14" width="12" height="12" fill="#2e8b5c" />
-        <text x="107" y="25">Net Profit</text>
+        <text x="107" y="25">Profit Before Tax</text>
       </g>
     </svg>
   );
@@ -1821,12 +1824,12 @@ function ForecastChart() {
 /** The round is spent first and then earned back by profit, month by month over two years. */
 function PaybackChart() {
   const list = months(v).slice(0, 24);
-  const points = [-invested(v), ...list.map((month) => month.after)];
+  const points = [-invested(v), ...list.map((month) => month.left)];
   const [low, high] = [Math.min(...points), Math.max(...points, 1)];
   const x = (month: number) => 74 + month * 19.4;
   const y = (value: number) => 24 + ((high - value) / (high - low)) * 236;
   const line = points.map((value, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(value).toFixed(1)}`).join(" ");
-  const { afterTax: even } = milestones(v);
+  const { even } = milestones(v);
   const cross = even && even <= 24 ? even - 1 + points[even - 1]! / (points[even - 1]! - points[even]!) : null;
   return (
     <svg viewBox="0 0 560 316" role="img" aria-label="Money still to be earned back, month by month">
@@ -1864,9 +1867,8 @@ function PaybackChart() {
   );
 }
 
-const modelPages = ["3-Year Forecast", "Costs and Tax", "Break-Even", "Growth and Margins"] as const;
+const modelPages = ["3-Year Forecast", "Costs and Profit", "Break-Even", "Growth and Margins"] as const;
 const monthOf = (month: number | null) => (month ? `Month ${month}` : "After Month 36");
-const taxPercent = Number((incomeTax * 100).toFixed(2));
 
 function ModelSheet({ index, children }: { index: number; children: ReactNode }) {
   return (
@@ -1896,11 +1898,9 @@ function Business() {
     })),
     { label: "Total Sales", value: (y) => y.sales, kind: "bm-total" },
     { label: "Making, Delivery, Commissions", value: (y) => -y.making },
-    { label: "Product Profit", value: (y) => y.gross, kind: "bm-total" },
+    { label: "Gross Profit", value: (y) => y.gross, kind: "bm-total" },
     { label: "Team, Rent and Marketing", value: (y) => -y.fixed },
-    { label: "Profit Before Tax", value: (y) => y.profit, kind: "bm-total" },
-    { label: "Income Tax", value: (y) => -y.tax },
-    { label: "Net Profit", value: (y) => y.net, kind: "bm-profit" },
+    { label: "Profit Before Tax", value: (y) => y.profit, kind: "bm-profit" },
   ];
   // Each step takes a part of what the customer pays; the bars show what is left after it.
   const [first, second] = [years[0]!, years[1]!];
@@ -1909,13 +1909,11 @@ function Business() {
     { label: "GST", means: "Handed to the government", value: (y) => -y.gst, left: (y) => y.sales },
     { label: "Our Sales", means: buyers.map(([type], i) => `${type} ${first.mix[i]}%`).join(", "), value: (y) => y.sales, left: () => 0, kind: "bm-total" },
     { label: "Making and Delivery", means: "Fiber, weaving, stitching, packing, commissions", value: (y) => -y.making, left: (y) => y.gross },
-    { label: "Product Profit", means: `${v.margin}%, the average of our products`, value: (y) => y.gross, left: () => 0, kind: "bm-total" },
+    { label: "Gross Profit", means: `${v.margin}% of sales, left after making and delivery`, value: (y) => y.gross, left: () => 0, kind: "bm-total" },
     { label: "Team, Rent, Marketing", means: "Paid every month, even with few sales", value: (y) => -y.fixed, left: (y) => Math.max(0, y.profit) },
-    { label: "Profit Before Tax", means: "What the year has earned", value: (y) => y.profit, left: () => 0, kind: "bm-total" },
-    { label: "Income Tax", means: `${taxPercent}% of this profit`, value: (y) => -y.tax, left: (y) => Math.max(0, y.net) },
-    { label: "Net Profit", means: "Stays in the company", value: (y) => y.net, left: () => 0, kind: "bm-profit" },
+    { label: "Profit Before Tax", means: "What the year has earned", value: (y) => y.profit, left: () => 0, kind: "bm-profit" },
   ];
-  const { profit, even, afterTax } = milestones(v);
+  const { profit, even } = milestones(v);
   return (
     <Page
       className="bm-page"
@@ -1925,7 +1923,7 @@ function Business() {
     >
       <CurrencySwitch showRate={false} />
       <div className="bm-parts">
-        <HundredNote wide={528} income paysBack={false} />
+        <HundredNote wide={528} income paysBack={!v.grant} />
         <BuyerMix />
         <GrowthSteps />
         <YearsAhead />
@@ -1965,11 +1963,11 @@ function Business() {
               </tfoot>
             </table>
             <figure>
-              <figcaption>Sales and Net Profit</figcaption>
+              <figcaption>Sales and Profit Before Tax</figcaption>
               <ForecastChart />
             </figure>
           </div>
-          <p className="bm-small">Planned figures, rounded. Share is of 2027-28 sales. Income tax at {taxPercent}% of profit. GST is added to the bill, so it is not our income.</p>
+          <p className="bm-small">Planned figures, rounded. Share is of 2027-28 sales. Profit is before income tax. GST is added to the bill, so it is not our income.</p>
         </ModelSheet>
         <ModelSheet index={1}>
           <table className="bm-steps">
@@ -2015,14 +2013,14 @@ function Business() {
               <dd>Sales cover the costs of the month</dd>
             </div>
             <div>
-              <dt>Before Income Tax</dt>
+              <dt>Break-Even</dt>
               <dd>{monthOf(even)}</dd>
-              <dd>Profit has earned back the <Raised round /></dd>
+              <dd>Profit before tax has earned back the <Raised round /></dd>
             </div>
             <div>
-              <dt>Break-Even</dt>
-              <dd>{monthOf(afterTax)}</dd>
-              <dd>The <Raised round /> is back with tax paid</dd>
+              <dt>Profit in 2027-28</dt>
+              <dd>{lakhs(first.profit)}</dd>
+              <dd>Before tax, against <Raised round /> invested</dd>
             </div>
           </dl>
           <div className="bm-pair">

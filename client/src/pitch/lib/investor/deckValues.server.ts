@@ -7,8 +7,6 @@ const units = {
   laptop: cost(650, 51, 141, 20), conference: cost(180, 22, 42, 20), folder: cost(180, 11, 40, 20), jacket: cost(2200, 82, 570, 20),
   gift: cost(180, 22, 42, 20), shawl: cost(900, 40, 86, 20), stole: cost(1200, 77, 72, 20), cap: cost(250, 14, 75, 20), lace: cost(270, 32, 28, 10),
 }
-/** Average profit left from the price of a product, after its raw material, making and packing. Every product counts once. */
-const averageMargin = Math.round(Object.values(units).reduce((sum, u) => sum + 100 * (1 - (u.raw + u.mfg + u.pack) / u.price), 0) / Object.keys(units).length)
 /** Lowest and highest price on the product cards. Both are the same for a single price. */
 const cardPrices = { laptop: [600, 900], conference: [250, 300], folder: [150, 250], jacket: [2200, 2200], gift: [150, 150] }
 
@@ -38,11 +36,11 @@ export const defaults: Values = {
   units, cards: cardPrices,
   previous: 493903.57, ytd: 1600000, orderRevenue: 1535160, orderCost: 565262,
   won: [450000, 300000, 700000, 500000, 400000], scaling: 500000,
-  // The margin comes from the unit costs. Team, rent, marketing and tax are not in them, so they come off in the plan.
+  // The unit costs leave 67% on average; the plan uses 65%. Team, rent and marketing are not in it, so they come off in the plan.
   // Sales of 2029-30 and the fixed costs after 2027-28 are our own assumptions: sales double again, fixed costs grow slower.
-  thisYear: 22, target: 250, nextTarget: 500, lastTarget: 1000, margin: averageMargin, fixed: 52, fixedNext: 90, fixedLast: 150,
+  thisYear: 22, target: 250, nextTarget: 500, lastTarget: 1000, margin: 65, fixed: 52, fixedNext: 90, fixedLast: 150,
   mix: [[30, 0, 70], [52, 20, 28], [55, 20, 25]],
-  stage: 'Pre-Seed', amount: 100000, currency: 'USD', grant: false, equity: 2, milestone: 'Break-Even in 13 Months',
+  stage: 'Pre-Seed', amount: 100000, currency: 'USD', grant: false, equity: 2, milestone: 'Break-Even in 12 Months',
   grantSource: 'Government Grants', equitySource: 'Angels / VC', equityFunds, grantFunds,
   preset: 'none', scheme: 'great', focus: 'prototype',
 }
